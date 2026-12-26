@@ -21,16 +21,16 @@ const ReadingContext = createContext<ReadingContextType | undefined>(undefined);
 
 export const ReadingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [fontSize, setFontSize] = useState<FontSize>(() =>
-    readStoredChoice(getPreferenceStorage(), 'reading_font_size', ['sm', 'md', 'lg', 'xl'], 'md')
+    readStoredChoice(getPreferenceStorage(), 'reading_font_size', ['sm', 'md', 'lg', 'xl'] as const, 'md')
   );
   const [readingWidth, setReadingWidth] = useState<ReadingWidth>(() =>
-    readStoredChoice(getPreferenceStorage(), 'reading_width', ['narrow', 'medium', 'wide'], 'medium')
+    readStoredChoice(getPreferenceStorage(), 'reading_width', ['narrow', 'medium', 'wide'] as const, 'medium')
   );
   const [lineSpacing, setLineSpacing] = useState<LineSpacing>(() =>
-    readStoredChoice(getPreferenceStorage(), 'reading_line_spacing', ['compact', 'normal', 'relaxed'], 'normal')
+    readStoredChoice(getPreferenceStorage(), 'reading_line_spacing', ['compact', 'normal', 'relaxed'] as const, 'normal')
   );
   const [readerTheme, setReaderTheme] = useState<ReaderTheme>(() =>
-    readStoredChoice(getPreferenceStorage(), 'reading_theme', ['default', 'sepia', 'dark-contrast'], 'default')
+    readStoredChoice(getPreferenceStorage(), 'reading_theme', ['default', 'sepia', 'dark-contrast'] as const, 'default')
   );
 
   useEffect(() => {
