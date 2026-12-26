@@ -11,7 +11,8 @@ export default function ThemeToggle({ style }: { style?: React.CSSProperties }) 
       onClick={toggleTheme}
       style={style}
       className="relative p-2 rounded-full border border-border bg-bg-secondary hover:bg-bg-tertiary text-text-secondary hover:text-text-primary transition-all duration-300 flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 focus:ring-offset-1 shrink-0"
-      aria-label="Toggle Theme"
+      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-pressed={theme === 'dark'}
       id="theme-toggle-btn"
     >
       <motion.div
