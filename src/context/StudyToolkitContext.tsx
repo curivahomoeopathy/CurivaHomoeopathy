@@ -281,7 +281,6 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   const [signedIn, setSignedIn] = useState(false);
   const syncStatus: StudyToolkitSyncStatus = 'local';
   const authRequest = useRef(0);
-  const completedDeadline = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -314,6 +313,57 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
     if (!ready || !scope) return;
     writeStoredState(scopedStorageKey(scope), state);
   }, [state, ready, scope]);
+
+  useEffect(() => {
+    const { running, deadlineAt, mode, durationMinutes, topic } = state.timer;
+    if (!running || deadlineAt === null) return;
+
+    const tick = () => {
+      const now = Date.now();
+      const { remainingSeconds, expired } = getStudyTimerTick(
+        { running: true, deadlineAt, remainingSeconds: state.timer.remainingSeconds },
+        now,
+      );
+      const completedSession: StudySession | null = expired && mode === 'focus'
+        ? {
+            id: id(),
+            date: studyDateKey(),
+            minutes: durationMinutes,
+            topic: topic.trim().slice(0, 180) || 'Focus session',
+          }
+        : null;
+
+      setState(current => {
+        if (!current.timer.running || current.timer.deadlineAt !== deadlineAt) return current;
+        if (current.timer.remainingSeconds === remainingSeconds && !expired) return current;
+
+        const nextTimer: StudyTimer = {
+          ...current.timer,
+          remainingSeconds,
+          running: expired ? false : current.timer.running,
+          deadlineAt: expired ? null : current.timer.deadlineAt,
+        };
+
+        return {
+          ...current,
+          timer: nextTimer,
+          ...(completedSession
+            ? { sessions: [completedSession, ...current.sessions].slice(0, 500) }
+            : {}),
+        };
+      });
+    };
+
+    tick();
+    const intervalId = window.setInterval(tick, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [
+    state.timer.running,
+    state.timer.deadlineAt,
+    state.timer.mode,
+    state.timer.durationMinutes,
+    state.timer.topic,
+  ]);
 
   const addTask = useCallback((title: string, subject?: string, chapter?: string) => {
     const clean = title.trim();
@@ -364,7 +414,6 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   }), []);
   const resetTimer = useCallback((mode: StudyTimerMode = 'focus', minutes?: number) => setState(current => {
     const durationMinutes = Math.min(120, Math.max(5, Math.round(minutes || (mode === 'focus' ? current.timer.durationMinutes : 5))));
-    completedDeadline.current = null;
     return { ...current, timer: { ...current.timer, mode, durationMinutes, remainingSeconds: durationMinutes * 60, running: false, deadlineAt: null } };
   }), []);
   const clearSessions = useCallback(() => setState(current => ({ ...current, sessions: [] })), []);
