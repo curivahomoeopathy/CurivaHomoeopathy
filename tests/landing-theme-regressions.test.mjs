@@ -32,9 +32,12 @@ test('the homepage does not render a second local footer before the shared site 
 
 test('global footer uses valid integer grid spans and readable link typography', () => {
   assert.doesNotMatch(footer, /lg:col-span-2\.5/);
-  assert.match(footer, /lg:col-span-2 space-y-5/);
-  assert.match(footer, /lg:col-span-3 space-y-5/);
-  assert.match(footer, /text-xs font-semibold uppercase tracking-wide text-left font-sans/);
+  assert.match(footer, /columnClass: 'lg:col-span-2'/);
+  assert.match(footer, /columnClass: 'lg:col-span-3'/);
+  assert.match(footer, /text-sm font-medium leading-6 font-sans/);
+  assert.match(footer, /<details className="group rounded-2xl[^>]*md:hidden">/);
+  assert.match(footer, /<summary className="flex min-h-14 cursor-pointer/);
+  assert.match(footer, /<div className="hidden space-y-5 md:block">/);
   assert.doesNotMatch(footer, /clinical-grade intelligence tools|Built with Clinical Intelligence/);
   assert.match(footer, /Built for clinical learning/);
 });
@@ -62,4 +65,14 @@ test('theme toggle exposes the current state and names the next action', () => {
   assert.match(themeToggle, /aria-pressed=\{theme === 'dark'\}/);
   assert.match(themeToggle, /Switch to light theme/);
   assert.match(themeToggle, /Switch to dark theme/);
+});
+
+test('mobile footer sections are native accessible disclosures while desktop keeps open columns', () => {
+  assert.match(footer, /<details className="group rounded-2xl[^>]*md:hidden">/);
+  assert.match(footer, /<summary className="flex min-h-14 cursor-pointer/);
+  assert.match(footer, /<div className="hidden space-y-5 md:block">/);
+  assert.match(footer, /group-open:rotate-180/);
+  assert.match(footer, /focus-visible:outline-2/);
+  assert.match(footer, /aria-hidden="true"/);
+  assert.match(footer, /text-sm font-medium leading-6 font-sans/);
 });
