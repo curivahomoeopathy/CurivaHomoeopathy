@@ -166,20 +166,24 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
+
+      - name: Set up Google Cloud SDK Firestore emulator
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: 'cloud-firestore-emulator'
 
       - name: Install, audit, and run isolated Firestore rules tests
         shell: bash
         run: |
           set -euo pipefail
-          audit_dir="$RUNNER_TEMP/curiva-firestore-tools"
+          audit_dir="$RUNNER_TEMP/curiva-firestore-tests"
           mkdir -p "$audit_dir/tests"
           cat > "$audit_dir/package.json" <<'JSON'
           {
-            "name": "curiva-firestore-tooling",
+            "name": "curiva-firestore-rule-tests",
             "private": true,
             "dependencies": {
-              "firebase-tools": "15.40.0",
               "@firebase/rules-unit-testing": "6.0.0",
               "firebase": "13.2.0"
             },
@@ -189,33 +193,57 @@ jobs:
           }
           JSON
           npm --prefix "$audit_dir" install --ignore-scripts
-          npm --prefix "$audit_dir" audit fix --ignore-scripts || true
-          npm --prefix "$audit_dir" audit --json > "$RUNNER_TEMP/firestore-tools-audit.json" || true
-          node - "$RUNNER_TEMP/firestore-tools-audit.json" <<'NODE'
+          npm --prefix "$audit_dir" audit --json > "$RUNNER_TEMP/firestore-test-deps-audit.json" || true
+          node - "$RUNNER_TEMP/firestore-test-deps-audit.json" <<'NODE'
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           const counts = report.metadata?.vulnerabilities || {};
-          console.log('TEMP_FIRESTORE_TOOLS_AUDIT_COUNTS', JSON.stringify(counts));
+          console.log('FIRESTORE_TEST_DEPS_AUDIT_COUNTS', JSON.stringify(counts));
           for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
-            const advisories = (item.via || [])
-              .map((entry) => typeof entry === 'string'
-                ? entry
-                : [entry.title, entry.range, entry.url].filter(Boolean).join(' | '))
-              .join('; ');
-            console.log(`TEMP_FIRESTORE_TOOLS_AUDIT ${String(item.severity).toUpperCase()} ${name} range=${item.range} direct=${item.isDirect} fix=${JSON.stringify(item.fixAvailable)} advisories=${advisories}`);
+            console.log(
+              `FIRESTORE_TEST_DEPS_AUDIT ${String(item.severity).toUpperCase()} ${name} range=${item.range} fix=${JSON.stringify(item.fixAvailable)}`,
+            );
           }
           if ((counts.high || 0) > 0 || (counts.critical || 0) > 0) {
-            console.error('High or critical advisories remain in the isolated Firestore test toolchain.');
+            console.error('High or critical advisories remain in the isolated Firestore rules test dependencies.');
             process.exitCode = 1;
           }
           NODE
           cp firestore.rules "$audit_dir/firestore.rules"
           cp tests/firestore.rules.test.mjs "$audit_dir/tests/firestore.rules.test.mjs"
-          "$audit_dir/node_modules/.bin/firebase" emulators:exec \
-            --config "$GITHUB_WORKSPACE/firebase.json" \
-            --only firestore \
-            --project demo-curiva-firestore-rules \
-            "node --test $audit_dir/tests/firestore.rules.test.mjs"
+
+          gcloud emulators firestore start \
+            --host-port=127.0.0.1:8080 \
+            --rules="$GITHUB_WORKSPACE/firestore.rules" \
+            > "$RUNNER_TEMP/firestore-emulator.log" 2>&1 &
+          emulator_pid=$!
+          cleanup_emulator() {
+            curl -sS -X POST http://127.0.0.1:8080/shutdown >/dev/null 2>&1 || true
+            kill "$emulator_pid" >/dev/null 2>&1 || true
+            wait "$emulator_pid" >/dev/null 2>&1 || true
+          }
+          trap cleanup_emulator EXIT
+
+          ready=false
+          for attempt in $(seq 1 60); do
+            if curl -sS -o /dev/null http://127.0.0.1:8080/; then
+              ready=true
+              break
+            fi
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              cat "$RUNNER_TEMP/firestore-emulator.log"
+              echo "Firestore emulator exited before becoming ready."
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            cat "$RUNNER_TEMP/firestore-emulator.log"
+            echo "Firestore emulator did not become ready on 127.0.0.1:8080."
+            exit 1
+          fi
+
+          FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node --test "$audit_dir/tests/firestore.rules.test.mjs"
 
       - name: Smoke-test the live Netlify Deploy Preview
         if: github.event_name == 'pull_request' && !contains(github.event.pull_request.title, '[skip netlify]')
