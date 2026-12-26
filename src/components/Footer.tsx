@@ -1,127 +1,184 @@
 import React from 'react';
-import { Mail, ShieldAlert, FileText, ArrowUpRight, GraduationCap, Sparkles, BookOpen, HeartPulse } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  GraduationCap,
+  HeartPulse,
+  ShieldAlert,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import BrandIcon from './BrandIcon';
 import { Link } from 'react-router-dom';
-
 import Logo from './Logo';
 import LeadCapture from './LeadCapture';
 
+type FooterLinkItem = {
+  label: string;
+  to: string;
+  tone?: 'default' | 'featured' | 'warning';
+};
+
+type FooterLinkGroup = {
+  title: string;
+  icon: LucideIcon;
+  columnClass: string;
+  items: FooterLinkItem[];
+};
+
+const footerGroups: FooterLinkGroup[] = [
+  {
+    title: 'Study Center Subjects',
+    icon: GraduationCap,
+    columnClass: 'lg:col-span-3',
+    items: [
+      { label: 'Organon of Medicine', to: '/subject/organon' },
+      { label: 'Materia Medica', to: '/subject/materia-medica' },
+      { label: 'Repertory', to: '/subject/repertory' },
+      { label: 'Homoeopathic Pharmacy', to: '/subject/pharmacy' },
+      { label: 'Anatomy', to: '/subject/anatomy' },
+      { label: 'Physiology & Biochemistry', to: '/subject/physiology' },
+      { label: 'Forensic Medicine & Toxicology', to: '/subject/forensic-medicine' },
+      { label: 'Pathology & Microbiology', to: '/subject/pathology' },
+      { label: 'Surgery & Therapeutics', to: '/subject/surgery' },
+      { label: 'Gynecology & Obst.', to: '/subject/gynecology-obstetrics' },
+      { label: 'Practice of Medicine', to: '/subject/practice-of-medicine' },
+    ],
+  },
+  {
+    title: 'BHMS Portals & Tools',
+    icon: HeartPulse,
+    columnClass: 'lg:col-span-2',
+    items: [
+      { label: '1st BHMS Portal', to: '/portal/1st-bhms' },
+      { label: '2nd BHMS Portal', to: '/portal/2nd-bhms' },
+      { label: '3rd BHMS Portal', to: '/portal/3rd-bhms' },
+      { label: '4th BHMS Portal', to: '/portal/4th-bhms' },
+      { label: 'University Blueprints & Answers', to: '/university-blueprints', tone: 'featured' },
+      { label: '100+ Homoeopathic Flashcards', to: '/flashcards', tone: 'featured' },
+      { label: '5000+ AIAPGET MCQ Simulator', to: '/aiapget-mcq-simulator', tone: 'featured' },
+      { label: 'Clinical Therapeutics', to: '/clinical-therapeutics', tone: 'featured' },
+    ],
+  },
+  {
+    title: 'Resources & Legal',
+    icon: BookOpen,
+    columnClass: 'lg:col-span-3',
+    items: [
+      { label: 'Our Philosophy', to: '/about' },
+      { label: 'Public Learning Hub', to: '/public-education' },
+      { label: 'Support & Contact', to: '/contact' },
+      { label: 'Privacy Policy', to: '/privacy-policy' },
+      { label: 'Terms of Service', to: '/terms-of-service' },
+      { label: 'Medical Disclaimer', to: '/disclaimer', tone: 'warning' },
+    ],
+  },
+];
+
+function FooterLinkList({ items }: { items: FooterLinkItem[] }) {
+  return (
+    <ul className="grid grid-cols-1 gap-3 text-sm font-medium leading-6 font-sans">
+      {items.map((item) => (
+        <li key={item.to}>
+          <Link
+            to={item.to}
+            className={
+              item.tone === 'featured'
+                ? 'text-primary hover:underline underline-offset-4 transition-colors'
+                : item.tone === 'warning'
+                  ? 'inline-flex items-center gap-2 text-xs font-semibold text-red-600 hover:text-red-700 transition-colors'
+                  : 'text-text-secondary hover:text-primary transition-colors'
+            }
+          >
+            {item.tone === 'warning' && <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            <span>{item.label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function FooterLinkSection({ group }: { group: FooterLinkGroup }) {
+  const Icon = group.icon;
+
+  return (
+    <section className={`min-w-0 ${group.columnClass}`}>
+      <details className="group rounded-2xl border border-border bg-bg-secondary/35 md:hidden">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-left text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+          <span className="flex min-w-0 items-center gap-3">
+            <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+            <span className="text-sm font-bold">{group.title}</span>
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-text-tertiary transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="border-t border-border px-4 py-4">
+          <FooterLinkList items={group.items} />
+        </div>
+      </details>
+
+      <div className="hidden space-y-5 md:block">
+        <div className="flex items-center gap-2 text-text-tertiary">
+          <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+          <h4 className="text-[11px] font-extrabold uppercase tracking-[0.16em] font-sans">{group.title}</h4>
+        </div>
+        <FooterLinkList items={group.items} />
+      </div>
+    </section>
+  );
+}
+
 const Footer: React.FC = () => {
   return (
-    <footer className="bg-bg-primary border-t border-border pt-24 pb-12 transition-colors duration-300 relative overflow-hidden" id="curiva-footer">
-      <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-radial from-primary/[0.03] to-transparent pointer-events-none opacity-50" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Lead Capture Section */}
-        <div className="mb-20">
+    <footer className="relative overflow-hidden border-t border-border bg-bg-primary pt-16 pb-12 transition-colors duration-300 sm:pt-20" id="curiva-footer">
+      <div className="pointer-events-none absolute top-0 right-0 h-full w-1/3 bg-gradient-radial from-primary/[0.03] to-transparent opacity-50" />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 sm:mb-16">
           <LeadCapture />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-20">
-          
-          {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-6">
-            <Link to="/" className="inline-block transform hover:scale-102 transition-transform">
+        <div className="mb-12 grid grid-cols-1 gap-3 md:mb-16 md:grid-cols-2 md:gap-8 lg:grid-cols-12 lg:gap-8">
+          <div className="min-w-0 space-y-6 lg:col-span-4">
+            <Link to="/" className="inline-block transform transition-transform hover:scale-[1.02]" aria-label="Curiva Homoeopathy home">
               <Logo size="sm" />
             </Link>
-            <p className="text-text-secondary text-sm leading-relaxed max-w-sm opacity-85 font-sans">
-              Evolving BHMS education and clinical practice through structured pattern-based learning, digital academic handbooks, and clinical-grade intelligence tools.
+            <p className="max-w-sm font-sans text-sm leading-relaxed text-text-secondary opacity-90">
+              Supporting BHMS education and clinical learning through structured academic resources, digital handbooks, and focused study tools.
             </p>
-            <div className="flex gap-3 pt-2">
+            <div className="flex gap-3 pt-1">
               {[
-                { brand: 'facebook' as const, href: "https://www.facebook.com/curivahomoeopathy/", label: "Facebook" },
-                { brand: 'instagram' as const, href: "https://www.instagram.com/curivahomoeopathy/", label: "Instagram" },
+                { brand: 'facebook' as const, href: 'https://www.facebook.com/curivahomoeopathy/', label: 'Facebook' },
+                { brand: 'instagram' as const, href: 'https://www.instagram.com/curivahomoeopathy/', label: 'Instagram' },
               ].map((social) => (
-                <a 
+                <a
                   key={social.label}
-                  href={social.href} 
-                  target="_blank" 
+                  href={social.href}
+                  target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="w-10 h-10 rounded-xl bg-bg-secondary border border-border flex items-center justify-center text-text-tertiary hover:bg-primary hover:text-white hover:border-primary hover:shadow-soft transition-all transform hover:-translate-y-0.5"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg-secondary text-text-tertiary transition-all hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-white"
                 >
-                  <BrandIcon brand={social.brand} className="w-4.5 h-4.5" />
+                  <BrandIcon brand={social.brand} className="h-4 w-4" />
                 </a>
               ))}
             </div>
           </div>
 
-          {/* Column 1: Curriculum Subjects */}
-          <div className="lg:col-span-3 space-y-5">
-            <div className="flex items-center gap-2 text-text-tertiary">
-              <GraduationCap className="w-4 h-4 text-primary" />
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] font-sans">Study Center Subjects</h4>
-            </div>
-            <ul className="grid grid-cols-1 gap-2.5 text-[11px] font-bold uppercase tracking-wider text-left font-sans">
-              <li><Link to="/subject/organon" className="text-text-secondary hover:text-primary transition-colors">Organon of Medicine</Link></li>
-              <li><Link to="/subject/materia-medica" className="text-text-secondary hover:text-primary transition-colors">Materia Medica</Link></li>
-              <li><Link to="/subject/repertory" className="text-text-secondary hover:text-primary transition-colors">Repertory</Link></li>
-              <li><Link to="/subject/pharmacy" className="text-text-secondary hover:text-primary transition-colors">Homoeopathic Pharmacy</Link></li>
-              <li><Link to="/subject/anatomy" className="text-text-secondary hover:text-primary transition-colors">Anatomy</Link></li>
-              <li><Link to="/subject/physiology" className="text-text-secondary hover:text-primary transition-colors">Physiology & Biochemistry</Link></li>
-              <li><Link to="/subject/forensic-medicine" className="text-text-secondary hover:text-primary transition-colors">Forensic Medicine & Toxicology</Link></li>
-              <li><Link to="/subject/pathology" className="text-text-secondary hover:text-primary transition-colors">Pathology & Microbiology</Link></li>
-              <li><Link to="/subject/surgery" className="text-text-secondary hover:text-primary transition-colors">Surgery & Therapeutics</Link></li>
-              <li><Link to="/subject/gynecology-obstetrics" className="text-text-secondary hover:text-primary transition-colors">Gynecology & Obst.</Link></li>
-              <li><Link to="/subject/practice-of-medicine" className="text-text-secondary hover:text-primary transition-colors">Practice of Medicine</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 2: BHMS Portals & Exam Tools */}
-          <div className="lg:col-span-2.5 space-y-5">
-            <div className="flex items-center gap-2 text-text-tertiary">
-              <HeartPulse className="w-4 h-4 text-primary" />
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] font-sans">BHMS Portals & Tools</h4>
-            </div>
-            <ul className="space-y-3 text-[11px] font-bold uppercase tracking-wider text-left font-sans">
-              <li><Link to="/portal/1st-bhms" className="text-text-secondary hover:text-primary transition-colors">1st BHMS Portal</Link></li>
-              <li><Link to="/portal/2nd-bhms" className="text-text-secondary hover:text-primary transition-colors">2nd BHMS Portal</Link></li>
-              <li><Link to="/portal/3rd-bhms" className="text-text-secondary hover:text-primary transition-colors">3rd BHMS Portal</Link></li>
-              <li><Link to="/portal/4th-bhms" className="text-text-secondary hover:text-primary transition-colors">4th BHMS Portal</Link></li>
-              <li className="pt-2"><Link to="/university-blueprints" className="text-primary hover:underline">University Blueprints & Answers</Link></li>
-              <li><Link to="/flashcards" className="text-primary hover:underline">100+ Homoeopathic Flashcards</Link></li>
-              <li><Link to="/aiapget-mcq-simulator" className="text-primary hover:underline">5000+ AIAPGET MCQ Simulator</Link></li>
-              <li><Link to="/clinical-therapeutics" className="text-primary hover:underline">Clinical Therapeutics</Link></li>
-            </ul>
-          </div>
-
-          {/* Column 3: Resources & Legal */}
-          <div className="lg:col-span-2.5 space-y-5">
-            <div className="flex items-center gap-2 text-text-tertiary">
-              <BookOpen className="w-4 h-4 text-primary" />
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] font-sans">Resources & Legal</h4>
-            </div>
-            <ul className="space-y-3 text-[11px] font-bold uppercase tracking-wider text-left font-sans">
-              <li><Link to="/about" className="text-text-secondary hover:text-primary transition-colors">Our Philosophy</Link></li>
-              <li><Link to="/public-education" className="text-text-secondary hover:text-primary transition-colors">Public Learning Hub</Link></li>
-              <li><Link to="/contact" className="text-text-secondary hover:text-primary transition-colors">Support & Contact</Link></li>
-              <li><Link to="/privacy-policy" className="text-text-secondary hover:text-primary transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms-of-service" className="text-text-secondary hover:text-primary transition-colors">Terms of Service</Link></li>
-              <li>
-                <Link to="/disclaimer" className="text-red-500 hover:text-red-600 transition-colors flex items-center gap-1.5 font-black uppercase tracking-widest text-[9.5px]">
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                  <span>Medical Disclaimer</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
+          {footerGroups.map((group) => (
+            <FooterLinkSection key={group.title} group={group} />
+          ))}
         </div>
 
-        {/* Lower Legal Disclaimer Area */}
-        <div className="pt-8 border-t border-border flex flex-col lg:flex-row justify-between items-center gap-8">
-          <div className="flex flex-col gap-4 text-center lg:text-left">
-            <p className="text-text-tertiary text-[10px] font-black uppercase tracking-[0.2em]">
-              © {new Date().getFullYear()} Curiva Homoeopathy. Built with Clinical Intelligence.
-            </p>
-          </div>
-          <div className="bg-bg-secondary/40 p-6 rounded-2xl border border-border/80 max-w-2xl transform hover:scale-[1.01] transition-all">
-            <p className="text-text-secondary text-[11px] font-medium leading-[1.7] italic opacity-85 font-serif text-left">
-              <strong className="text-primary not-italic font-black block mb-1 uppercase tracking-widest text-[9.5px] font-sans">Academic Disclosure:</strong> Curiva is an informational learning portal designed and maintained by BHMS students. We catalog academic material for syllabus education and pattern-based research. We strictly do not deliver medical diagnoses, physical examinations, treatment recommendations, or clinical consults.
+        <div className="flex flex-col items-start justify-between gap-6 border-t border-border pt-8 lg:flex-row lg:items-center lg:gap-8">
+          <p className="text-center font-sans text-[11px] font-extrabold uppercase tracking-[0.16em] text-text-tertiary lg:text-left">
+            © {new Date().getFullYear()} Curiva Homoeopathy. Built for clinical learning.
+          </p>
+          <div className="w-full max-w-2xl rounded-2xl border border-border/80 bg-bg-secondary/40 p-5 sm:p-6">
+            <p className="text-left font-serif text-xs font-medium italic leading-[1.7] text-text-secondary opacity-90">
+              <strong className="mb-1 block font-sans text-[11px] font-black not-italic uppercase tracking-widest text-primary">Academic Disclosure:</strong>
+              Curiva is an informational learning portal designed and maintained by BHMS students. We catalog academic material for syllabus education and pattern-based research. We do not deliver medical diagnoses, physical examinations, treatment recommendations, or clinical consultations.
             </p>
           </div>
         </div>
-
       </div>
     </footer>
   );

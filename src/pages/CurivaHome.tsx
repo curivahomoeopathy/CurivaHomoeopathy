@@ -68,9 +68,9 @@ const patientFeatures: Feature[] = [
     eyebrow: 'Learn',
   },
   {
-    title: 'Ask a Homoeopath',
-    description: 'Explore the existing question portal and understand how to submit a question for review.',
-    href: '/ask-Homoeopath',
+    title: 'Common questions',
+    description: 'Find answers about Curiva, its educational resources, and how to use the platform.',
+    href: '/faq',
     icon: CircleHelp,
     tone: 'blue',
     eyebrow: 'Questions',
@@ -226,7 +226,7 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
       </div>
       <div className="flex-1">
         <h3 className="text-lg font-bold tracking-tight text-[#193b35]">{feature.title}</h3>
-        <p className="mt-2 text-sm leading-6 text-[#63736e]">{feature.description}</p>
+        <p className="mt-2 text-base leading-6 text-[#63736e]">{feature.description}</p>
       </div>
       {feature.planned ? (
         <span className="inline-flex w-fit items-center gap-2 rounded-full border border-dashed border-[#bdc9c4] px-3 py-2 text-xs font-semibold text-[#6e7b76]">
@@ -423,10 +423,22 @@ export default function CurivaHome() {
                   : 'A focused set of resources for professional reference and continued learning.'}
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {dashboard.features.map((feature, index) => (
-              <FeatureCard key={feature.title} feature={feature} index={index} />
-            ))}
+          <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${dashboard.features.length === 5 ? 'xl:grid-cols-6' : 'xl:grid-cols-4'}`}>
+            {dashboard.features.map((feature, index) => {
+              const placementClass = dashboard.features.length === 5
+                ? index < 3
+                  ? 'xl:col-span-2'
+                  : index === 3
+                    ? 'xl:col-span-2 xl:col-start-2'
+                    : 'xl:col-span-2 xl:col-start-4'
+                : '';
+
+              return (
+                <div key={feature.title} className={placementClass}>
+                  <FeatureCard feature={feature} index={index} />
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -567,14 +579,7 @@ export default function CurivaHome() {
           </section>
         )}
 
-        <footer className="mt-12 flex flex-col gap-3 border-t border-[#dfe8e1] pt-5 text-xs leading-5 text-[#7b8982] sm:flex-row sm:items-center sm:justify-between">
-          <p>Curiva Homoeopathy · A learning and support platform.</p>
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
-            <Link to="/medical-disclaimer" className="hover:text-[#21664e] hover:underline">Medical disclaimer</Link>
-            <Link to="/privacy-policy" className="hover:text-[#21664e] hover:underline">Privacy</Link>
-            <Link to="/support" className="hover:text-[#21664e] hover:underline">Support</Link>
-          </div>
-        </footer>
+        
       </div>
     </div>
   );
