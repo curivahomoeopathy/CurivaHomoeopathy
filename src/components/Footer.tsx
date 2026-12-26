@@ -25,7 +25,7 @@ const Footer: React.FC = () => {
               <Logo size="sm" />
             </Link>
             <p className="text-text-secondary text-sm leading-relaxed max-w-sm opacity-85 font-sans">
-              Evolving BHMS education and clinical practice through structured pattern-based learning, digital academic handbooks, and clinical-grade intelligence tools.
+              Supporting BHMS education and clinical learning through structured academic resources, digital handbooks, and focused study tools.
             </p>
             <div className="flex gap-3 pt-2">
               {[
@@ -50,9 +50,9 @@ const Footer: React.FC = () => {
           <div className="lg:col-span-3 space-y-5">
             <div className="flex items-center gap-2 text-text-tertiary">
               <GraduationCap className="w-4 h-4 text-primary" />
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] font-sans">Study Center Subjects</h4>
+              <h4 className="text-[11px] font-extrabold uppercase tracking-[0.16em] font-sans">Study Center Subjects</h4>
             </div>
-            <ul className="grid grid-cols-1 gap-2.5 text-[11px] font-bold uppercase tracking-wider text-left font-sans">
+            <ul className="grid grid-cols-1 gap-2.5 text-xs font-semibold uppercase tracking-wide text-left font-sans">
               <li><Link to="/subject/organon" className="text-text-secondary hover:text-primary transition-colors">Organon of Medicine</Link></li>
               <li><Link to="/subject/materia-medica" className="text-text-secondary hover:text-primary transition-colors">Materia Medica</Link></li>
               <li><Link to="/subject/repertory" className="text-text-secondary hover:text-primary transition-colors">Repertory</Link></li>
@@ -68,12 +68,12 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Column 2: BHMS Portals & Exam Tools */}
-          <div className="lg:col-span-2.5 space-y-5">
+          <div className="lg:col-span-2 space-y-5">
             <div className="flex items-center gap-2 text-text-tertiary">
               <HeartPulse className="w-4 h-4 text-primary" />
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] font-sans">BHMS Portals & Tools</h4>
+              <h4 className="text-[11px] font-extrabold uppercase tracking-[0.16em] font-sans">BHMS Portals & Tools</h4>
             </div>
-            <ul className="space-y-3 text-[11px] font-bold uppercase tracking-wider text-left font-sans">
+            <ul className="space-y-3 text-xs font-semibold uppercase tracking-wide text-left font-sans">
               <li><Link to="/portal/1st-bhms" className="text-text-secondary hover:text-primary transition-colors">1st BHMS Portal</Link></li>
               <li><Link to="/portal/2nd-bhms" className="text-text-secondary hover:text-primary transition-colors">2nd BHMS Portal</Link></li>
               <li><Link to="/portal/3rd-bhms" className="text-text-secondary hover:text-primary transition-colors">3rd BHMS Portal</Link></li>
@@ -86,19 +86,19 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Column 3: Resources & Legal */}
-          <div className="lg:col-span-2.5 space-y-5">
+          <div className="lg:col-span-3 space-y-5">
             <div className="flex items-center gap-2 text-text-tertiary">
               <BookOpen className="w-4 h-4 text-primary" />
-              <h4 className="text-[10px] font-black uppercase tracking-[0.2em] font-sans">Resources & Legal</h4>
+              <h4 className="text-[11px] font-extrabold uppercase tracking-[0.16em] font-sans">Resources & Legal</h4>
             </div>
-            <ul className="space-y-3 text-[11px] font-bold uppercase tracking-wider text-left font-sans">
+            <ul className="space-y-3 text-xs font-semibold uppercase tracking-wide text-left font-sans">
               <li><Link to="/about" className="text-text-secondary hover:text-primary transition-colors">Our Philosophy</Link></li>
               <li><Link to="/public-education" className="text-text-secondary hover:text-primary transition-colors">Public Learning Hub</Link></li>
               <li><Link to="/contact" className="text-text-secondary hover:text-primary transition-colors">Support & Contact</Link></li>
               <li><Link to="/privacy-policy" className="text-text-secondary hover:text-primary transition-colors">Privacy Policy</Link></li>
               <li><Link to="/terms-of-service" className="text-text-secondary hover:text-primary transition-colors">Terms of Service</Link></li>
               <li>
-                <Link to="/disclaimer" className="text-red-500 hover:text-red-600 transition-colors flex items-center gap-1.5 font-black uppercase tracking-widest text-[9.5px]">
+                <Link to="/disclaimer" className="text-red-500 hover:text-red-600 transition-colors flex items-center gap-1.5 font-extrabold uppercase tracking-wide text-[11px]">
                   <ShieldAlert className="w-3.5 h-3.5" />
                   <span>Medical Disclaimer</span>
                 </Link>
@@ -111,13 +111,13 @@ const Footer: React.FC = () => {
         {/* Lower Legal Disclaimer Area */}
         <div className="pt-8 border-t border-border flex flex-col lg:flex-row justify-between items-center gap-8">
           <div className="flex flex-col gap-4 text-center lg:text-left">
-            <p className="text-text-tertiary text-[10px] font-black uppercase tracking-[0.2em]">
-              © {new Date().getFullYear()} Curiva Homoeopathy. Built with Clinical Intelligence.
+            <p className="text-text-tertiary text-[11px] font-extrabold uppercase tracking-[0.16em]">
+              © {new Date().getFullYear()} Curiva Homoeopathy. Built for clinical learning.
             </p>
           </div>
           <div className="bg-bg-secondary/40 p-6 rounded-2xl border border-border/80 max-w-2xl transform hover:scale-[1.01] transition-all">
-            <p className="text-text-secondary text-[11px] font-medium leading-[1.7] italic opacity-85 font-serif text-left">
-              <strong className="text-primary not-italic font-black block mb-1 uppercase tracking-widest text-[9.5px] font-sans">Academic Disclosure:</strong> Curiva is an informational learning portal designed and maintained by BHMS students. We catalog academic material for syllabus education and pattern-based research. We strictly do not deliver medical diagnoses, physical examinations, treatment recommendations, or clinical consults.
+            <p className="text-text-secondary text-xs font-medium leading-[1.7] italic opacity-85 font-serif text-left">
+              <strong className="text-primary not-italic font-black block mb-1 uppercase tracking-widest text-[11px] font-sans">Academic Disclosure:</strong> Curiva is an informational learning portal designed and maintained by BHMS students. We catalog academic material for syllabus education and pattern-based research. We strictly do not deliver medical diagnoses, physical examinations, treatment recommendations, or clinical consults.
             </p>
           </div>
         </div>
