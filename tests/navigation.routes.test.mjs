@@ -175,7 +175,7 @@ test('serverless Express app does not register the desktop SPA fallback', () => 
 const footer = readFileSync(new URL('../src/components/Footer.tsx', import.meta.url), 'utf8');
 
 test('every internal footer destination resolves to a declared application route', () => {
-  const footerTargets = [...footer.matchAll(/<Link\\s+to=["']([^"'{}]+)["']/g)]
+  const footerTargets = [...footer.matchAll(/<Link\s+to=["']([^"'{}]+)["']/g)]
     .map((match) => match[1])
     .filter((target) => target.startsWith('/'));
   const missingFooterTargets = [...new Set(footerTargets)].filter((target) => !routePaths.has(target));
@@ -183,7 +183,7 @@ test('every internal footer destination resolves to a declared application route
 });
 
 test('every homepage workspace shortcut destination resolves to a declared application route', () => {
-  const featureTargets = [...curivaHome.matchAll(/href:\\s*['"]([^'"]+)['"]/g)]
+  const featureTargets = [...curivaHome.matchAll(/href:\s*['"]([^'"]+)['"]/g)]
     .map((match) => match[1])
     .filter((target) => target.startsWith('/'));
   const missingFeatureTargets = [...new Set(featureTargets)].filter((target) => !routePaths.has(target));
