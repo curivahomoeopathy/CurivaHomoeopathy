@@ -74,7 +74,7 @@ export default function StudyToolkit() {
               <button type="button" onClick={() => setFocusMode(!state.focusMode)} className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-xs font-bold"><Zap size={14}/>{state.focusMode ? 'Exit focus mode' : 'Enter focus mode'}</button>
             </div>
           </div>
-          <p className="mt-3 text-xs text-text-tertiary">This week: {ready ? weeklyMinutes : '—'} / {ready ? state.weeklyGoal : '—'} minutes. Use the global dock for quick notes, timer duration and shortcuts.</p>
+          <p className="mt-3 text-xs text-text-tertiary">This week: {ready ? weeklyMinutes : '—'} / {ready ? state.weeklyGoal : '—'} minutes. Completed focus timers are added to your study history automatically; break timers are not counted.</p>
         </section>
 
         {featureGroups.map(group => (
@@ -96,7 +96,7 @@ export default function StudyToolkit() {
         <div className="rounded-2xl border border-border bg-bg-secondary p-4 text-xs leading-relaxed text-text-secondary">
           {ready && <span className="mr-1 inline-flex align-middle text-primary">{state.cards.length} custom cards · {state.notes.length} notes · {state.sessions.length} sessions · {state.readingLogs.length} reading entries.</span>}
           {ready && (state.examDate ? ` Next exam date: ${state.examDate}.` : ' Add your next exam date in the dashboard.')}
-          <p className="mt-2">Signed-in workspaces sync to the matching Curiva account when Firestore is available. Guest workspaces are stored locally and remain separate. Do not enter patient-identifiable or confidential clinical information in study tools.</p>
+          <p className="mt-2">Study notes, tasks, cards, reading logs and timer history are held in tab-scoped browser storage. They are not uploaded or synced across devices, and the workspace is cleared when the tab session ends. Do not enter patient-identifiable or confidential clinical information in study tools.</p>
         </div>
       </div>
     </main>
