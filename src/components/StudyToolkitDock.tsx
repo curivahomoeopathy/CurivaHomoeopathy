@@ -30,6 +30,7 @@ export default function StudyToolkitDock() {
   const remaining = timer.running && timer.deadlineAt
     ? Math.max(0, Math.ceil((timer.deadlineAt - Date.now()) / 1000))
     : timer.remainingSeconds;
+  const isComplete = !timer.running && timer.remainingSeconds === 0;
 
   const saveQuickNote = () => {
     if (!noteContent.trim()) return;
@@ -63,9 +64,16 @@ export default function StudyToolkitDock() {
                 Study topic
                 <input value={topic} onChange={event => setTopic(event.target.value)} maxLength={180} className="mt-1 w-full rounded-lg border border-border bg-bg-secondary px-2.5 py-2 text-xs text-text-primary"/>
               </label>
+              {isComplete && (
+                <p className="mt-2 text-xs font-semibold text-primary" role="status" aria-live="polite">
+                  {timer.mode === 'focus'
+                    ? 'Focus session complete. It has been added to your study history.'
+                    : 'Break complete. You are ready to resume studying.'}
+                </p>
+              )}
               <div className="mt-2 flex gap-2">
                 <button type="button" onClick={() => timer.running ? pauseTimer() : startTimer(topic)} className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white">
-                  {timer.running ? <Pause size={14}/> : <Play size={14}/>} {timer.running ? 'Pause' : 'Start'}
+                  {timer.running ? <Pause size={14}/> : <Play size={14}/>} {timer.running ? 'Pause' : isComplete ? 'Start again' : 'Start'}
                 </button>
                 <button type="button" onClick={() => resetTimer('focus')} className="rounded-lg border border-border px-3 py-2 text-xs font-bold text-text-secondary" aria-label="Reset focus timer"><RotateCcw size={14}/></button>
                 <button type="button" onClick={() => resetTimer('break', 5)} className="rounded-lg border border-border px-3 py-2 text-xs font-bold text-text-secondary">Break</button>
@@ -86,7 +94,7 @@ export default function StudyToolkitDock() {
           </div>
         )}
         <button type="button" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-label="Open Curiva study controls" className="ml-auto flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-black text-white shadow-xl shadow-primary/20 hover:brightness-110">
-          <Clock3 size={17}/> {formatTime(remaining)} <span className="text-[10px] uppercase tracking-wide">{timer.running ? 'Live' : 'Study'}</span>
+          <Clock3 size={17}/> {formatTime(remaining)} <span className="text-[10px] uppercase tracking-wide">{timer.running ? 'Live' : isComplete ? 'Done' : 'Study'}</span>
         </button>
       </div>
 
