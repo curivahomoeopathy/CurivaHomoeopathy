@@ -405,8 +405,8 @@ function AppRoutes() {
                 <Route path="/historic-pioneers" element={<PageWrapper><Stalwarts /></PageWrapper>} />
                 <Route path="/historic-pioneers/:slug" element={<PageWrapper><Stalwarts /></PageWrapper>} />
                 <Route path="/clinical-cases" element={<PageWrapper><ClinicalHandbook /></PageWrapper>} />
-                <Route path="/ask-Homoeopath" element={<Navigate to="/subjects" replace />} />
-                <Route path="/ask-expert" element={<Navigate to="/subjects" replace />} />
+                <Route path="/ask-Homoeopath" element={<Navigate to="/faq" replace />} />
+                <Route path="/ask-expert" element={<Navigate to="/faq" replace />} />
 
                 {/* Lexicon Routes */}
                 <Route path="/lexicon" element={<PageWrapper><Encyclopedia /></PageWrapper>} />
