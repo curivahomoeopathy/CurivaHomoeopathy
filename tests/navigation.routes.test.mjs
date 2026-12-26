@@ -175,9 +175,10 @@ test('serverless Express app does not register the desktop SPA fallback', () => 
 const footer = readFileSync(new URL('../src/components/Footer.tsx', import.meta.url), 'utf8');
 
 test('every internal footer destination resolves to a declared application route', () => {
-  const footerTargets = [...footer.matchAll(/<Link\s+to=["']([^"'{}]+)["']/g)]
+  const footerTargets = [...footer.matchAll(/\bto:\s*['"]([^'"]+)['"]/g)]
     .map((match) => match[1])
     .filter((target) => target.startsWith('/'));
+  assert.equal(footerTargets.length, 25, 'all configured academic and legal footer links must be checked');
   const missingFooterTargets = [...new Set(footerTargets)].filter((target) => !routePaths.has(target));
   assert.deepEqual(missingFooterTargets, []);
 });
