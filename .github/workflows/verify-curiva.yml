@@ -150,6 +150,9 @@ jobs:
       - name: Verify compact initial medical disclaimer banner
         run: node --test tests/medical-disclaimer-banner.test.mjs tests/floating-controls-layout.test.mjs
 
+      - name: Verify homepage layout, navigation and theme initialization
+        run: node --test tests/landing-theme-regressions.test.mjs
+
       - name: Verify deferred-data loading boundaries
         run: node --test tests/performance-loading.test.mjs
 
