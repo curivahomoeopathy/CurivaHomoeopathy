@@ -18,7 +18,7 @@ This document records controls present in the source branch and actions still re
 - Firestore client access to legacy `kits`, `screenings` and `studyToolkitProgress` collections is denied for all clients, including owners and web administrators. Existing records are not automatically deleted by this rule change.
 - Profile documents have a closed field allowlist, owner-only reads, no list access, bounded fields and no client delete. Client profile updates cannot add phone numbers, clinic addresses or role authority.
 - The question submission service stores the authenticated UID and academic question only. It does not store the submitter's email or display name. Submissions must be pending and bounded; only privileged administrators can publish or answer them.
-- User bookmarks, reading history and learning performance summaries are stored in the browser session, not added to the Firestore profile by the current user service.
+- Website bookmarks and reading history remain browser-local. Examination Centre attempt summaries are stored in browser localStorage under a guest or account-UID-specific key. They contain source, score, duration, and missed/flagged question IDs, but not full question text or selected answers; they are not uploaded or synced to Firestore. The UI provides export and clear controls for these summaries.
 - Public Health eBook reading progress remains browser-local.
 
 ### Generative AI status

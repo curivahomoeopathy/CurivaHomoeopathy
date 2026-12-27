@@ -96,10 +96,21 @@ test('route fallback is an accessible skeleton without simulated progress', () =
   assert.match(loaders, /role="status"/);
   assert.match(loaders, /aria-live="polite"/);
   assert.match(loaders, /aria-busy="true"/);
-  assert.match(loaders, /animate-pulse/);
+  assert.match(loaders, /curiva-shimmer/);
   assert.doesNotMatch(loaders, /[0-9]{1,3}%|estimated time/i);
   assert.match(app, /RouteLoadingScreen/);
   assert.doesNotMatch(app, /initiallyLoading|setInitiallyLoading/);
+});
+
+test('startup and route loading share the fresh, reduced-motion-aware loading treatment', () => {
+  const bootCss = readFileSync(new URL('../public/boot.css', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.match(bootCss, /prefers-reduced-motion:reduce/);
+  assert.match(bootCss, /curiva-boot-track/);
+  assert.match(html, /curiva-boot-status/);
+  assert.match(main, /showBootError/);
+  assert.match(main, /Reload Curiva/);
 });
 
 test('account access and authorized profile switching remain available', () => {
@@ -178,7 +189,7 @@ test('every internal footer destination resolves to a declared application route
   const footerTargets = [...footer.matchAll(/\bto:\s*['"]([^'"]+)['"]/g)]
     .map((match) => match[1])
     .filter((target) => target.startsWith('/'));
-  assert.equal(footerTargets.length, 25, 'all configured academic and legal footer links must be checked');
+  assert.equal(footerTargets.length, 26, 'all configured academic and legal footer links must be checked');
   const missingFooterTargets = [...new Set(footerTargets)].filter((target) => !routePaths.has(target));
   assert.deepEqual(missingFooterTargets, []);
 });
@@ -194,6 +205,18 @@ test('every homepage workspace shortcut destination resolves to a declared appli
 
 const myStudyPage = readFileSync(new URL('../src/pages/MyStudy.tsx', import.meta.url), 'utf8');
 const studyToolkitPage = readFileSync(new URL('../src/pages/StudyToolkit.tsx', import.meta.url), 'utf8');
+
+test('Examination Centre is discoverable from the primary practice and study-toolkit routes', () => {
+  assert.ok(routePaths.has('/exam-centre'), 'Exam Centre route must be declared');
+  assert.ok(routePaths.has('/exams'), 'short Exam Centre alias must redirect');
+  assert.match(app, /const ExamCentre = lazyLoad\(\(\) => import\('\.\/pages\/ExamCentre'\)\)/);
+  assert.match(app, /<Route path="\/exam-centre" element=\{<PageWrapper><ExamCentre \/><\/PageWrapper>\} \/>/);
+  assert.match(header, /label: 'Exam Centre'/);
+  assert.match(header, /to: '\/exam-centre'/);
+  assert.match(navigation, /to: '\/exam-centre'/);
+  assert.match(studyToolkitPage, /to="\/exam-centre"/);
+  assert.match(footer, /to: '\/exam-centre'/);
+});
 
 test('My Study is a declared page and is placed in desktop, mobile and account navigation', () => {
   assert.ok(routePaths.has('/my-study'), 'My Study route must be declared');

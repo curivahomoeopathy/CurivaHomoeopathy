@@ -87,6 +87,8 @@ jobs:
         run: npm run test:study-toolkit-sync
       - name: Test spaced-repetition scheduling
         run: npm run test:spaced-repetition
+      - name: Test configurable exam centre scoring and history
+        run: npm run test:exam-centre
       - name: Test live timer and resilient reader preferences
         run: npm run test:study-experience
       - name: Test complete UPSC and MD question-bank import

@@ -50,4 +50,24 @@ async function bootCuriva() {
   );
 }
 
-void bootCuriva();
+function showBootError() {
+  const screen = document.getElementById('curiva-boot-screen');
+  if (!screen) return;
+  screen.setAttribute('aria-live', 'assertive');
+  screen.setAttribute('aria-busy', 'false');
+  const status = screen.querySelector<HTMLElement>('.curiva-boot-status');
+  if (status) status.textContent = 'Curiva could not finish loading. Check your connection and try again.';
+  if (!screen.querySelector('.curiva-boot-retry')) {
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'curiva-boot-retry';
+    retry.textContent = 'Reload Curiva';
+    retry.addEventListener('click', () => window.location.reload(), { once: true });
+    screen.appendChild(retry);
+  }
+}
+
+void bootCuriva().catch((error: unknown) => {
+  console.error('Curiva startup failed.', error);
+  showBootError();
+});

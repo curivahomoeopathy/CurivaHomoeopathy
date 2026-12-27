@@ -53,10 +53,10 @@ test('public education distinguishes traditional homoeopathy from evidence-based
 });
 
 test('ebook reading progress is disclosed as device-local', () => {
-  assert.match(privacyPolicy, /Public Health eBook bookmarks/);
-  assert.match(privacyPolicy, /Public Health eBook bookmarks/);
-  assert.match(privacyPolicy, /stored locally in the browser/);
-  assert.match(privacyPolicy, /not synced to the Curiva server by the current reader/);
+  assert.match(privacyPolicy, /Public Health eBook reading positions remain browser-local/);
+  assert.match(privacyPolicy, /Website bookmarks, article history/);
+  assert.match(privacyPolicy, /Mock-examination summaries are saved in browser local storage/);
+  assert.match(privacyPolicy, /not uploaded to Curiva or synced across devices/);
 });
 
 test('latest Curiva mark is used in boot, app loaders and PWA manifest', () => {

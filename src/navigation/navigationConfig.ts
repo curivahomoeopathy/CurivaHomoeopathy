@@ -13,6 +13,7 @@ export const navigationGroups: NavigationGroup[] = [
   ] },
   { label: 'Practice', to: '/quizzes', description: 'Strengthen recall with quizzes, flashcards and exam preparation.', items: [
     { label: 'Question practice', description: 'Test understanding by subject', to: '/quizzes' },
+    { label: 'Exam Centre', description: 'Build timed mock papers and review your results', to: '/exam-centre' },
     { label: 'MCQ practice', description: 'Practise topic-wise multiple-choice questions', to: '/mcq-practice' },
     { label: 'AIAPGET MCQ simulator', description: 'Prepare with exam-style questions', to: '/aiapget-mcq-simulator' },
     { label: 'Viva questions', description: 'Prepare structured oral examination answers', to: '/student-academy/viva-questions' },

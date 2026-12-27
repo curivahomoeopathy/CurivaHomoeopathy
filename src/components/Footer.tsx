@@ -56,6 +56,7 @@ const footerGroups: FooterLinkGroup[] = [
       { label: 'University Blueprints & Answers', to: '/university-blueprints', tone: 'featured' },
       { label: '100+ Homoeopathic Flashcards', to: '/flashcards', tone: 'featured' },
       { label: '5000+ AIAPGET MCQ Simulator', to: '/aiapget-mcq-simulator', tone: 'featured' },
+      { label: 'Examination Centre', to: '/exam-centre', tone: 'featured' },
       { label: 'Clinical Therapeutics', to: '/clinical-therapeutics', tone: 'featured' },
     ],
   },
