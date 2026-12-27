@@ -121,6 +121,7 @@ function normalizeState(value: unknown): StudyToolkitState {
 
 
 const scopedStorageKey = (scope: string) => `${STORAGE_VERSION}:${scope}`;
+const scopedSyncBaseStorageKey = (scope: string) => `${STORAGE_VERSION}-synced-base:${scope}`;
 
 function readStoredState(key: string): StudyToolkitState | null {
   try {
@@ -337,6 +338,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
 
       const mergedWithCurrentTimer = { ...merged, timer: stateRef.current.timer };
       syncBaseRef.current = merged;
+      writeStoredState(scopedSyncBaseStorageKey(`account:${uid}`), merged);
       lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
       setSyncStatus('synced');
       setSyncError(null);
@@ -397,14 +399,16 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       // Signed-in records are loaded from this account's tab cache first, then
       // reconciled with the owner's private Firestore workspace before editing.
       const localState = loadScopedState(nextScope);
+      const savedSyncBase = readStoredState(scopedSyncBaseStorageKey(nextScope)) || initialState;
       stateRef.current = localState;
       setState(localState);
 
-      void syncStudentStudyWorkspace(user.uid, localState, initialState, false)
+      void syncStudentStudyWorkspace(user.uid, localState, savedSyncBase, false)
         .then(merged => {
           if (!active || requestId !== authRequest.current || auth.currentUser?.uid !== user.uid) return;
           const mergedWithCurrentTimer = { ...merged, timer: stateRef.current.timer };
           syncBaseRef.current = merged;
+          writeStoredState(scopedSyncBaseStorageKey(nextScope), merged);
           lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
           cloudReadyRef.current = true;
           stateRef.current = mergedWithCurrentTimer;
@@ -417,7 +421,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
         .catch(() => {
           if (!active || requestId !== authRequest.current || auth.currentUser?.uid !== user.uid) return;
           // Cloud failure never blocks access to the current tab's workspace.
-          syncBaseRef.current = localState;
+          syncBaseRef.current = savedSyncBase;
           lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(localState);
           cloudReadyRef.current = true;
           setSyncStatus('offline');
@@ -500,6 +504,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
     const cleared = emptyState();
     syncQueuedRef.current = false;
     syncBaseRef.current = cleared;
+    if (accountUid) writeStoredState(scopedSyncBaseStorageKey(`account:${accountUid}`), cleared);
     lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(cleared);
     stateRef.current = cleared;
     setState(cleared);
