@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { User, LogIn, LogOut, ShieldCheck, ChevronDown, Crown, ArrowRight, Sparkles, Library } from 'lucide-react';
+import { User, LogIn, LogOut, ShieldCheck, ChevronDown, Crown, ArrowRight, Sparkles, Library, GraduationCap } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { auth, signOut, onAuthStateChanged } from '../lib/firebase';
@@ -108,6 +108,20 @@ export default function AuthButton({ isMobile, onCloseMenu, style }: AuthButtonP
           </Link>
 
           <Link 
+            to="/my-study"
+            className="w-full flex items-center justify-between px-4 py-3 text-[10px] font-black uppercase tracking-widest text-text-secondary hover:text-primary hover:bg-primary/5 rounded-xl transition-all border border-transparent hover:border-primary/10"
+            onClick={() => {
+              if (onCloseMenu) onCloseMenu();
+            }}
+          >
+            <div className="flex items-center gap-3">
+              <GraduationCap className="w-4 h-4 text-primary" strokeWidth={3} />
+              <span>My Study Workspace</span>
+            </div>
+            <ArrowRight className="w-4 h-4 text-primary" />
+          </Link>
+
+          <Link 
             to="/my-library"
             className="w-full flex items-center justify-between px-4 py-3 text-[10px] font-black uppercase tracking-widest text-text-secondary hover:text-primary hover:bg-primary/5 rounded-xl transition-all border border-transparent hover:border-primary/10"
             onClick={() => {
@@ -208,6 +222,20 @@ export default function AuthButton({ isMobile, onCloseMenu, style }: AuthButtonP
                     <User className="w-4 h-4" />
                   </div>
                   Study Profile
+                </div>
+                <ArrowRight className="w-4 h-4 opacity-0 group-hover/item:opacity-100 -translate-x-3 group-hover/item:translate-x-0 transition-all text-primary" />
+              </Link>
+
+              <Link 
+                to="/my-study"
+                className="w-full flex items-center justify-between px-5 py-4 text-[11px] font-black uppercase tracking-widest text-text-secondary hover:text-primary hover:bg-primary/5 rounded-2xl transition-all group/item border border-transparent hover:border-primary/10 shadow-sm hover:shadow-md"
+                onClick={() => setShowDropdown(false)}
+              >
+                <div className="flex items-center gap-4">
+                  <div className="p-2.5 rounded-xl bg-bg-secondary group-hover/item:bg-primary group-hover/item:text-white transition-all">
+                    <GraduationCap className="w-4 h-4" />
+                  </div>
+                  My Study Workspace
                 </div>
                 <ArrowRight className="w-4 h-4 opacity-0 group-hover/item:opacity-100 -translate-x-3 group-hover/item:translate-x-0 transition-all text-primary" />
               </Link>

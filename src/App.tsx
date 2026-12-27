@@ -129,6 +129,7 @@ const UniversityBlueprints = lazyLoad(() => import('./pages/UniversityBlueprints
 const FlashcardsPage = lazyLoad(() => import('./pages/FlashcardsPage'));
 const Quizzes = lazyLoad(() => import('./pages/Quizzes'));
 const StudyToolkit = lazyLoad(() => import('./pages/StudyToolkit'));
+const MyStudy = lazyLoad(() => import('./pages/MyStudy'));
 const AiapgetMcqSimulator = lazyLoad(() => import('./pages/AiapgetMcqSimulator'));
 const UPSCMDQuestionPractice = lazyLoad(() => import('./components/UPSCMDQuestionPractice'));
 const ClinicalTherapeuticsPage = lazyLoad(() => import('./pages/ClinicalTherapeuticsPage'));
@@ -307,6 +308,7 @@ function AppRoutes() {
                 <Route path="/university-blueprints" element={<PageWrapper><UniversityBlueprints /></PageWrapper>} />
                 <Route path="/flashcards" element={<PageWrapper><FlashcardsPage /></PageWrapper>} />
                 <Route path="/quizzes" element={<PageWrapper><Quizzes /></PageWrapper>} />
+                <Route path="/my-study" element={<PageWrapper><MyStudy /></PageWrapper>} />
                 <Route path="/study-toolkit" element={<PageWrapper><StudyToolkit /></PageWrapper>} />
                 <Route path="/quiz" element={<Navigate to="/quizzes" replace />} />
                 <Route path="/aiapget-mcq-simulator" element={<PageWrapper><AiapgetMcqSimulator /></PageWrapper>} />
@@ -405,8 +407,8 @@ function AppRoutes() {
                 <Route path="/historic-pioneers" element={<PageWrapper><Stalwarts /></PageWrapper>} />
                 <Route path="/historic-pioneers/:slug" element={<PageWrapper><Stalwarts /></PageWrapper>} />
                 <Route path="/clinical-cases" element={<PageWrapper><ClinicalHandbook /></PageWrapper>} />
-                <Route path="/ask-Homoeopath" element={<Navigate to="/subjects" replace />} />
-                <Route path="/ask-expert" element={<Navigate to="/subjects" replace />} />
+                <Route path="/ask-Homoeopath" element={<Navigate to="/faq" replace />} />
+                <Route path="/ask-expert" element={<Navigate to="/faq" replace />} />
 
                 {/* Lexicon Routes */}
                 <Route path="/lexicon" element={<PageWrapper><Encyclopedia /></PageWrapper>} />

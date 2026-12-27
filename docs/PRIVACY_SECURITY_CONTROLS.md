@@ -1,6 +1,6 @@
 # Curiva privacy and security controls
 
-_Last reviewed: 8 November 2026_
+_Last reviewed: 27 December 2026_
 
 This document records controls present in the source branch and actions still required from repository, Firebase, Netlify and business administrators. Source-code changes alone do not prove that production configuration is correct. Do not treat this document as a penetration-test report or legal compliance certification.
 
@@ -8,7 +8,11 @@ This document records controls present in the source branch and actions still re
 
 ### Personal and health information
 
-- The public study workspace stores free-text notes, reflections, flashcards, reading logs and tasks in tab-scoped `sessionStorage`; it no longer writes the Study Toolkit document to Firestore.
+- Guest study workspaces remain tab-scoped in `sessionStorage`; guest records are not uploaded. Signed-in learners use a separate private My Study workspace under `studentStudyWorkspaces/{uid}`, not the legacy `studyToolkitProgress` document.
+- The My Study workspace stores planner settings in the owner document and stores tasks, notes, custom flashcards (including bounded spaced-revision due dates, intervals and recall counters), completed sessions, reading logs and reflections in separate subcollections. Each type has owner-only read/write rules, closed field allowlists, ID/path checks and bounded lengths/counts; the active timer stays on the current device.
+- Signed-in changes sync after a short debounce, on initial load, and when the browser reconnects or the tab becomes active. This is refresh-on-return synchronisation, not a real-time cross-device listener; a local session cache supports the active tab.
+- The My Study page provides a JSON export and a confirmed clear-workspace action. Clear removes only that account's study workspace records; it does not delete the account, profile, appointment, order or payment records. A full account-deletion workflow remains separate and is not provided by this feature.
+- Do not enter patient names, contact details, record numbers, identifiable histories, reports or confidential clinical content in this academic workspace.
 - Legacy local-storage migration is scoped to the guest workspace. Switching to a signed-in account does not clear the guest namespace.
 - The profile page no longer exposes client-side case logs or reproductive-health screening records.
 - Firestore client access to legacy `kits`, `screenings` and `studyToolkitProgress` collections is denied for all clients, including owners and web administrators. Existing records are not automatically deleted by this rule change.

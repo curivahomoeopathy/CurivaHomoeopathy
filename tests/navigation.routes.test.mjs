@@ -170,3 +170,45 @@ test('serverless Express app does not register the desktop SPA fallback', () => 
   assert.match(serverSource, /else if \(!isServerlessRuntime\) \{[\s\S]*?app\.get\("\/\{\*splat\}"[\s\S]*?\n  \}/);
   assert.doesNotMatch(serverSource, /app\.get\("\*"\s*,/);
 });
+
+
+const footer = readFileSync(new URL('../src/components/Footer.tsx', import.meta.url), 'utf8');
+
+test('every internal footer destination resolves to a declared application route', () => {
+  const footerTargets = [...footer.matchAll(/\bto:\s*['"]([^'"]+)['"]/g)]
+    .map((match) => match[1])
+    .filter((target) => target.startsWith('/'));
+  assert.equal(footerTargets.length, 25, 'all configured academic and legal footer links must be checked');
+  const missingFooterTargets = [...new Set(footerTargets)].filter((target) => !routePaths.has(target));
+  assert.deepEqual(missingFooterTargets, []);
+});
+
+test('every homepage workspace shortcut destination resolves to a declared application route', () => {
+  const featureTargets = [...curivaHome.matchAll(/href:\s*['"]([^'"]+)['"]/g)]
+    .map((match) => match[1])
+    .filter((target) => target.startsWith('/'));
+  const missingFeatureTargets = [...new Set(featureTargets)].filter((target) => !routePaths.has(target));
+  assert.deepEqual(missingFeatureTargets, []);
+});
+
+
+const myStudyPage = readFileSync(new URL('../src/pages/MyStudy.tsx', import.meta.url), 'utf8');
+const studyToolkitPage = readFileSync(new URL('../src/pages/StudyToolkit.tsx', import.meta.url), 'utf8');
+
+test('My Study is a declared page and is placed in desktop, mobile and account navigation', () => {
+  assert.ok(routePaths.has('/my-study'), 'My Study route must be declared');
+  assert.match(app, /const MyStudy = lazyLoad\(\(\) => import\('\.\/pages\/MyStudy'\)\)/);
+  assert.match(app, /<Route path="\/my-study" element=\{<PageWrapper><MyStudy \/><\/PageWrapper>\} \/>/);
+  assert.match(header, /label: 'My Study'/);
+  assert.match(header, /to="\/my-study"/);
+  assert.match(authButton, /to="\/my-study"/);
+  assert.match(studyToolkitPage, /to="\/my-study"/);
+});
+
+test('My Study exposes explicit sync state, data export, account clearing and the patient-data boundary', () => {
+  assert.match(myStudyPage, /syncStatus/);
+  assert.match(myStudyPage, /Export my data/);
+  assert.match(myStudyPage, /clearWorkspace/);
+  assert.match(myStudyPage, /patient names, contact details, record numbers/);
+  assert.match(myStudyPage, /state=\{\{ from: '\/my-study' \}\}/);
+});

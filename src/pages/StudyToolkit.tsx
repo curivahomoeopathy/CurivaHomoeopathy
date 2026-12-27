@@ -6,37 +6,37 @@ import { useStudyToolkit } from '../context/StudyToolkitContext';
 
 const featureGroups = [
   { group: 'Focus and planning', features: [
-    { n: 1, title: 'Focus Timer', description: 'A persistent focus and break timer available across the website.', place: 'Global study controls', to: '/profile?tab=planner' },
-    { n: 2, title: 'Daily Target', description: 'Set a daily study-minute goal and track its completion.', place: 'Profile dashboard', to: '/profile?tab=planner' },
-    { n: 3, title: 'Weekly Target', description: 'Measure study time across the last seven days.', place: 'Profile dashboard', to: '/profile?tab=planner' },
+    { n: 1, title: 'Focus Timer', description: 'A persistent focus and break timer available across the website.', place: 'Global study controls', to: '/my-study' },
+    { n: 2, title: 'Daily Target', description: 'Set a daily study-minute goal and track its completion.', place: 'My Study workspace', to: '/my-study' },
+    { n: 3, title: 'Weekly Target', description: 'Measure study time across the last seven days.', place: 'My Study workspace', to: '/my-study' },
     { n: 4, title: 'Study Checklist', description: 'Add, complete and filter tasks by subject or chapter.', place: 'Dashboard and subject hubs', to: '/subjects' },
-    { n: 5, title: 'Exam Countdown', description: 'Set your next exam date and see days remaining.', place: 'Profile dashboard', to: '/profile?tab=planner' }
+    { n: 5, title: 'Exam Countdown', description: 'Set your next exam date and see days remaining.', place: 'My Study workspace', to: '/my-study' }
   ]},
   { group: 'Notes and active recall', features: [
-    { n: 6, title: 'Quick Notes', description: 'Capture concepts from the global dock, dashboard or subject workspace.', place: 'Global dock, dashboard and subjects', to: '/profile?tab=planner' },
+    { n: 6, title: 'Quick Notes', description: 'Capture concepts from the global dock, dashboard or subject workspace.', place: 'Global dock, dashboard and subjects', to: '/my-study' },
     { n: 7, title: 'Flashcard Maker', description: 'Create question-and-answer cards from your own lessons.', place: 'Flashcard centre and subject hubs', to: '/flashcards' },
     { n: 8, title: 'Flashcard Review', description: 'Flip, search and revise your custom active-recall deck.', place: 'Flashcard centre', to: '/flashcards' },
     { n: 9, title: 'Random Topic', description: 'Pick a syllabus chapter for spontaneous revision.', place: 'Dashboard and subject hubs', to: '/subjects' },
     { n: 10, title: 'Viva Practice', description: 'Generate oral-exam prompts and practise structured answers.', place: 'Dashboard, subjects and quizzes', to: '/quizzes' }
   ]},
   { group: 'Progress and reflection', features: [
-    { n: 11, title: 'Study Streak', description: 'Track consecutive days with completed focus sessions.', place: 'Profile dashboard', to: '/profile?tab=planner' },
-    { n: 12, title: 'Session History', description: 'Review completed study blocks and topics.', place: 'Profile dashboard', to: '/profile?tab=planner' },
-    { n: 13, title: 'Reading Log', description: 'Record chapters, pages and reading notes by BHMS subject.', place: 'Dashboard and subject hubs', to: '/profile?tab=planner' },
-    { n: 14, title: 'Daily Reflection', description: 'Capture what you learned and what needs another revision.', place: 'Profile dashboard', to: '/profile?tab=planner' },
-    { n: 15, title: 'Revision Filters', description: 'Separate open, completed and subject-linked tasks.', place: 'Dashboard and subject hubs', to: '/profile?tab=planner' },
-    { n: 16, title: 'Progress Dashboard', description: 'See goals, completed tasks, study time and streaks together.', place: 'Profile dashboard', to: '/profile?tab=planner' }
+    { n: 11, title: 'Study Streak', description: 'Track consecutive days with completed focus sessions.', place: 'My Study workspace', to: '/my-study' },
+    { n: 12, title: 'Session History', description: 'Review completed study blocks and topics.', place: 'My Study workspace', to: '/my-study' },
+    { n: 13, title: 'Reading Log', description: 'Record chapters, pages and reading notes by BHMS subject.', place: 'Dashboard and subject hubs', to: '/my-study' },
+    { n: 14, title: 'Daily Reflection', description: 'Capture what you learned and what needs another revision.', place: 'My Study workspace', to: '/my-study' },
+    { n: 15, title: 'Revision Filters', description: 'Separate open, completed and subject-linked tasks.', place: 'Dashboard and subject hubs', to: '/my-study' },
+    { n: 16, title: 'Progress Dashboard', description: 'See goals, completed tasks, study time and streaks together.', place: 'My Study workspace', to: '/my-study' }
   ]},
   { group: 'Study workspace utilities', features: [
-    { n: 17, title: 'Focus Mode', description: 'Hide distractions with a full-screen study view.', place: 'Global study controls', to: '/profile?tab=planner' },
-    { n: 18, title: 'Word Counter', description: 'Count words while drafting quick or subject notes.', place: 'Dashboard and note panels', to: '/profile?tab=planner' },
-    { n: 19, title: 'Notes Export', description: 'Export your study notes, reading log and reflections as text.', place: 'Profile dashboard', to: '/profile?tab=planner' },
+    { n: 17, title: 'Focus Mode', description: 'Hide distractions with a full-screen study view.', place: 'Global study controls', to: '/my-study' },
+    { n: 18, title: 'Word Counter', description: 'Count words while drafting quick or subject notes.', place: 'Dashboard and note panels', to: '/my-study' },
+    { n: 19, title: 'Notes Export', description: 'Export your study notes, reading log and reflections as text.', place: 'My Study workspace', to: '/my-study' },
     { n: 20, title: 'Study Shortcuts', description: 'Jump to subjects, flashcards, quizzes and your learning dashboard.', place: 'Global study controls', to: '/subjects' }
   ]}
 ];
 
 export default function StudyToolkit() {
-  const { state, ready, todayMinutes, weeklyMinutes, streak, startTimer, pauseTimer, setFocusMode } = useStudyToolkit();
+  const { state, ready, signedIn, syncStatus, todayMinutes, weeklyMinutes, streak, startTimer, pauseTimer, setFocusMode } = useStudyToolkit();
   const completed = state.tasks.filter(task => task.done).length;
   const remaining = state.timer.running && state.timer.deadlineAt
     ? Math.max(0, Math.ceil((state.timer.deadlineAt - Date.now()) / 1000))
@@ -45,7 +45,7 @@ export default function StudyToolkit() {
 
   return (
     <main className="min-h-screen bg-bg-primary text-text-primary px-4 py-8 sm:px-6 lg:px-8">
-      <SEO title="Curiva Study Toolkit | BHMS Learning Workspace" description="A connected suite of 20 study tools distributed across Curiva's profile dashboard, BHMS subject centres, flashcards, quizzes and global study controls."/>
+      <SEO title="Curiva Study Toolkit | BHMS Learning Workspace" description="Explore Curiva's BHMS study tools and open your personal My Study workspace for saved goals, revision tasks and learning progress."/>
       <div className="mx-auto max-w-7xl space-y-8">
         <header className="overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 p-6 text-white shadow-xl sm:p-10">
           <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-[.2em] text-blue-200"><Brain size={16}/> Curiva Academy • Connected Study Toolkit</div>
@@ -60,7 +60,7 @@ export default function StudyToolkit() {
         </header>
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link to="/profile?tab=planner" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><Target className="text-primary"/><h2 className="mt-3 text-sm font-black">My dashboard</h2><p className="mt-1 text-xs text-text-secondary">Goals, streak, exam countdown, notes, sessions and reflections.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Open dashboard <ArrowRight size={13}/></span></Link>
+          <Link to="/my-study" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><Target className="text-primary"/><h2 className="mt-3 text-sm font-black">My Study workspace</h2><p className="mt-1 text-xs text-text-secondary">Your personal goals, tasks, notes, cards, reading logs and study history.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Open My Study <ArrowRight size={13}/></span></Link>
           <Link to="/subjects" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><BookOpen className="text-primary"/><h2 className="mt-3 text-sm font-black">BHMS subject centres</h2><p className="mt-1 text-xs text-text-secondary">Chapter checklists, subject notes, reading logs, topic picker and viva prompts.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Browse subjects <ArrowRight size={13}/></span></Link>
           <Link to="/flashcards" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><Layers className="text-primary"/><h2 className="mt-3 text-sm font-black">Flashcard centre</h2><p className="mt-1 text-xs text-text-secondary">Create and review your own cards alongside Curiva's existing flashcard library.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Open flashcards <ArrowRight size={13}/></span></Link>
           <Link to="/quizzes" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><Lightbulb className="text-primary"/><h2 className="mt-3 text-sm font-black">Practice and viva</h2><p className="mt-1 text-xs text-text-secondary">Use interactive quizzes and oral-exam prompts for recall practice.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Practice now <ArrowRight size={13}/></span></Link>
@@ -74,7 +74,7 @@ export default function StudyToolkit() {
               <button type="button" onClick={() => setFocusMode(!state.focusMode)} className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-xs font-bold"><Zap size={14}/>{state.focusMode ? 'Exit focus mode' : 'Enter focus mode'}</button>
             </div>
           </div>
-          <p className="mt-3 text-xs text-text-tertiary">This week: {ready ? weeklyMinutes : '—'} / {ready ? state.weeklyGoal : '—'} minutes. Use the global dock for quick notes, timer duration and shortcuts.</p>
+          <p className="mt-3 text-xs text-text-tertiary">This week: {ready ? weeklyMinutes : '—'} / {ready ? state.weeklyGoal : '—'} minutes. Completed focus timers are added to your study history automatically; break timers are not counted.</p>
         </section>
 
         {featureGroups.map(group => (
@@ -96,7 +96,7 @@ export default function StudyToolkit() {
         <div className="rounded-2xl border border-border bg-bg-secondary p-4 text-xs leading-relaxed text-text-secondary">
           {ready && <span className="mr-1 inline-flex align-middle text-primary">{state.cards.length} custom cards · {state.notes.length} notes · {state.sessions.length} sessions · {state.readingLogs.length} reading entries.</span>}
           {ready && (state.examDate ? ` Next exam date: ${state.examDate}.` : ' Add your next exam date in the dashboard.')}
-          <p className="mt-2">Signed-in workspaces sync to the matching Curiva account when Firestore is available. Guest workspaces are stored locally and remain separate. Do not enter patient-identifiable or confidential clinical information in study tools.</p>
+          <p className="mt-2">{signedIn ? (syncStatus === 'synced' ? 'Your tasks, notes, cards, reading logs and study history are saved to your private Curiva account and can sync across devices. The active focus timer remains on this device.' : 'Your account workspace is active. Cloud status is shown on the My Study page; local changes remain in this tab while sync is unavailable.') : 'Guest study records remain in this browser tab and are not uploaded. Sign in to save your workspace to your Curiva account and sync across devices.'} Do not enter patient-identifiable or confidential clinical information in study tools.</p>
         </div>
       </div>
     </main>

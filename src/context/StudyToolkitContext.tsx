@@ -1,9 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { auth, onAuthStateChanged } from '../lib/firebase';
+import { clearStudentStudyWorkspace, syncStudentStudyWorkspace } from '../services/studentStudyWorkspaceService';
+import { getStudyTimerTick } from '../utils/studyTimer';
+import { normalizeFlashcardReviewMetadata, scheduleNextReview, type SpacedRepetitionRating } from '../utils/spacedRepetition';
 
 export type StudyTask = { id: string; title: string; done: boolean; date: string; updatedAt?: string; subject?: string; chapter?: string };
 export type StudyNote = { id: string; title: string; content: string; subject?: string; chapter?: string; updatedAt: string };
-export type StudyFlashcard = { id: string; front: string; back: string; subject?: string; chapter?: string; createdAt: string };
+export type StudyFlashcard = { id: string; front: string; back: string; subject?: string; chapter?: string; createdAt: string; dueAt: string; updatedAt: string; lastReviewedAt: string; repetitions: number; intervalDays: number; easeFactor: number; reviewCount: number };
 export type StudySession = { id: string; date: string; minutes: number; topic: string; subject?: string };
 export type StudyReadingLog = { id: string; date: string; subject: string; chapter: string; pages?: string; notes?: string };
 export type StudyReflection = { id: string; date: string; learned: string; improve: string };
@@ -73,14 +76,18 @@ function normalizeState(value: unknown): StudyToolkitState {
       ...(typeof item.chapter === 'string' ? { chapter: boundedString(item.chapter, 180) } : {}),
       updatedAt: boundedString(item.updatedAt, 40, new Date().toISOString())
     }), 40).filter(note => note.content.trim()),
-    cards: list(raw.cards, (item, index) => ({
-      id: boundedString(item.id, 100, `card-${index}`),
-      front: boundedString(item.front, 300),
-      back: boundedString(item.back, 800),
-      ...(typeof item.subject === 'string' ? { subject: boundedString(item.subject, 120) } : {}),
-      ...(typeof item.chapter === 'string' ? { chapter: boundedString(item.chapter, 180) } : {}),
-      createdAt: boundedString(item.createdAt, 40, new Date().toISOString())
-    }), 150).filter(card => card.front.trim() && card.back.trim()),
+    cards: list(raw.cards, (item, index) => {
+      const createdAt = boundedString(item.createdAt, 40, new Date().toISOString());
+      return {
+        id: boundedString(item.id, 100, `card-${index}`),
+        front: boundedString(item.front, 300),
+        back: boundedString(item.back, 800),
+        ...(typeof item.subject === 'string' ? { subject: boundedString(item.subject, 120) } : {}),
+        ...(typeof item.chapter === 'string' ? { chapter: boundedString(item.chapter, 180) } : {}),
+        createdAt,
+        ...normalizeFlashcardReviewMetadata({ ...item, createdAt }, Date.parse(createdAt) || Date.now()),
+      };
+    }, 150).filter(card => card.front.trim() && card.back.trim()),
     sessions: list(raw.sessions, (item, index) => ({
       id: boundedString(item.id, 100, `session-${index}`),
       date: boundedString(item.date, 10, studyDateKey()),
@@ -119,6 +126,7 @@ function normalizeState(value: unknown): StudyToolkitState {
 
 
 const scopedStorageKey = (scope: string) => `${STORAGE_VERSION}:${scope}`;
+const scopedSyncBaseStorageKey = (scope: string) => `${STORAGE_VERSION}-synced-base:${scope}`;
 
 function readStoredState(key: string): StudyToolkitState | null {
   try {
@@ -213,12 +221,16 @@ function loadGuestState(): StudyToolkitState {
     done: task.done === true,
     date: boundedString(task.date, 10, studyDateKey())
   })).filter(task => task.title);
-  state.cards = oldCards.map((card, index) => ({
-    id: boundedString(card.id, 100, 'legacy-card-' + index),
-    front: boundedString(card.front, 300),
-    back: boundedString(card.back, 800),
-    createdAt: new Date().toISOString()
-  })).filter(card => card.front && card.back);
+  state.cards = oldCards.map((card, index) => {
+    const createdAt = boundedString(card.createdAt, 40, new Date().toISOString());
+    return {
+      id: boundedString(card.id, 100, 'legacy-card-' + index),
+      front: boundedString(card.front, 300),
+      back: boundedString(card.back, 800),
+      createdAt,
+      ...normalizeFlashcardReviewMetadata({ ...card, createdAt }, Date.parse(createdAt) || Date.now()),
+    };
+  }).filter(card => card.front && card.back);
   state.sessions = oldSessions.map((session, index) => ({
     id: 'legacy-session-' + index,
     date: boundedString(session.date, 10, studyDateKey()),
@@ -244,13 +256,31 @@ function loadGuestState(): StudyToolkitState {
   return normalizeState(state);
 }
 
-type StudyToolkitSyncStatus = 'local';
+function studyWorkspaceSyncKey(state: StudyToolkitState): string {
+  return JSON.stringify({
+    tasks: state.tasks,
+    notes: state.notes,
+    cards: state.cards,
+    sessions: state.sessions,
+    readingLogs: state.readingLogs,
+    reflections: state.reflections,
+    dailyGoal: state.dailyGoal,
+    weeklyGoal: state.weeklyGoal,
+    examDate: state.examDate,
+    focusMode: state.focusMode,
+  });
+}
+
+type StudyToolkitSyncStatus = 'local' | 'loading' | 'syncing' | 'synced' | 'offline' | 'error';
 
 type StudyToolkitContextValue = {
   state: StudyToolkitState;
   ready: boolean;
   signedIn: boolean;
   syncStatus: StudyToolkitSyncStatus;
+  syncError: string | null;
+  lastSyncedAt: number | null;
+  clearWorkspace: () => Promise<void>;
   todayMinutes: number;
   weeklyMinutes: number;
   streak: number;
@@ -260,6 +290,7 @@ type StudyToolkitContextValue = {
   saveNote: (note: Omit<StudyNote, 'id' | 'updatedAt'> & { id?: string }) => void;
   deleteNote: (noteId: string) => void;
   addCard: (front: string, back: string, subject?: string, chapter?: string) => void;
+  reviewCard: (cardId: string, rating: SpacedRepetitionRating) => void;
   addSession: (minutes: number, topic: string, subject?: string) => void;
   addReadingLog: (log: Omit<StudyReadingLog, 'id' | 'date'>) => void;
   saveReflection: (learned: string, improve: string) => void;
@@ -279,67 +310,351 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   const [ready, setReady] = useState(false);
   const [scope, setScope] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(false);
-  const syncStatus: StudyToolkitSyncStatus = 'local';
+  const [accountUid, setAccountUid] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<StudyToolkitSyncStatus>('local');
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+
   const authRequest = useRef(0);
-  const completedDeadline = useRef<number | null>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const syncBaseRef = useRef<StudyToolkitState>(emptyState());
+  const cloudReadyRef = useRef(false);
+  const syncInFlightRef = useRef(false);
+  const syncQueuedRef = useRef(false);
+  const syncTimeoutRef = useRef<number | null>(null);
+  const lastSyncPayloadKeyRef = useRef('');
+
+  const syncNow = useCallback(async (uid: string) => {
+    if (!cloudReadyRef.current || auth.currentUser?.uid !== uid) return;
+    if (syncInFlightRef.current) {
+      syncQueuedRef.current = true;
+      return;
+    }
+
+    syncInFlightRef.current = true;
+    setSyncStatus('syncing');
+    setSyncError(null);
+
+    try {
+      const snapshot = stateRef.current;
+      const merged = await syncStudentStudyWorkspace(
+        uid,
+        snapshot,
+        syncBaseRef.current,
+        true,
+      );
+      if (auth.currentUser?.uid !== uid) return;
+
+      const mergedWithCurrentTimer = { ...merged, timer: stateRef.current.timer };
+      syncBaseRef.current = merged;
+      writeStoredState(scopedSyncBaseStorageKey(`account:${uid}`), merged);
+      lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
+      setSyncStatus('synced');
+      setSyncError(null);
+      setLastSyncedAt(Date.now());
+
+      if (studyWorkspaceSyncKey(stateRef.current) === studyWorkspaceSyncKey(snapshot)) {
+        stateRef.current = mergedWithCurrentTimer;
+        setState(mergedWithCurrentTimer);
+      } else {
+        // A local edit arrived while the remote transaction was in flight.
+        // Re-run three-way reconciliation against the just-synced base.
+        syncQueuedRef.current = true;
+      }
+    } catch {
+      if (auth.currentUser?.uid === uid) {
+        setSyncStatus('offline');
+        setSyncError('Cloud sync is unavailable. Your changes remain in this tab and will retry when the connection returns.');
+      }
+    } finally {
+      syncInFlightRef.current = false;
+      if (syncQueuedRef.current && auth.currentUser?.uid === uid) {
+        syncQueuedRef.current = false;
+        window.setTimeout(() => void syncNow(uid), 150);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
     const unsubscribe = onAuthStateChanged(auth, user => {
       const requestId = ++authRequest.current;
       const nextScope = user ? `account:${user.uid}` : 'guest';
-      setReady(false);
-      setScope(null);
-      setSignedIn(Boolean(user));
-      setState(emptyState());
+      const initialState = emptyState();
 
-      const nextState = nextScope === 'guest' ? loadGuestState() : loadScopedState(nextScope);
-      if (!active || requestId !== authRequest.current) return;
-      setState(nextState);
+      cloudReadyRef.current = false;
+      syncQueuedRef.current = false;
+      lastSyncPayloadKeyRef.current = '';
+      syncBaseRef.current = initialState;
+      setReady(false);
       setScope(nextScope);
-      setReady(true);
+      setSignedIn(Boolean(user));
+      setAccountUid(user?.uid || null);
+      setSyncError(null);
+      setLastSyncedAt(null);
+      setSyncStatus(user ? 'loading' : 'local');
+      stateRef.current = initialState;
+      setState(initialState);
+
+      if (!user) {
+        const guestState = loadGuestState();
+        if (!active || requestId !== authRequest.current) return;
+        stateRef.current = guestState;
+        setState(guestState);
+        setReady(true);
+        return;
+      }
+
+      // Signed-in records are loaded from this account's tab cache first, then
+      // reconciled with the owner's private Firestore workspace before editing.
+      const localState = loadScopedState(nextScope);
+      const savedSyncBase = readStoredState(scopedSyncBaseStorageKey(nextScope)) || initialState;
+      stateRef.current = localState;
+      setState(localState);
+
+      void syncStudentStudyWorkspace(user.uid, localState, savedSyncBase, false)
+        .then(merged => {
+          if (!active || requestId !== authRequest.current || auth.currentUser?.uid !== user.uid) return;
+          const mergedWithCurrentTimer = { ...merged, timer: stateRef.current.timer };
+          syncBaseRef.current = merged;
+          writeStoredState(scopedSyncBaseStorageKey(nextScope), merged);
+          lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
+          cloudReadyRef.current = true;
+          stateRef.current = mergedWithCurrentTimer;
+          setState(mergedWithCurrentTimer);
+          setSyncStatus('synced');
+          setSyncError(null);
+          setLastSyncedAt(Date.now());
+          setReady(true);
+        })
+        .catch(() => {
+          if (!active || requestId !== authRequest.current || auth.currentUser?.uid !== user.uid) return;
+          // Cloud failure never blocks access to the current tab's workspace.
+          syncBaseRef.current = savedSyncBase;
+          lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(localState);
+          cloudReadyRef.current = true;
+          setSyncStatus('offline');
+          setSyncError('Could not load your cloud workspace. Your current tab data is available; sync will retry when online.');
+          setReady(true);
+        });
     });
 
     return () => {
       active = false;
       authRequest.current += 1;
+      cloudReadyRef.current = false;
+      if (syncTimeoutRef.current !== null) window.clearTimeout(syncTimeoutRef.current);
       unsubscribe();
     };
   }, []);
 
-  // Free-text study material is intentionally not sent to Firestore or any
-  // other service. It is kept in tab-scoped sessionStorage and is cleared when
-  // the tab/session ends. A signed-in account uses a separate local namespace.
+  // Browser session storage remains the immediate local cache and guest fallback.
   useEffect(() => {
     if (!ready || !scope) return;
     writeStoredState(scopedStorageKey(scope), state);
   }, [state, ready, scope]);
 
+  // Sync only meaningful academic data. The one-second timer tick is excluded so
+  // it cannot create a Firestore write every second or restart a debounce loop.
+  const cloudSyncKey = studyWorkspaceSyncKey(state);
+  useEffect(() => {
+    if (!ready || !accountUid || !cloudReadyRef.current) return;
+    if (cloudSyncKey === lastSyncPayloadKeyRef.current) return;
+
+    if (syncTimeoutRef.current !== null) window.clearTimeout(syncTimeoutRef.current);
+    syncTimeoutRef.current = window.setTimeout(() => {
+      syncTimeoutRef.current = null;
+      void syncNow(accountUid);
+    }, 900);
+
+    return () => {
+      if (syncTimeoutRef.current !== null) {
+        window.clearTimeout(syncTimeoutRef.current);
+        syncTimeoutRef.current = null;
+      }
+    };
+  }, [cloudSyncKey, ready, accountUid, syncNow]);
+
+  // Reconcile when a student returns to a tab so changes made on another
+  // device are pulled without requiring a full reload. This is not a live
+  // keystroke subscription; it avoids an always-on listener for private notes.
+  useEffect(() => {
+    if (!accountUid) return;
+    const refreshWorkspace = () => {
+      if (document.visibilityState === 'visible') void syncNow(accountUid);
+    };
+    window.addEventListener('online', refreshWorkspace);
+    window.addEventListener('focus', refreshWorkspace);
+    document.addEventListener('visibilitychange', refreshWorkspace);
+    return () => {
+      window.removeEventListener('online', refreshWorkspace);
+      window.removeEventListener('focus', refreshWorkspace);
+      document.removeEventListener('visibilitychange', refreshWorkspace);
+    };
+  }, [accountUid, syncNow]);
+
+  const clearWorkspace = useCallback(async () => {
+    if (syncTimeoutRef.current !== null) {
+      window.clearTimeout(syncTimeoutRef.current);
+      syncTimeoutRef.current = null;
+    }
+
+    if (accountUid) {
+      setSyncStatus('syncing');
+      try {
+        await clearStudentStudyWorkspace(accountUid);
+      } catch {
+        setSyncStatus('error');
+        setSyncError('Curiva could not clear the cloud workspace. No local data was removed.');
+        throw new Error('Could not clear the cloud study workspace. Please retry.');
+      }
+    }
+
+    const cleared = emptyState();
+    syncQueuedRef.current = false;
+    syncBaseRef.current = cleared;
+    if (accountUid) writeStoredState(scopedSyncBaseStorageKey(`account:${accountUid}`), cleared);
+    lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(cleared);
+    stateRef.current = cleared;
+    setState(cleared);
+    setSyncError(null);
+    setSyncStatus(accountUid ? 'synced' : 'local');
+    setLastSyncedAt(accountUid ? Date.now() : null);
+  }, [accountUid]);
+
+  useEffect(() => {
+    const { running, deadlineAt, mode, durationMinutes, topic } = state.timer;
+    if (!running || deadlineAt === null) return;
+
+    const tick = () => {
+      const now = Date.now();
+      const { remainingSeconds, expired } = getStudyTimerTick(
+        { running: true, deadlineAt, remainingSeconds: state.timer.remainingSeconds },
+        now,
+      );
+      const completedSession: StudySession | null = expired && mode === 'focus'
+        ? {
+            id: id(),
+            date: studyDateKey(),
+            minutes: durationMinutes,
+            topic: topic.trim().slice(0, 180) || 'Focus session',
+          }
+        : null;
+
+      setState(current => {
+        if (!current.timer.running || current.timer.deadlineAt !== deadlineAt) return current;
+        if (current.timer.remainingSeconds === remainingSeconds && !expired) return current;
+
+        const nextTimer: StudyTimer = {
+          ...current.timer,
+          remainingSeconds,
+          running: expired ? false : current.timer.running,
+          deadlineAt: expired ? null : current.timer.deadlineAt,
+        };
+
+        return {
+          ...current,
+          timer: nextTimer,
+          ...(completedSession
+            ? { sessions: [completedSession, ...current.sessions].slice(0, 500) }
+            : {}),
+        };
+      });
+    };
+
+    tick();
+    const intervalId = window.setInterval(tick, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [
+    state.timer.running,
+    state.timer.deadlineAt,
+    state.timer.mode,
+    state.timer.durationMinutes,
+    state.timer.topic,
+  ]);
+
   const addTask = useCallback((title: string, subject?: string, chapter?: string) => {
     const clean = title.trim();
     if (!clean) return;
-    setState(current => ({ ...current, tasks: [{ id: id(), title: clean.slice(0, 160), done: false, date: studyDateKey(), updatedAt: new Date().toISOString(), ...(subject ? { subject } : {}), ...(chapter ? { chapter } : {}) }, ...current.tasks].slice(0, 300) }));
+    const safeSubject = subject?.trim().slice(0, 120);
+    const safeChapter = chapter?.trim().slice(0, 180);
+    setState(current => ({
+      ...current,
+      tasks: [{
+        id: id(), title: clean.slice(0, 160), done: false, date: studyDateKey(),
+        updatedAt: new Date().toISOString(),
+        ...(safeSubject ? { subject: safeSubject } : {}),
+        ...(safeChapter ? { chapter: safeChapter } : {}),
+      }, ...current.tasks].slice(0, 300),
+    }));
   }, []);
   const toggleTask = useCallback((taskId: string) => setState(current => ({ ...current, tasks: current.tasks.map(task => task.id === taskId ? { ...task, done: !task.done, updatedAt: new Date().toISOString() } : task) })), []);
   const deleteTask = useCallback((taskId: string) => setState(current => ({ ...current, tasks: current.tasks.filter(task => task.id !== taskId) })), []);
   const saveNote = useCallback((note: Omit<StudyNote, 'id' | 'updatedAt'> & { id?: string }) => {
     const clean = note.content.trim();
     if (!clean) return;
-    const next: StudyNote = { id: note.id || id(), title: note.title.trim().slice(0, 160) || 'Study note', content: clean.slice(0, 4000), ...(note.subject ? { subject: note.subject.slice(0, 120) } : {}), ...(note.chapter ? { chapter: note.chapter.slice(0, 180) } : {}), updatedAt: new Date().toISOString() };
+    const subject = note.subject?.trim().slice(0, 120);
+    const chapter = note.chapter?.trim().slice(0, 180);
+    const next: StudyNote = {
+      id: note.id || id(),
+      title: note.title.trim().slice(0, 160) || 'Study note',
+      content: clean.slice(0, 4000),
+      ...(subject ? { subject } : {}),
+      ...(chapter ? { chapter } : {}),
+      updatedAt: new Date().toISOString(),
+    };
     setState(current => ({ ...current, notes: [next, ...current.notes.filter(item => item.id !== next.id)] .slice(0, 40) }));
   }, []);
   const deleteNote = useCallback((noteId: string) => setState(current => ({ ...current, notes: current.notes.filter(note => note.id !== noteId) })), []);
   const addCard = useCallback((front: string, back: string, subject?: string, chapter?: string) => {
     if (!front.trim() || !back.trim()) return;
-    setState(current => ({ ...current, cards: [{ id: id(), front: front.trim().slice(0, 300), back: back.trim().slice(0, 800), ...(subject ? { subject } : {}), ...(chapter ? { chapter } : {}), createdAt: new Date().toISOString() }, ...current.cards] .slice(0, 150) }));
+    const safeSubject = subject?.trim().slice(0, 120);
+    const safeChapter = chapter?.trim().slice(0, 180);
+    const createdAt = new Date().toISOString();
+    setState(current => ({
+      ...current,
+      cards: [{
+        id: id(), front: front.trim().slice(0, 300), back: back.trim().slice(0, 800),
+        ...(safeSubject ? { subject: safeSubject } : {}),
+        ...(safeChapter ? { chapter: safeChapter } : {}),
+        createdAt, dueAt: createdAt, updatedAt: createdAt, lastReviewedAt: '',
+        repetitions: 0, intervalDays: 0, easeFactor: 2.5, reviewCount: 0,
+      }, ...current.cards].slice(0, 150),
+    }));
+  }, []);
+  const reviewCard = useCallback((cardId: string, rating: SpacedRepetitionRating) => {
+    setState(current => ({
+      ...current,
+      cards: current.cards.map(card => card.id === cardId
+        ? { ...card, ...scheduleNextReview(card, rating) }
+        : card),
+    }));
   }, []);
   const addSession = useCallback((minutes: number, topic: string, subject?: string) => {
     const duration = Math.min(720, Math.max(1, Math.round(minutes)));
-    setState(current => ({ ...current, sessions: [{ id: id(), date: studyDateKey(), minutes: duration, topic: topic.slice(0, 180), ...(subject ? { subject } : {}) }, ...current.sessions].slice(0, 500) }));
+    const safeTopic = topic.trim().slice(0, 180) || 'Study session';
+    const safeSubject = subject?.trim().slice(0, 120);
+    setState(current => ({
+      ...current,
+      sessions: [{
+        id: id(), date: studyDateKey(), minutes: duration, topic: safeTopic,
+        ...(safeSubject ? { subject: safeSubject } : {}),
+      }, ...current.sessions].slice(0, 500),
+    }));
   }, []);
   const addReadingLog = useCallback((log: Omit<StudyReadingLog, 'id' | 'date'>) => {
-    if (!log.subject.trim() && !log.chapter.trim()) return;
-    setState(current => ({ ...current, readingLogs: [{ ...log, id: id(), date: studyDateKey() }, ...current.readingLogs].slice(0, 150) }));
+    const subject = log.subject.trim().slice(0, 120);
+    const chapter = log.chapter.trim().slice(0, 180);
+    if (!subject && !chapter) return;
+    setState(current => ({
+      ...current,
+      readingLogs: [{
+        subject, chapter, id: id(), date: studyDateKey(),
+        ...(log.pages ? { pages: log.pages.trim().slice(0, 80) } : {}),
+        ...(log.notes ? { notes: log.notes.trim().slice(0, 500) } : {}),
+      }, ...current.readingLogs].slice(0, 150),
+    }));
   }, []);
   const saveReflection = useCallback((learned: string, improve: string) => {
     const date = studyDateKey();
@@ -364,7 +679,6 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   }), []);
   const resetTimer = useCallback((mode: StudyTimerMode = 'focus', minutes?: number) => setState(current => {
     const durationMinutes = Math.min(120, Math.max(5, Math.round(minutes || (mode === 'focus' ? current.timer.durationMinutes : 5))));
-    completedDeadline.current = null;
     return { ...current, timer: { ...current.timer, mode, durationMinutes, remainingSeconds: durationMinutes * 60, running: false, deadlineAt: null } };
   }), []);
   const clearSessions = useCallback(() => setState(current => ({ ...current, sessions: [] })), []);
@@ -393,10 +707,11 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   }
 
   const value = useMemo<StudyToolkitContextValue>(() => ({
-    state, ready, signedIn, syncStatus, todayMinutes, weeklyMinutes, streak,
-    addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, addSession, addReadingLog,
+    state, ready, signedIn, syncStatus, syncError, lastSyncedAt, clearWorkspace,
+    todayMinutes, weeklyMinutes, streak,
+    addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, reviewCard, addSession, addReadingLog,
     saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions
-  }), [state, ready, signedIn, syncStatus, todayMinutes, weeklyMinutes, streak, addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, addSession, addReadingLog, saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions]);
+  }), [state, ready, signedIn, syncStatus, syncError, lastSyncedAt, clearWorkspace, todayMinutes, weeklyMinutes, streak, addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, reviewCard, addSession, addReadingLog, saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions]);
 
   return <StudyToolkitContext.Provider value={value}>{children}</StudyToolkitContext.Provider>;
 }

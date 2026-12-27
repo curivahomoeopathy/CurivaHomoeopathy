@@ -7,3 +7,17 @@
 @keyframes curiva-boot-spin{to{transform:rotate(360deg)}}
 @keyframes curiva-boot-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.035)}}
 @media(prefers-reduced-motion:reduce){.curiva-boot-orbit,.curiva-boot-mark img{animation:none}}
+
+:root[data-theme="dark"] #curiva-boot-screen {
+  background: #10201d;
+  color: #f3f7f4;
+}
+
+:root[data-theme="dark"] #curiva-boot-screen span:last-child {
+  color: #b5c6be;
+}
+
+:root[data-theme="dark"] .curiva-boot-orbit {
+  border-color: rgb(255 255 255 / 18%);
+  border-top-color: #e879b0;
+}

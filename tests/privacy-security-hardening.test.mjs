@@ -9,6 +9,7 @@ const serviceWorker = read('../public/sw.js');
 const firebaseClient = read('../src/lib/firebase.ts');
 const appBootstrap = read('../src/appBootstrap.ts');
 const studyToolkit = read('../src/context/StudyToolkitContext.tsx');
+const studyWorkspaceService = read('../src/services/studentStudyWorkspaceService.ts');
 const userService = read('../src/services/userService.ts');
 const profilePage = read('../src/pages/Profile.tsx');
 const questionService = read('../src/services/questionService.ts');
@@ -175,7 +176,7 @@ test('account-enabled native progress reset clears Firestore and local cache wit
   assert.match(nativeLearningApp, /bookmarks and (?:your )?account will remain/i);
 
   const progressRuleStart = firestoreRules.indexOf('match /nativeLearningProgress/{userId}');
-  const progressRuleEnd = firestoreRules.indexOf('// --- Collection: Website Study Toolkit', progressRuleStart);
+  const progressRuleEnd = firestoreRules.indexOf('// --- Collection: Private Student Study Workspace', progressRuleStart);
   const progressRule = firestoreRules.slice(progressRuleStart, progressRuleEnd);
   assert.match(progressRule, /allow get: if isOwner\(userId\)/);
   assert.match(progressRule, /allow list: if false/);
@@ -198,12 +199,20 @@ test('native Android does not register the website service worker', () => {
   assert.match(appBootstrap, /import\.meta\.env\.DEV/);
 });
 
-test('free-text study toolkit is session-local and no longer syncs to Firestore', () => {
+test('guest Study Toolkit stays tab-local while signed-in My Study syncs to a private owner workspace', () => {
   assert.match(studyToolkit, /sessionStorage/);
   assert.match(studyToolkit, /curiva-study-toolkit-v2-session/);
+  assert.match(studyToolkit, /syncStudentStudyWorkspace/);
+  assert.match(studyToolkit, /clearStudentStudyWorkspace/);
+  assert.match(studyToolkit, /scopedSyncBaseStorageKey/);
   assert.doesNotMatch(studyToolkit, /studyToolkitProgress|runTransaction|onSnapshot|setDoc|updateDoc/);
   assert.match(studyToolkit, /clearLegacyPersistentWorkspace/);
   assert.match(studyToolkit, /includeLegacyGuestKeys/);
+  assert.match(studyWorkspaceService, /studentStudyWorkspaces/);
+  assert.match(studyWorkspaceService, /assertCurrentOwner/);
+  assert.match(studyWorkspaceService, /mergeStudyToolkitStates/);
+  assert.match(studyWorkspaceService, /clearStudentStudyWorkspace/);
+  assert.match(firestoreRules, /match \/studentStudyWorkspaces\/{userId}/);
 });
 
 test('native Android preferences are excluded from cloud backup and device transfer', () => {
