@@ -235,54 +235,132 @@ service cloud.firestore {
       allow delete: if false;
     }
     // --- Collection: Private Student Study Workspace ---
-    // The parent document contains only bounded planner settings. Academic
-    // records are stored separately so a growing notes archive cannot exceed
-    // Firestore's per-document size limit.
+    // The root stores only planner settings. Individual academic records are
+    // separate owner-only documents with closed, bounded field schemas.
     function isValidWorkspaceDate(value) {
-      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}
-    // One bounded academic workspace per signed-in account. Guest records stay in browser storage.
-    function isValidStudyTimer(timer) {
-      return timer is map &&
-        timer.keys().hasAll(['mode', 'durationMinutes', 'remainingSeconds', 'running', 'deadlineAt', 'topic']) &&
-        timer.keys().hasOnly(['mode', 'durationMinutes', 'remainingSeconds', 'running', 'deadlineAt', 'topic']) &&
-        timer.mode in ['focus', 'break'] &&
-        timer.durationMinutes is int && timer.durationMinutes >= 5 && timer.durationMinutes <= 120 &&
-        timer.remainingSeconds is int && timer.remainingSeconds >= 0 && timer.remainingSeconds <= 7200 &&
-        timer.running is bool &&
-        (timer.deadlineAt == null || timer.deadlineAt is number) &&
-        timer.topic is string && timer.topic.size() <= 180;
+      return value is string && value.size() == 10 &&
+        value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}');
     }
 
-    function isValidStudyToolkitProgress(data, userId) {
-      return data.keys().hasAll([
-        'uid', 'version', 'tasks', 'notes', 'cards', 'sessions',
-        'readingLogs', 'reflections', 'dailyGoal', 'weeklyGoal',
-        'examDate', 'focusMode', 'timer', 'updatedAt'
-      ]) &&
-      data.keys().hasOnly([
-        'uid', 'version', 'tasks', 'notes', 'cards', 'sessions',
-        'readingLogs', 'reflections', 'dailyGoal', 'weeklyGoal',
-        'examDate', 'focusMode', 'timer', 'updatedAt'
-      ]) &&
-      data.uid == userId && data.version == 1 &&
-      data.tasks is list && data.tasks.size() <= 300 &&
-      data.notes is list && data.notes.size() <= 40 &&
-      data.cards is list && data.cards.size() <= 150 &&
-      data.sessions is list && data.sessions.size() <= 500 &&
-      data.readingLogs is list && data.readingLogs.size() <= 150 &&
-      data.reflections is list && data.reflections.size() <= 50 &&
-      data.dailyGoal is int && data.dailyGoal >= 5 && data.dailyGoal <= 720 &&
-      data.weeklyGoal is int && data.weeklyGoal >= 30 && data.weeklyGoal <= 5000 &&
-      data.examDate is string && data.examDate.size() <= 10 &&
-      (data.examDate == '' || data.examDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')) &&
-      data.focusMode is bool &&
-      isValidStudyTimer(data.timer) &&
-      data.updatedAt == request.time;
+    function hasOptionalWorkspaceText(data, field, maxLength) {
+      return !data.keys().hasAny([field]) ||
+        (data.get(field, '') is string && data.get(field, '').size() <= maxLength);
     }
 
-    // Free-text notes, reflections, flashcards and reading logs may contain
-    // sensitive details. The web workspace is now tab-local and never syncs here.
-    // Existing documents must be migrated/deleted by the controlled admin process.
+    function hasWorkspaceId(data, itemId) {
+      return isValidId(itemId) && data.id == itemId;
+    }
+
+    function isValidStudentWorkspace(data, userId) {
+      return data.keys().hasAll(['uid', 'version', 'dailyGoal', 'weeklyGoal', 'examDate', 'focusMode', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'version', 'dailyGoal', 'weeklyGoal', 'examDate', 'focusMode', 'updatedAt']) &&
+        data.uid == userId && data.version == 1 &&
+        data.dailyGoal is int && data.dailyGoal >= 5 && data.dailyGoal <= 720 &&
+        data.weeklyGoal is int && data.weeklyGoal >= 30 && data.weeklyGoal <= 5000 &&
+        data.examDate is string && data.examDate.size() <= 10 &&
+        (data.examDate == '' || isValidWorkspaceDate(data.examDate)) &&
+        data.focusMode is bool && data.updatedAt == request.time;
+    }
+
+    function isValidStudentTask(data, itemId) {
+      return data.keys().hasAll(['id', 'title', 'done', 'date', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'title', 'done', 'date', 'updatedAt', 'subject', 'chapter']) &&
+        hasWorkspaceId(data, itemId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.done is bool && isValidWorkspaceDate(data.date) &&
+        data.updatedAt is string && data.updatedAt.size() <= 40 &&
+        hasOptionalWorkspaceText(data, 'subject', 120) &&
+        hasOptionalWorkspaceText(data, 'chapter', 180);
+    }
+
+    function isValidStudentNote(data, itemId) {
+      return data.keys().hasAll(['id', 'title', 'content', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'title', 'content', 'subject', 'chapter', 'updatedAt']) &&
+        hasWorkspaceId(data, itemId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 4000 &&
+        data.updatedAt is string && data.updatedAt.size() <= 40 &&
+        hasOptionalWorkspaceText(data, 'subject', 120) &&
+        hasOptionalWorkspaceText(data, 'chapter', 180);
+    }
+
+    function isValidStudentCard(data, itemId) {
+      return data.keys().hasAll(['id', 'front', 'back', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'front', 'back', 'subject', 'chapter', 'createdAt']) &&
+        hasWorkspaceId(data, itemId) &&
+        data.front is string && data.front.size() >= 1 && data.front.size() <= 300 &&
+        data.back is string && data.back.size() >= 1 && data.back.size() <= 800 &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        hasOptionalWorkspaceText(data, 'subject', 120) &&
+        hasOptionalWorkspaceText(data, 'chapter', 180);
+    }
+
+    function isValidStudentSession(data, itemId) {
+      return data.keys().hasAll(['id', 'date', 'minutes', 'topic']) &&
+        data.keys().hasOnly(['id', 'date', 'minutes', 'topic', 'subject']) &&
+        hasWorkspaceId(data, itemId) && isValidWorkspaceDate(data.date) &&
+        data.minutes is int && data.minutes >= 1 && data.minutes <= 720 &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 180 &&
+        hasOptionalWorkspaceText(data, 'subject', 120);
+    }
+
+    function isValidStudentReadingLog(data, itemId) {
+      return data.keys().hasAll(['id', 'date', 'subject', 'chapter']) &&
+        data.keys().hasOnly(['id', 'date', 'subject', 'chapter', 'pages', 'notes']) &&
+        hasWorkspaceId(data, itemId) && isValidWorkspaceDate(data.date) &&
+        data.subject is string && data.subject.size() <= 120 &&
+        data.chapter is string && data.chapter.size() <= 180 &&
+        hasOptionalWorkspaceText(data, 'pages', 80) &&
+        hasOptionalWorkspaceText(data, 'notes', 500);
+    }
+
+    function isValidStudentReflection(data, itemId) {
+      return data.keys().hasAll(['id', 'date', 'learned', 'improve']) &&
+        data.keys().hasOnly(['id', 'date', 'learned', 'improve']) &&
+        hasWorkspaceId(data, itemId) && isValidWorkspaceDate(data.date) &&
+        data.learned is string && data.learned.size() <= 1000 &&
+        data.improve is string && data.improve.size() <= 1000;
+    }
+
+    match /studentStudyWorkspaces/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create, update: if isOwner(userId) && isValidStudentWorkspace(incoming(), userId);
+      allow delete: if isOwner(userId);
+
+      match /tasks/{itemId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidStudentTask(incoming(), itemId);
+        allow delete: if isOwner(userId);
+      }
+      match /notes/{itemId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidStudentNote(incoming(), itemId);
+        allow delete: if isOwner(userId);
+      }
+      match /cards/{itemId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidStudentCard(incoming(), itemId);
+        allow delete: if isOwner(userId);
+      }
+      match /sessions/{itemId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidStudentSession(incoming(), itemId);
+        allow delete: if isOwner(userId);
+      }
+      match /readingLogs/{itemId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidStudentReadingLog(incoming(), itemId);
+        allow delete: if isOwner(userId);
+      }
+      match /reflections/{itemId} {
+        allow get, list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidStudentReflection(incoming(), itemId);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Legacy aggregate workspace records remain inaccessible to every client.
     match /studyToolkitProgress/{userId} {
       allow read, write: if false;
     }
