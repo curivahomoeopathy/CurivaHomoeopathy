@@ -96,10 +96,21 @@ test('route fallback is an accessible skeleton without simulated progress', () =
   assert.match(loaders, /role="status"/);
   assert.match(loaders, /aria-live="polite"/);
   assert.match(loaders, /aria-busy="true"/);
-  assert.match(loaders, /animate-pulse/);
+  assert.match(loaders, /curiva-shimmer/);
   assert.doesNotMatch(loaders, /[0-9]{1,3}%|estimated time/i);
   assert.match(app, /RouteLoadingScreen/);
   assert.doesNotMatch(app, /initiallyLoading|setInitiallyLoading/);
+});
+
+test('startup and route loading share the fresh, reduced-motion-aware loading treatment', () => {
+  const bootCss = readFileSync(new URL('../public/boot.css', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.match(bootCss, /prefers-reduced-motion:reduce/);
+  assert.match(bootCss, /curiva-boot-track/);
+  assert.match(html, /curiva-boot-status/);
+  assert.match(main, /showBootError/);
+  assert.match(main, /Reload Curiva/);
 });
 
 test('account access and authorized profile switching remain available', () => {

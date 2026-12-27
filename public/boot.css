@@ -1,23 +1,32 @@
-#curiva-boot-screen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f7f7f2;color:#123b32;font-family:system-ui,sans-serif}
-.curiva-boot-mark{width:104px;height:104px;position:relative;display:grid;place-items:center}
-.curiva-boot-orbit{position:absolute;inset:0;border:2px solid rgba(18,59,50,.12);border-top-color:#b51e70;border-radius:999px;animation:curiva-boot-spin 1.8s linear infinite}
-.curiva-boot-mark img{width:76px;height:76px;object-fit:cover;border-radius:22px;box-shadow:0 12px 28px rgba(18,59,50,.16);animation:curiva-boot-float 2.4s ease-in-out infinite}
-#curiva-boot-screen strong{font-family:Georgia,serif;font-size:21px;letter-spacing:.04em}
-#curiva-boot-screen span:last-child{font-size:12px;color:#64736e}
+#curiva-boot-screen{
+  position:relative;isolation:isolate;overflow:hidden;min-height:100dvh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:28px 20px;background:
+    radial-gradient(ellipse at 16% 12%,rgba(34,154,125,.12),transparent 38%),
+    radial-gradient(ellipse at 88% 84%,rgba(181,30,112,.09),transparent 32%),
+    #f6f8f4;color:#123b32;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  transition:background-color .25s ease,color .25s ease;
+}
+#curiva-boot-screen::before,#curiva-boot-screen::after{
+  content:"";position:absolute;z-index:-1;width:min(48vw,420px);aspect-ratio:1;border-radius:50%;
+  border:1px solid rgba(18,59,50,.055);pointer-events:none;
+}
+#curiva-boot-screen::before{top:-24%;left:-14%}
+#curiva-boot-screen::after{bottom:-31%;right:-16%;width:min(56vw,500px)}
+.curiva-boot-mark{width:96px;height:96px;position:relative;display:grid;place-items:center;margin-bottom:8px}
+.curiva-boot-orbit{position:absolute;inset:0;border:1.5px solid rgba(18,59,50,.12);border-top-color:#b51e70;border-right-color:#239b7f;border-radius:999px;animation:curiva-boot-spin 2.8s cubic-bezier(.45,.05,.55,.95) infinite}
+.curiva-boot-mark img{width:68px;height:68px;object-fit:cover;border-radius:21px;box-shadow:0 12px 30px rgba(18,59,50,.13);animation:curiva-boot-float 3.4s ease-in-out infinite}
+#curiva-boot-screen strong{font-family:Georgia,serif;font-size:23px;letter-spacing:.035em;font-weight:700}
+#curiva-boot-screen .curiva-boot-status{font-size:12px;color:#64736e;letter-spacing:.015em;text-align:center}
+.curiva-boot-track{width:min(220px,70vw);height:4px;margin-top:14px;overflow:hidden;border-radius:999px;background:rgba(18,59,50,.09)}
+.curiva-boot-track span{display:block;width:40%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#239b7f,#b51e70);animation:curiva-boot-progress 1.8s ease-in-out infinite}
+.curiva-boot-retry{margin-top:14px;border:1px solid rgba(18,59,50,.2);border-radius:12px;padding:10px 16px;background:rgba(255,255,255,.75);color:inherit;font:600 12px system-ui;cursor:pointer}
 @keyframes curiva-boot-spin{to{transform:rotate(360deg)}}
-@keyframes curiva-boot-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.035)}}
-@media(prefers-reduced-motion:reduce){.curiva-boot-orbit,.curiva-boot-mark img{animation:none}}
-
-:root[data-theme="dark"] #curiva-boot-screen {
-  background: #10201d;
-  color: #f3f7f4;
-}
-
-:root[data-theme="dark"] #curiva-boot-screen span:last-child {
-  color: #b5c6be;
-}
-
-:root[data-theme="dark"] .curiva-boot-orbit {
-  border-color: rgb(255 255 255 / 18%);
-  border-top-color: #e879b0;
-}
+@keyframes curiva-boot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes curiva-boot-progress{0%{transform:translateX(-120%)}100%{transform:translateX(360%)}}
+@media(prefers-reduced-motion:reduce){.curiva-boot-orbit,.curiva-boot-mark img,.curiva-boot-track span{animation:none}.curiva-boot-track span{width:100%;opacity:.55}}
+:root[data-theme="dark"] #curiva-boot-screen{background:radial-gradient(ellipse at 16% 12%,rgba(35,155,127,.12),transparent 38%),#10201d;color:#f3f7f4}
+:root[data-theme="dark"] #curiva-boot-screen .curiva-boot-status{color:#b5c6be}
+:root[data-theme="dark"] .curiva-boot-orbit{border-color:rgb(255 255 255 / 18%);border-top-color:#e879b0;border-right-color:#45c3a0}
+:root[data-theme="dark"] .curiva-boot-track{background:rgb(255 255 255 / 10%)}
+:root[data-theme="dark"] .curiva-boot-retry{background:#1e332e;border-color:rgb(255 255 255 / 18%)}
