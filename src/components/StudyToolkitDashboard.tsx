@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity, ArrowDownToLine, BookOpen, Brain, CalendarDays, Check, ClipboardList,
@@ -52,6 +52,7 @@ export default function StudyToolkitDashboard() {
   const [activeCard, setActiveCard] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
   const [showReviewAnswer, setShowReviewAnswer] = useState(false);
+  const [reviewClock, setReviewClock] = useState(() => Date.now());
   const [readingSubject, setReadingSubject] = useState(subjectOptions[0]);
   const [readingChapter, setReadingChapter] = useState('');
   const [readingPages, setReadingPages] = useState('');
@@ -63,10 +64,14 @@ export default function StudyToolkitDashboard() {
   const [sessionFilter, setSessionFilter] = useState('all');
 
   const today = todayKey();
-  const dueCards = useMemo(() => getDueStudyCards(state.cards), [state.cards]);
+  useEffect(() => {
+    const interval = window.setInterval(() => setReviewClock(Date.now()), 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const dueCards = useMemo(() => getDueStudyCards(state.cards, reviewClock), [state.cards, reviewClock]);
   const nextScheduledCard = useMemo(() => state.cards
-    .filter(item => Number.isFinite(Date.parse(item.dueAt)) && Date.parse(item.dueAt) > Date.now())
-    .sort((left, right) => Date.parse(left.dueAt) - Date.parse(right.dueAt))[0], [state.cards]);
+    .filter(item => Number.isFinite(Date.parse(item.dueAt)) && Date.parse(item.dueAt) > reviewClock)
+    .sort((left, right) => Date.parse(left.dueAt) - Date.parse(right.dueAt))[0], [state.cards, reviewClock]);
   const dueCard = dueCards[0] || null;
   const currentReflection = state.reflections.find(item => item.date === today);
   const visibleTasks = useMemo(() => state.tasks.filter(task =>
