@@ -133,25 +133,25 @@ async function writeCollection(
 ): Promise<void> {
   const remoteById = new Map(remoteItems.map((item) => [item.id, item]));
   const nextById = new Map(nextItems.map((item) => [item.id, item]));
-  const operations: Array<Promise<unknown>> = [];
+  const operations: Array<() => Promise<unknown>> = [];
 
   for (const remoteItem of remoteItems) {
     if (!nextById.has(remoteItem.id)) {
-      operations.push(deleteDoc(doc(db, collectionPath(uid, name), remoteItem.id)));
+      operations.push(() => deleteDoc(doc(db, collectionPath(uid, name), remoteItem.id)));
     }
   }
 
   for (const nextItem of nextItems) {
     const current = remoteById.get(nextItem.id);
     if (!current || !sameValue(current, nextItem)) {
-      operations.push(setDoc(doc(db, collectionPath(uid, name), nextItem.id), nextItem));
+      operations.push(() => setDoc(doc(db, collectionPath(uid, name), nextItem.id), nextItem));
     }
   }
 
   // Limit concurrent writes so a large legacy workspace cannot create a burst
   // of hundreds of simultaneous Firestore requests.
   for (let index = 0; index < operations.length; index += 20) {
-    await Promise.all(operations.slice(index, index + 20));
+    await Promise.all(operations.slice(index, index + 20).map((operation) => operation()));
   }
 }
 
