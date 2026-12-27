@@ -11,6 +11,7 @@ import {
 } from '../lib/firebase';
 import type { StudyToolkitState } from '../context/StudyToolkitContext';
 import { mergeStudyToolkitStates } from '../utils/studyToolkitSync';
+import { normalizeFlashcardReviewMetadata } from '../utils/spacedRepetition';
 
 type WorkspaceCollection =
   | 'tasks'
@@ -97,6 +98,12 @@ async function readRemoteWorkspace(uid: string): Promise<{
     name,
     safeItems<WorkspaceItem>(recordSnapshots[index] as { docs: Array<{ id: string; data: () => Record<string, unknown> }> }, 500),
   ])) as Record<WorkspaceCollection, WorkspaceItem[]>;
+  // Older account cards did not have scheduling fields. Normalize them in memory
+  // so the due queue can include them without requiring a migration transaction.
+  records.cards = records.cards.map((card) => ({
+    ...card,
+    ...normalizeFlashcardReviewMetadata(card),
+  }));
 
   const rootData = rootSnapshot.exists() ? rootSnapshot.data() || {} : {};
   const defaults = emptyWorkspace();

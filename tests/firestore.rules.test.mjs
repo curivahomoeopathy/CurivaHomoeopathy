@@ -315,6 +315,13 @@ test('student study workspaces sync only to the authenticated owner with bounded
     back: 'Volume of blood pumped by each ventricle per minute.',
     subject: 'Physiology', createdAt: '2026-12-27T10:00:00.000Z',
   };
+  const scheduledCard = {
+    id: 'scheduled-card', front: 'What is stroke volume?',
+    back: 'Volume ejected by one ventricle per beat.',
+    subject: 'Physiology', createdAt: '2026-12-27T10:00:00.000Z',
+    dueAt: '2026-12-27T10:00:00.000Z', updatedAt: '2026-12-27T10:00:00.000Z',
+    lastReviewedAt: '', repetitions: 0, intervalDays: 0, easeFactor: 2.5, reviewCount: 0,
+  };
   const session = {
     id: 'session-1', date: '2026-12-27', minutes: 25,
     topic: 'Cardiac cycle', subject: 'Physiology',
@@ -331,13 +338,15 @@ test('student study workspaces sync only to the authenticated owner with bounded
   const taskRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'tasks', 'task-1');
   const noteRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'notes', 'note-1');
   const cardRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'cards', 'card-1');
+  const scheduledCardRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'cards', 'scheduled-card');
   const sessionRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'sessions', 'session-1');
   const readingRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'readingLogs', 'reading-1');
   const reflectionRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'reflections', 'reflection-1');
 
   await assertSucceeds(setDoc(taskRef, task));
   await assertSucceeds(setDoc(noteRef, note));
-  await assertSucceeds(setDoc(cardRef, card));
+  await assertSucceeds(setDoc(cardRef, card)); // Older cards stay valid while their schedule defaults are applied.
+  await assertSucceeds(setDoc(scheduledCardRef, scheduledCard));
   await assertSucceeds(setDoc(sessionRef, session));
   await assertSucceeds(setDoc(readingRef, readingLog));
   await assertSucceeds(setDoc(reflectionRef, reflection));
@@ -364,10 +373,20 @@ test('student study workspaces sync only to the authenticated owner with bounded
   await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice', 'cards', 'extra-data'), {
     ...card, id: 'extra-data', patientName: 'Must not be stored',
   }));
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice', 'cards', 'invalid-interval'), {
+    ...scheduledCard, id: 'invalid-interval', intervalDays: 3651,
+  }));
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice', 'cards', 'invalid-ease'), {
+    ...scheduledCard, id: 'invalid-ease', easeFactor: 1.1,
+  }));
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice', 'cards', 'invalid-review-count'), {
+    ...scheduledCard, id: 'invalid-review-count', reviewCount: 100001,
+  }));
 
   await assertSucceeds(deleteDoc(taskRef));
   await assertSucceeds(deleteDoc(noteRef));
   await assertSucceeds(deleteDoc(cardRef));
+  await assertSucceeds(deleteDoc(scheduledCardRef));
   await assertSucceeds(deleteDoc(sessionRef));
   await assertSucceeds(deleteDoc(readingRef));
   await assertSucceeds(deleteDoc(reflectionRef));

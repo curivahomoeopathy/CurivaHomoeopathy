@@ -2,10 +2,11 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { auth, onAuthStateChanged } from '../lib/firebase';
 import { clearStudentStudyWorkspace, syncStudentStudyWorkspace } from '../services/studentStudyWorkspaceService';
 import { getStudyTimerTick } from '../utils/studyTimer';
+import { normalizeFlashcardReviewMetadata, scheduleNextReview, type SpacedRepetitionRating } from '../utils/spacedRepetition';
 
 export type StudyTask = { id: string; title: string; done: boolean; date: string; updatedAt?: string; subject?: string; chapter?: string };
 export type StudyNote = { id: string; title: string; content: string; subject?: string; chapter?: string; updatedAt: string };
-export type StudyFlashcard = { id: string; front: string; back: string; subject?: string; chapter?: string; createdAt: string };
+export type StudyFlashcard = { id: string; front: string; back: string; subject?: string; chapter?: string; createdAt: string; dueAt: string; updatedAt: string; lastReviewedAt: string; repetitions: number; intervalDays: number; easeFactor: number; reviewCount: number };
 export type StudySession = { id: string; date: string; minutes: number; topic: string; subject?: string };
 export type StudyReadingLog = { id: string; date: string; subject: string; chapter: string; pages?: string; notes?: string };
 export type StudyReflection = { id: string; date: string; learned: string; improve: string };
@@ -75,14 +76,18 @@ function normalizeState(value: unknown): StudyToolkitState {
       ...(typeof item.chapter === 'string' ? { chapter: boundedString(item.chapter, 180) } : {}),
       updatedAt: boundedString(item.updatedAt, 40, new Date().toISOString())
     }), 40).filter(note => note.content.trim()),
-    cards: list(raw.cards, (item, index) => ({
-      id: boundedString(item.id, 100, `card-${index}`),
-      front: boundedString(item.front, 300),
-      back: boundedString(item.back, 800),
-      ...(typeof item.subject === 'string' ? { subject: boundedString(item.subject, 120) } : {}),
-      ...(typeof item.chapter === 'string' ? { chapter: boundedString(item.chapter, 180) } : {}),
-      createdAt: boundedString(item.createdAt, 40, new Date().toISOString())
-    }), 150).filter(card => card.front.trim() && card.back.trim()),
+    cards: list(raw.cards, (item, index) => {
+      const createdAt = boundedString(item.createdAt, 40, new Date().toISOString());
+      return {
+        id: boundedString(item.id, 100, `card-${index}`),
+        front: boundedString(item.front, 300),
+        back: boundedString(item.back, 800),
+        ...(typeof item.subject === 'string' ? { subject: boundedString(item.subject, 120) } : {}),
+        ...(typeof item.chapter === 'string' ? { chapter: boundedString(item.chapter, 180) } : {}),
+        createdAt,
+        ...normalizeFlashcardReviewMetadata({ ...item, createdAt }, Date.parse(createdAt) || Date.now()),
+      };
+    }, 150).filter(card => card.front.trim() && card.back.trim()),
     sessions: list(raw.sessions, (item, index) => ({
       id: boundedString(item.id, 100, `session-${index}`),
       date: boundedString(item.date, 10, studyDateKey()),
@@ -281,6 +286,7 @@ type StudyToolkitContextValue = {
   saveNote: (note: Omit<StudyNote, 'id' | 'updatedAt'> & { id?: string }) => void;
   deleteNote: (noteId: string) => void;
   addCard: (front: string, back: string, subject?: string, chapter?: string) => void;
+  reviewCard: (cardId: string, rating: SpacedRepetitionRating) => void;
   addSession: (minutes: number, topic: string, subject?: string) => void;
   addReadingLog: (log: Omit<StudyReadingLog, 'id' | 'date'>) => void;
   saveReflection: (learned: string, improve: string) => void;
@@ -601,14 +607,24 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
     if (!front.trim() || !back.trim()) return;
     const safeSubject = subject?.trim().slice(0, 120);
     const safeChapter = chapter?.trim().slice(0, 180);
+    const createdAt = new Date().toISOString();
     setState(current => ({
       ...current,
       cards: [{
         id: id(), front: front.trim().slice(0, 300), back: back.trim().slice(0, 800),
         ...(safeSubject ? { subject: safeSubject } : {}),
         ...(safeChapter ? { chapter: safeChapter } : {}),
-        createdAt: new Date().toISOString(),
+        createdAt, dueAt: createdAt, updatedAt: createdAt, lastReviewedAt: '',
+        repetitions: 0, intervalDays: 0, easeFactor: 2.5, reviewCount: 0,
       }, ...current.cards].slice(0, 150),
+    }));
+  }, []);
+  const reviewCard = useCallback((cardId: string, rating: SpacedRepetitionRating) => {
+    setState(current => ({
+      ...current,
+      cards: current.cards.map(card => card.id === cardId
+        ? { ...card, ...scheduleNextReview(card, rating) }
+        : card),
     }));
   }, []);
   const addSession = useCallback((minutes: number, topic: string, subject?: string) => {
@@ -689,9 +705,9 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   const value = useMemo<StudyToolkitContextValue>(() => ({
     state, ready, signedIn, syncStatus, syncError, lastSyncedAt, clearWorkspace,
     todayMinutes, weeklyMinutes, streak,
-    addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, addSession, addReadingLog,
+    addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, reviewCard, addSession, addReadingLog,
     saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions
-  }), [state, ready, signedIn, syncStatus, syncError, lastSyncedAt, clearWorkspace, todayMinutes, weeklyMinutes, streak, addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, addSession, addReadingLog, saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions]);
+  }), [state, ready, signedIn, syncStatus, syncError, lastSyncedAt, clearWorkspace, todayMinutes, weeklyMinutes, streak, addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, reviewCard, addSession, addReadingLog, saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions]);
 
   return <StudyToolkitContext.Provider value={value}>{children}</StudyToolkitContext.Provider>;
 }

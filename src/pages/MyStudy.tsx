@@ -69,7 +69,7 @@ export default function MyStudy() {
     <main className="min-h-screen bg-bg-primary px-4 py-8 text-text-primary sm:px-6 lg:px-8">
       <SEO
         title="My Study | Curiva Homoeopathy"
-        description="Your personal BHMS learning workspace for study goals, revision tasks, notes, flashcards, reading logs and focus history."
+        description="Your personal BHMS learning workspace with spaced flashcard revision, study goals, notes, reading logs and focus history."
       />
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="rounded-3xl border border-border bg-bg-secondary p-5 shadow-soft sm:p-8">

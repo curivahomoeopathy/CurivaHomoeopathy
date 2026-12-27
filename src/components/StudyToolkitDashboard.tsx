@@ -5,6 +5,7 @@ import {
   Clock3, Flame, Lightbulb, ListTodo, NotebookPen, Plus, Shuffle, Target, Trash2
 } from 'lucide-react';
 import { useStudyToolkit } from '../context/StudyToolkitContext';
+import { getDueStudyCards, type SpacedRepetitionRating } from '../utils/spacedRepetition';
 
 const subjectOptions = [
   'Anatomy', 'Physiology', 'Organon of Medicine', 'Materia Medica', 'Repertory',
@@ -38,7 +39,7 @@ const Panel = ({ title, icon, children }: { title: string; icon: React.ReactNode
 export default function StudyToolkitDashboard() {
   const {
     state, ready, todayMinutes, weeklyMinutes, streak, addTask, toggleTask, deleteTask,
-    saveNote, deleteNote, addCard, addReadingLog, saveReflection, setGoals, setExamDate,
+    saveNote, deleteNote, addCard, reviewCard, addReadingLog, saveReflection, setGoals, setExamDate,
     addSession, clearSessions
   } = useStudyToolkit();
   const [taskText, setTaskText] = useState('');
@@ -50,6 +51,7 @@ export default function StudyToolkitDashboard() {
   const [cardBack, setCardBack] = useState('');
   const [activeCard, setActiveCard] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
+  const [showReviewAnswer, setShowReviewAnswer] = useState(false);
   const [readingSubject, setReadingSubject] = useState(subjectOptions[0]);
   const [readingChapter, setReadingChapter] = useState('');
   const [readingPages, setReadingPages] = useState('');
@@ -61,6 +63,11 @@ export default function StudyToolkitDashboard() {
   const [sessionFilter, setSessionFilter] = useState('all');
 
   const today = todayKey();
+  const dueCards = useMemo(() => getDueStudyCards(state.cards), [state.cards]);
+  const nextScheduledCard = useMemo(() => state.cards
+    .filter(item => Number.isFinite(Date.parse(item.dueAt)) && Date.parse(item.dueAt) > Date.now())
+    .sort((left, right) => Date.parse(left.dueAt) - Date.parse(right.dueAt))[0], [state.cards]);
+  const dueCard = dueCards[0] || null;
   const currentReflection = state.reflections.find(item => item.date === today);
   const visibleTasks = useMemo(() => state.tasks.filter(task =>
     taskFilter === 'all' || (taskFilter === 'done' ? task.done : !task.done)
@@ -153,6 +160,69 @@ export default function StudyToolkitDashboard() {
         </div>
       </div>
 
+      <Panel title="Daily spaced-revision queue" icon={<Brain size={18} className="text-pink-600"/>}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-2xl font-black tabular-nums">{dueCards.length}<span className="ml-2 text-xs font-semibold text-text-secondary">due now</span></p>
+            <p className="text-xs text-text-secondary">{state.cards.length} custom flashcards in your revision deck</p>
+          </div>
+          <Link to="/flashcards" className="text-xs font-bold text-primary underline">Browse flashcard library</Link>
+        </div>
+        {dueCard ? (
+          <div className="rounded-2xl border border-border bg-bg-primary p-4">
+            <p className="text-[10px] font-black uppercase tracking-wider text-text-tertiary">
+              {dueCard.subject || 'General'}{dueCard.chapter ? ` · ${dueCard.chapter}` : ''}
+            </p>
+            <p className="mt-3 whitespace-pre-wrap text-sm font-semibold leading-relaxed">{dueCard.front}</p>
+            {showReviewAnswer && (
+              <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-3">
+                <p className="mb-1 text-[10px] font-black uppercase tracking-wider text-primary">Answer</p>
+                <p className="whitespace-pre-wrap text-sm leading-relaxed">{dueCard.back}</p>
+              </div>
+            )}
+            {!showReviewAnswer ? (
+              <button type="button" onClick={() => setShowReviewAnswer(true)} className="mt-4 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white">
+                Reveal answer
+              </button>
+            ) : (
+              <div className="mt-4 space-y-2">
+                <p className="text-xs font-bold text-text-secondary">How well did you recall it?</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {([
+                    { rating: 'again', label: 'Again', detail: '10 min', style: 'border-red-500/30 text-red-700 hover:bg-red-500/5' },
+                    { rating: 'hard', label: 'Hard', detail: 'Short interval', style: 'border-amber-500/30 text-amber-700 hover:bg-amber-500/5' },
+                    { rating: 'good', label: 'Good', detail: 'Standard interval', style: 'border-emerald-500/30 text-emerald-700 hover:bg-emerald-500/5' },
+                    { rating: 'easy', label: 'Easy', detail: 'Longer interval', style: 'border-blue-500/30 text-blue-700 hover:bg-blue-500/5' },
+                  ] as const).map(({ rating, label, detail, style }) => (
+                    <button key={rating} type="button" onClick={() => {
+                      reviewCard(dueCard.id, rating as SpacedRepetitionRating);
+                      setShowReviewAnswer(false);
+                    }} className={`rounded-xl border px-3 py-3 text-left ${style}`}>
+                      <span className="block text-xs font-black">{label}</span>
+                      <span className="mt-1 block text-[10px] opacity-80">{detail}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : state.cards.length ? (
+          <div className="rounded-xl bg-bg-primary p-4">
+            <p className="text-sm font-bold">You are caught up for now.</p>
+            <p className="mt-1 text-xs text-text-secondary">
+              Next scheduled card: {nextScheduledCard ? new Date(nextScheduledCard.dueAt).toLocaleString() : 'No future review scheduled'}.
+            </p>
+          </div>
+        ) : (
+          <p className="rounded-xl bg-bg-primary p-4 text-xs text-text-secondary">
+            Create your first custom flashcard below. New cards enter the review queue immediately.
+          </p>
+        )}
+        <p className="text-[11px] leading-relaxed text-text-tertiary">
+          Each answer rating adjusts the next review date. This is a study-planning aid, not a measure of clinical competence; check academic content against your prescribed syllabus and textbooks.
+        </p>
+      </Panel>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Daily and weekly targets" icon={<Target size={18} className="text-emerald-600"/>}>
           <div className="grid grid-cols-2 gap-3">
@@ -211,8 +281,8 @@ export default function StudyToolkitDashboard() {
         </Panel>
 
         <Panel title="Custom flashcard maker and review" icon={<Brain size={18} className="text-pink-600"/>}>
-          <input value={cardFront} onChange={e => setCardFront(e.target.value)} maxLength={500} placeholder="Question / front" className="w-full rounded-xl border border-border bg-bg-primary p-3 text-sm"/>
-          <textarea value={cardBack} onChange={e => setCardBack(e.target.value)} maxLength={2000} rows={2} placeholder="Answer / back" className="w-full rounded-xl border border-border bg-bg-primary p-3 text-sm"/>
+          <input value={cardFront} onChange={e => setCardFront(e.target.value)} maxLength={300} placeholder="Question / front" className="w-full rounded-xl border border-border bg-bg-primary p-3 text-sm"/>
+          <textarea value={cardBack} onChange={e => setCardBack(e.target.value)} maxLength={800} rows={2} placeholder="Answer / back" className="w-full rounded-xl border border-border bg-bg-primary p-3 text-sm"/>
           <button type="button" onClick={saveCustomCard} disabled={!cardFront.trim() || !cardBack.trim()} className="rounded-xl bg-pink-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-40">Add custom card</button>
           {card && <div className="rounded-xl border border-border bg-bg-primary p-3">
             <p className="text-[10px] text-text-tertiary">Custom card {activeCard + 1} of {state.cards.length}</p>

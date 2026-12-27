@@ -286,13 +286,32 @@ service cloud.firestore {
 
     function isValidStudentCard(data, itemId) {
       return data.keys().hasAll(['id', 'front', 'back', 'createdAt']) &&
-        data.keys().hasOnly(['id', 'front', 'back', 'subject', 'chapter', 'createdAt']) &&
+        data.keys().hasOnly([
+          'id', 'front', 'back', 'subject', 'chapter', 'createdAt',
+          'dueAt', 'updatedAt', 'lastReviewedAt', 'repetitions',
+          'intervalDays', 'easeFactor', 'reviewCount'
+        ]) &&
         hasWorkspaceId(data, itemId) &&
         data.front is string && data.front.size() >= 1 && data.front.size() <= 300 &&
         data.back is string && data.back.size() >= 1 && data.back.size() <= 800 &&
         data.createdAt is string && data.createdAt.size() <= 40 &&
         hasOptionalWorkspaceText(data, 'subject', 120) &&
-        hasOptionalWorkspaceText(data, 'chapter', 180);
+        hasOptionalWorkspaceText(data, 'chapter', 180) &&
+        (!data.keys().hasAny([
+          'dueAt', 'updatedAt', 'lastReviewedAt', 'repetitions',
+          'intervalDays', 'easeFactor', 'reviewCount'
+        ]) ||
+          (data.keys().hasAll([
+            'dueAt', 'updatedAt', 'lastReviewedAt', 'repetitions',
+            'intervalDays', 'easeFactor', 'reviewCount'
+          ]) &&
+           data.dueAt is string && data.dueAt.size() <= 40 &&
+           data.updatedAt is string && data.updatedAt.size() <= 40 &&
+           data.lastReviewedAt is string && data.lastReviewedAt.size() <= 40 &&
+           data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 10000 &&
+           data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 3650 &&
+           data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 3 &&
+           data.reviewCount is int && data.reviewCount >= 0 && data.reviewCount <= 100000));
     }
 
     function isValidStudentSession(data, itemId) {
