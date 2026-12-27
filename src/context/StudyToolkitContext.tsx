@@ -335,6 +335,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       );
       if (auth.currentUser?.uid !== uid) return;
 
+      const mergedWithCurrentTimer = { ...merged, timer: stateRef.current.timer };
       syncBaseRef.current = merged;
       lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
       setSyncStatus('synced');
@@ -342,8 +343,8 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       setLastSyncedAt(Date.now());
 
       if (studyWorkspaceSyncKey(stateRef.current) === studyWorkspaceSyncKey(snapshot)) {
-        stateRef.current = merged;
-        setState(merged);
+        stateRef.current = mergedWithCurrentTimer;
+        setState(mergedWithCurrentTimer);
       } else {
         // A local edit arrived while the remote transaction was in flight.
         // Re-run three-way reconciliation against the just-synced base.
@@ -402,11 +403,12 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       void syncStudentStudyWorkspace(user.uid, localState, initialState, false)
         .then(merged => {
           if (!active || requestId !== authRequest.current || auth.currentUser?.uid !== user.uid) return;
+          const mergedWithCurrentTimer = { ...merged, timer: stateRef.current.timer };
           syncBaseRef.current = merged;
           lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
           cloudReadyRef.current = true;
-          stateRef.current = merged;
-          setState(merged);
+          stateRef.current = mergedWithCurrentTimer;
+          setState(mergedWithCurrentTimer);
           setSyncStatus('synced');
           setSyncError(null);
           setLastSyncedAt(Date.now());
@@ -460,12 +462,22 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
     };
   }, [cloudSyncKey, ready, accountUid, syncNow]);
 
-  // A reconnect should retry even when there has been no new local edit.
+  // Reconcile when a student returns to a tab so changes made on another
+  // device are pulled without requiring a full reload. This is not a live
+  // keystroke subscription; it avoids an always-on listener for private notes.
   useEffect(() => {
     if (!accountUid) return;
-    const retrySync = () => void syncNow(accountUid);
-    window.addEventListener('online', retrySync);
-    return () => window.removeEventListener('online', retrySync);
+    const refreshWorkspace = () => {
+      if (document.visibilityState === 'visible') void syncNow(accountUid);
+    };
+    window.addEventListener('online', refreshWorkspace);
+    window.addEventListener('focus', refreshWorkspace);
+    document.addEventListener('visibilitychange', refreshWorkspace);
+    return () => {
+      window.removeEventListener('online', refreshWorkspace);
+      window.removeEventListener('focus', refreshWorkspace);
+      document.removeEventListener('visibilitychange', refreshWorkspace);
+    };
   }, [accountUid, syncNow]);
 
   const clearWorkspace = useCallback(async () => {
