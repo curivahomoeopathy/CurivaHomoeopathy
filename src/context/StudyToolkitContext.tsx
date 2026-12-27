@@ -221,12 +221,16 @@ function loadGuestState(): StudyToolkitState {
     done: task.done === true,
     date: boundedString(task.date, 10, studyDateKey())
   })).filter(task => task.title);
-  state.cards = oldCards.map((card, index) => ({
-    id: boundedString(card.id, 100, 'legacy-card-' + index),
-    front: boundedString(card.front, 300),
-    back: boundedString(card.back, 800),
-    createdAt: new Date().toISOString()
-  })).filter(card => card.front && card.back);
+  state.cards = oldCards.map((card, index) => {
+    const createdAt = boundedString(card.createdAt, 40, new Date().toISOString());
+    return {
+      id: boundedString(card.id, 100, 'legacy-card-' + index),
+      front: boundedString(card.front, 300),
+      back: boundedString(card.back, 800),
+      createdAt,
+      ...normalizeFlashcardReviewMetadata({ ...card, createdAt }, Date.parse(createdAt) || Date.now()),
+    };
+  }).filter(card => card.front && card.back);
   state.sessions = oldSessions.map((session, index) => ({
     id: 'legacy-session-' + index,
     date: boundedString(session.date, 10, studyDateKey()),

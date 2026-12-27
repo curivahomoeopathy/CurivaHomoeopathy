@@ -102,7 +102,7 @@ async function readRemoteWorkspace(uid: string): Promise<{
   // so the due queue can include them without requiring a migration transaction.
   records.cards = records.cards.map((card) => ({
     ...card,
-    ...normalizeFlashcardReviewMetadata(card),
+    ...normalizeFlashcardReviewMetadata(card as Parameters<typeof normalizeFlashcardReviewMetadata>[0]),
   }));
 
   const rootData = rootSnapshot.exists() ? rootSnapshot.data() || {} : {};
