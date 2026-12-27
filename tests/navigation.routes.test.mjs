@@ -190,3 +190,25 @@ test('every homepage workspace shortcut destination resolves to a declared appli
   const missingFeatureTargets = [...new Set(featureTargets)].filter((target) => !routePaths.has(target));
   assert.deepEqual(missingFeatureTargets, []);
 });
+
+
+const myStudyPage = readFileSync(new URL('../src/pages/MyStudy.tsx', import.meta.url), 'utf8');
+const studyToolkitPage = readFileSync(new URL('../src/pages/StudyToolkit.tsx', import.meta.url), 'utf8');
+
+test('My Study is a declared page and is placed in desktop, mobile and account navigation', () => {
+  assert.ok(routePaths.has('/my-study'), 'My Study route must be declared');
+  assert.match(app, /const MyStudy = lazyLoad\(\(\) => import\('\.\/pages\/MyStudy'\)\)/);
+  assert.match(app, /<Route path="\/my-study" element=\{<PageWrapper><MyStudy \/><\/PageWrapper>\} \/>/);
+  assert.match(header, /label: 'My Study'/);
+  assert.match(header, /to="\/my-study"/);
+  assert.match(authButton, /to="\/my-study"/);
+  assert.match(studyToolkitPage, /to="\/my-study"/);
+});
+
+test('My Study exposes explicit sync state, data export, account clearing and the patient-data boundary', () => {
+  assert.match(myStudyPage, /syncStatus/);
+  assert.match(myStudyPage, /Export my data/);
+  assert.match(myStudyPage, /clearWorkspace/);
+  assert.match(myStudyPage, /patient names, contact details, record numbers/);
+  assert.match(myStudyPage, /state=\{\{ from: '\/my-study' \}\}/);
+});
