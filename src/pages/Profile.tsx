@@ -182,8 +182,8 @@ export default function Profile() {
             </h1>
             <p className="text-text-secondary max-w-2xl text-xs md:text-sm leading-relaxed">
               {user 
-                ? "Track simulated repertorizations, review university entrance exam marks, and organize study timelines. Your data is synced automatically with your secure database."
-                : "Sign in with Google to synchronize your clinical repertorizations and academic records securely, or use the local sandbox below."}
+                ? "Manage your basic account details and open your private BHMS study workspace for saved goals, revision tasks and academic notes."
+                : "Sign in with Google to save your personal academic study workspace to your account, or continue with the limited browser-local workspace below."}
             </p>
           </div>
 
