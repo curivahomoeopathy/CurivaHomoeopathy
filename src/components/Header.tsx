@@ -26,7 +26,8 @@ const navigation: NavigationGroup[] = [
     items: [
       { label: 'All subjects', description: 'Browse the complete learning map', to: '/subjects' },
       { label: 'BHMS years', description: 'Open your professional-year portal', to: '/student-resources' },
-      { label: 'Study toolkit', description: 'Plan focused study sessions', to: '/study-toolkit' },
+      { label: 'My Study', description: 'Your personal study plan, saved progress and revision workspace', to: '/my-study' },
+      { label: 'Study toolkit', description: 'Explore Curiva’s study tools', to: '/study-toolkit' },
       { label: 'Free books', description: 'Read curated learning resources', to: '/free-books' }
     ]
   },
@@ -260,8 +261,8 @@ export default function Header() {
               </div>
             </form>
             <div className="flex-1 overflow-y-auto p-4">
-              <Link to="/profile" className="mb-4 flex items-center justify-between rounded-2xl bg-primary p-4 text-white">
-                <span><span className="block text-xs font-semibold uppercase tracking-wide text-white/75">Learning workspace</span><span className="mt-1 block font-bold">Continue learning</span></span>
+              <Link to="/my-study" className="mb-4 flex items-center justify-between rounded-2xl bg-primary p-4 text-white">
+                <span><span className="block text-xs font-semibold uppercase tracking-wide text-white/75">Personal learning workspace</span><span className="mt-1 block font-bold">Open My Study</span></span>
                 <Sparkles className="h-5 w-5" />
               </Link>
               <div className="space-y-2">
