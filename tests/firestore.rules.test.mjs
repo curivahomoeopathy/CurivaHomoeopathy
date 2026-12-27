@@ -259,6 +259,121 @@ test('native learning progress is private to its account and accepts bounded own
   }));
 });
 
+function studentWorkspaceSettings(uid = 'alice') {
+  return {
+    uid,
+    version: 1,
+    dailyGoal: 60,
+    weeklyGoal: 300,
+    examDate: '2027-03-12',
+    focusMode: false,
+    updatedAt: serverTimestamp(),
+  };
+}
+
+test('student study workspaces sync only to the authenticated owner with bounded academic records', async () => {
+  const alice = testEnv.authenticatedContext('alice', { email: 'alice@example.test' }).firestore();
+  const bob = testEnv.authenticatedContext('bob', { email: 'bob@example.test' }).firestore();
+  const admin = testEnv.authenticatedContext('active-admin', { email: 'admin@example.test' }).firestore();
+  const signedOut = testEnv.unauthenticatedContext().firestore();
+
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'admins', 'active-admin'), { active: true });
+  });
+
+  const root = doc(alice, 'studentStudyWorkspaces', 'alice');
+  await assertSucceeds(setDoc(root, studentWorkspaceSettings()));
+  await assertSucceeds(getDoc(root));
+  await assertFails(getDoc(doc(bob, 'studentStudyWorkspaces', 'alice')));
+  await assertFails(getDoc(doc(admin, 'studentStudyWorkspaces', 'alice')));
+  await assertFails(getDoc(doc(signedOut, 'studentStudyWorkspaces', 'alice')));
+  await assertFails(getDocs(collection(alice, 'studentStudyWorkspaces')));
+
+  await assertFails(setDoc(doc(bob, 'studentStudyWorkspaces', 'bob'), studentWorkspaceSettings('alice')));
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice'), {
+    ...studentWorkspaceSettings(),
+    extraProfileField: 'not part of the study schema',
+  }));
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice'), {
+    ...studentWorkspaceSettings(),
+    dailyGoal: 9999,
+  }));
+
+  const task = {
+    id: 'task-1', title: 'Revise thorax', done: false,
+    date: '2026-12-27', updatedAt: '2026-12-27T10:00:00.000Z',
+    subject: 'Anatomy', chapter: 'Thorax',
+  };
+  const note = {
+    id: 'note-1', title: 'Pleural reflections',
+    content: 'Review the pleural recesses and their surface markings.',
+    subject: 'Anatomy', chapter: 'Thorax',
+    updatedAt: '2026-12-27T10:00:00.000Z',
+  };
+  const card = {
+    id: 'card-1', front: 'Define cardiac output.',
+    back: 'Volume of blood pumped by each ventricle per minute.',
+    subject: 'Physiology', createdAt: '2026-12-27T10:00:00.000Z',
+  };
+  const session = {
+    id: 'session-1', date: '2026-12-27', minutes: 25,
+    topic: 'Cardiac cycle', subject: 'Physiology',
+  };
+  const readingLog = {
+    id: 'reading-1', date: '2026-12-27', subject: 'Anatomy',
+    chapter: 'Thorax', pages: '12-18', notes: 'Review the diagrams.',
+  };
+  const reflection = {
+    id: 'reflection-1', date: '2026-12-27',
+    learned: 'Pleural recesses', improve: 'Surface anatomy recall',
+  };
+
+  const taskRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'tasks', 'task-1');
+  const noteRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'notes', 'note-1');
+  const cardRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'cards', 'card-1');
+  const sessionRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'sessions', 'session-1');
+  const readingRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'readingLogs', 'reading-1');
+  const reflectionRef = doc(alice, 'studentStudyWorkspaces', 'alice', 'reflections', 'reflection-1');
+
+  await assertSucceeds(setDoc(taskRef, task));
+  await assertSucceeds(setDoc(noteRef, note));
+  await assertSucceeds(setDoc(cardRef, card));
+  await assertSucceeds(setDoc(sessionRef, session));
+  await assertSucceeds(setDoc(readingRef, readingLog));
+  await assertSucceeds(setDoc(reflectionRef, reflection));
+
+  await assertSucceeds(getDocs(collection(alice, 'studentStudyWorkspaces', 'alice', 'tasks')));
+  await assertFails(getDoc(doc(bob, 'studentStudyWorkspaces', 'alice', 'notes', 'note-1')));
+  await assertFails(getDocs(collection(bob, 'studentStudyWorkspaces', 'alice', 'notes')));
+  await assertFails(setDoc(doc(bob, 'studentStudyWorkspaces', 'alice', 'tasks', 'bob-task'), {
+    ...task, id: 'bob-task',
+  }));
+  await assertFails(setDoc(doc(signedOut, 'studentStudyWorkspaces', 'alice', 'notes', 'signed-out-note'), {
+    ...note, id: 'signed-out-note',
+  }));
+
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice', 'notes', 'oversized-note'), {
+    ...note, id: 'oversized-note', content: 'x'.repeat(4001),
+  }));
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice', 'tasks', 'mismatched-id'), {
+    ...task, id: 'another-id',
+  }));
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice', 'sessions', 'invalid-duration'), {
+    ...session, id: 'invalid-duration', minutes: 721,
+  }));
+  await assertFails(setDoc(doc(alice, 'studentStudyWorkspaces', 'alice', 'cards', 'extra-data'), {
+    ...card, id: 'extra-data', patientName: 'Must not be stored',
+  }));
+
+  await assertSucceeds(deleteDoc(taskRef));
+  await assertSucceeds(deleteDoc(noteRef));
+  await assertSucceeds(deleteDoc(cardRef));
+  await assertSucceeds(deleteDoc(sessionRef));
+  await assertSucceeds(deleteDoc(readingRef));
+  await assertSucceeds(deleteDoc(reflectionRef));
+  await assertSucceeds(deleteDoc(root));
+});
+
 function studyToolkitProgress(uid = 'alice') {
   return {
     uid,
