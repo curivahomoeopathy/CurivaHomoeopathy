@@ -9,7 +9,7 @@ function formatTime(seconds: number) {
 }
 
 export default function StudyToolkitDock() {
-  const { state, startTimer, pauseTimer, resetTimer, saveNote, setFocusMode } = useStudyToolkit();
+  const { state, signedIn, syncStatus, startTimer, pauseTimer, resetTimer, saveNote, setFocusMode } = useStudyToolkit();
   const [open, setOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
 
@@ -26,7 +26,13 @@ export default function StudyToolkitDock() {
   const [noteContent, setNoteContent] = useState('');
   const [topic, setTopic] = useState(state.timer.topic);
   const timer = state.timer;
-  const syncLabel = 'Private to this browser tab · not uploaded';
+  const syncLabel = !signedIn
+    ? 'Guest workspace · this browser tab only'
+    : syncStatus === 'synced'
+      ? 'Saved to your private Curiva account'
+      : syncStatus === 'syncing' || syncStatus === 'loading'
+        ? 'Syncing your private study workspace'
+        : 'Cloud unavailable · changes remain in this tab';
   const remaining = timer.running && timer.deadlineAt
     ? Math.max(0, Math.ceil((timer.deadlineAt - Date.now()) / 1000))
     : timer.remainingSeconds;
@@ -48,7 +54,7 @@ export default function StudyToolkitDock() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-primary">Curiva Study Controls</p>
-                <p className="text-xs text-text-secondary">Quick notes and study logs stay in this browser tab and clear when it closes.</p>
+                <p className="text-xs text-text-secondary">{signedIn ? "Quick notes are saved to your account when cloud sync is available." : "Guest quick notes stay in this browser tab. Sign in to sync your study workspace across devices."}</p>
                 <p className="mt-1 text-[10px] font-semibold text-text-tertiary" role="status" aria-live="polite">{syncLabel}</p>
                 <p className="text-[10px] leading-relaxed text-amber-700 dark:text-amber-300">Academic material only. Never enter patient names, identifiable case notes, reports, or health records.</p>
               </div>
@@ -89,7 +95,7 @@ export default function StudyToolkitDock() {
               <button type="button" onClick={() => { setFocusMode(true); setOpen(false); }} className="flex items-center gap-2 rounded-xl border border-border p-3 text-xs font-bold hover:border-primary/40"><Zap size={15} className="text-primary"/> Focus mode</button>
               <Link to="/subjects" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl border border-border p-3 text-xs font-bold hover:border-primary/40"><BookOpen size={15} className="text-primary"/> Subjects</Link>
               <Link to="/flashcards" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl border border-border p-3 text-xs font-bold hover:border-primary/40"><Brain size={15} className="text-primary"/> Flashcards</Link>
-              <Link to="/profile" onClick={() => setOpen(false)} className="col-span-2 flex items-center gap-2 rounded-xl border border-border p-3 text-xs font-bold hover:border-primary/40"><Target size={15} className="text-primary"/> Dashboard &amp; study planner</Link>
+              <Link to="/my-study" onClick={() => setOpen(false)} className="col-span-2 flex items-center gap-2 rounded-xl border border-border p-3 text-xs font-bold hover:border-primary/40"><Target size={15} className="text-primary"/> My Study workspace</Link>
             </div>
           </div>
         )}
@@ -132,7 +138,7 @@ export default function StudyToolkitDock() {
             <button type="button" onClick={() => timer.running ? pauseTimer() : startTimer()} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-slate-950">{timer.running ? <Pause size={17}/> : <Play size={17}/>} {timer.running ? 'Pause timer' : 'Resume timer'}</button>
             <button type="button" onClick={() => setFocusMode(false)} className="rounded-xl border border-white/30 px-5 py-3 font-bold text-white">Exit focus mode</button>
           </div>
-          <p className="mt-10 text-xs text-slate-400">This study workspace is held only in this browser tab. Never enter identifiable patient information.</p>
+          <p className="mt-10 text-xs text-slate-400">{signedIn ? "Academic records sync to your private account when online. The active timer stays on this device." : "Guest study records stay in this browser tab and are not uploaded. Sign in to sync across devices."} Never enter identifiable patient information.</p>
         </div>
       )}
     </>
