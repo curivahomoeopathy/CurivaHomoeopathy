@@ -567,28 +567,74 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   const addTask = useCallback((title: string, subject?: string, chapter?: string) => {
     const clean = title.trim();
     if (!clean) return;
-    setState(current => ({ ...current, tasks: [{ id: id(), title: clean.slice(0, 160), done: false, date: studyDateKey(), updatedAt: new Date().toISOString(), ...(subject ? { subject } : {}), ...(chapter ? { chapter } : {}) }, ...current.tasks].slice(0, 300) }));
+    const safeSubject = subject?.trim().slice(0, 120);
+    const safeChapter = chapter?.trim().slice(0, 180);
+    setState(current => ({
+      ...current,
+      tasks: [{
+        id: id(), title: clean.slice(0, 160), done: false, date: studyDateKey(),
+        updatedAt: new Date().toISOString(),
+        ...(safeSubject ? { subject: safeSubject } : {}),
+        ...(safeChapter ? { chapter: safeChapter } : {}),
+      }, ...current.tasks].slice(0, 300),
+    }));
   }, []);
   const toggleTask = useCallback((taskId: string) => setState(current => ({ ...current, tasks: current.tasks.map(task => task.id === taskId ? { ...task, done: !task.done, updatedAt: new Date().toISOString() } : task) })), []);
   const deleteTask = useCallback((taskId: string) => setState(current => ({ ...current, tasks: current.tasks.filter(task => task.id !== taskId) })), []);
   const saveNote = useCallback((note: Omit<StudyNote, 'id' | 'updatedAt'> & { id?: string }) => {
     const clean = note.content.trim();
     if (!clean) return;
-    const next: StudyNote = { id: note.id || id(), title: note.title.trim().slice(0, 160) || 'Study note', content: clean.slice(0, 4000), ...(note.subject ? { subject: note.subject.slice(0, 120) } : {}), ...(note.chapter ? { chapter: note.chapter.slice(0, 180) } : {}), updatedAt: new Date().toISOString() };
+    const subject = note.subject?.trim().slice(0, 120);
+    const chapter = note.chapter?.trim().slice(0, 180);
+    const next: StudyNote = {
+      id: note.id || id(),
+      title: note.title.trim().slice(0, 160) || 'Study note',
+      content: clean.slice(0, 4000),
+      ...(subject ? { subject } : {}),
+      ...(chapter ? { chapter } : {}),
+      updatedAt: new Date().toISOString(),
+    };
     setState(current => ({ ...current, notes: [next, ...current.notes.filter(item => item.id !== next.id)] .slice(0, 40) }));
   }, []);
   const deleteNote = useCallback((noteId: string) => setState(current => ({ ...current, notes: current.notes.filter(note => note.id !== noteId) })), []);
   const addCard = useCallback((front: string, back: string, subject?: string, chapter?: string) => {
     if (!front.trim() || !back.trim()) return;
-    setState(current => ({ ...current, cards: [{ id: id(), front: front.trim().slice(0, 300), back: back.trim().slice(0, 800), ...(subject ? { subject } : {}), ...(chapter ? { chapter } : {}), createdAt: new Date().toISOString() }, ...current.cards] .slice(0, 150) }));
+    const safeSubject = subject?.trim().slice(0, 120);
+    const safeChapter = chapter?.trim().slice(0, 180);
+    setState(current => ({
+      ...current,
+      cards: [{
+        id: id(), front: front.trim().slice(0, 300), back: back.trim().slice(0, 800),
+        ...(safeSubject ? { subject: safeSubject } : {}),
+        ...(safeChapter ? { chapter: safeChapter } : {}),
+        createdAt: new Date().toISOString(),
+      }, ...current.cards].slice(0, 150),
+    }));
   }, []);
   const addSession = useCallback((minutes: number, topic: string, subject?: string) => {
     const duration = Math.min(720, Math.max(1, Math.round(minutes)));
-    setState(current => ({ ...current, sessions: [{ id: id(), date: studyDateKey(), minutes: duration, topic: topic.slice(0, 180), ...(subject ? { subject } : {}) }, ...current.sessions].slice(0, 500) }));
+    const safeTopic = topic.trim().slice(0, 180) || 'Study session';
+    const safeSubject = subject?.trim().slice(0, 120);
+    setState(current => ({
+      ...current,
+      sessions: [{
+        id: id(), date: studyDateKey(), minutes: duration, topic: safeTopic,
+        ...(safeSubject ? { subject: safeSubject } : {}),
+      }, ...current.sessions].slice(0, 500),
+    }));
   }, []);
   const addReadingLog = useCallback((log: Omit<StudyReadingLog, 'id' | 'date'>) => {
-    if (!log.subject.trim() && !log.chapter.trim()) return;
-    setState(current => ({ ...current, readingLogs: [{ ...log, id: id(), date: studyDateKey() }, ...current.readingLogs].slice(0, 150) }));
+    const subject = log.subject.trim().slice(0, 120);
+    const chapter = log.chapter.trim().slice(0, 180);
+    if (!subject && !chapter) return;
+    setState(current => ({
+      ...current,
+      readingLogs: [{
+        subject, chapter, id: id(), date: studyDateKey(),
+        ...(log.pages ? { pages: log.pages.trim().slice(0, 80) } : {}),
+        ...(log.notes ? { notes: log.notes.trim().slice(0, 500) } : {}),
+      }, ...current.readingLogs].slice(0, 150),
+    }));
   }, []);
   const saveReflection = useCallback((learned: string, improve: string) => {
     const date = studyDateKey();
