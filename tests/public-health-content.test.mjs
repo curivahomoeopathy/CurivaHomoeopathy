@@ -86,3 +86,12 @@ test('service worker never stores account, API, or private download responses', 
   assert.match(serviceWorker, /response\.headers\.get\('cache-control'\)/);
   assert.doesNotMatch(serviceWorker, /cache\.put\(event\.request/);
 });
+
+
+test('My Study cloud sync and guest storage behaviour are accurately disclosed', () => {
+  assert.match(privacyPolicy, /Study Toolkit and My Study workspace/);
+  assert.match(privacyPolicy, /saved to Firestore under the signed-in account UID/);
+  assert.match(privacyPolicy, /running focus timer is not synced/);
+  assert.match(privacyPolicy, /guest records are not uploaded/);
+  assert.match(privacyPolicy, /JSON export/);
+});
