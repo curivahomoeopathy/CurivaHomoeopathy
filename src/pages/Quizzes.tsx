@@ -139,6 +139,7 @@ export default function Quizzes() {
                   <button type="button" onClick={() => setVivaPrompt(VIVA_PROMPTS[Math.floor(Math.random() * VIVA_PROMPTS.length)])} className="rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white">Generate viva prompt</button>
                   <Link to="/profile?tab=planner" className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold">Exam countdown</Link>
                   <Link to="/subjects" className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold">Subject practice</Link>
+                <Link to="/exam-centre" className="rounded-xl border border-border px-4 py-2.5 text-xs font-bold">Examination Centre</Link>
                 </div>
               </section>
               <div className="text-center space-y-4">
@@ -183,8 +184,8 @@ export default function Quizzes() {
                     Build a timed mock exam from the existing subject-wise question bank for BHMS and AIAPGET preparation.
                   </p>
                 </div>
-                <Link to="/mcq-practice" className="whitespace-nowrap px-8 py-4 bg-primary text-white font-black rounded-2xl hover:scale-105 transition-transform uppercase tracking-widest text-xs ml-auto shadow-xl shadow-primary/20">
-                  Advanced MCQ Arena
+                <Link to="/exam-centre" className="whitespace-nowrap px-8 py-4 bg-primary text-white font-black rounded-2xl hover:scale-105 transition-transform uppercase tracking-widest text-xs ml-auto shadow-xl shadow-primary/20">
+                  Open Examination Centre
                 </Link>
               </div>
             </motion.div>

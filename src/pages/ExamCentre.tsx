@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertCircle, ArrowLeft, ArrowRight, Award, BookOpen, CheckCircle2, Clock3,
-  Download, Flag, Loader2, RotateCcw, ShieldCheck, Target, Trophy, XCircle,
+  AlertCircle, ArrowLeft, ArrowRight, Award, BookOpen, Clock3,
+  Download, Flag, Loader2, RotateCcw, ShieldCheck, Target, Trophy,
 } from 'lucide-react';
 import { auth, onAuthStateChanged } from '../lib/firebase';
 import SEO from '../components/SEO';
@@ -12,6 +12,7 @@ import { loadChauhanQuestionBank, chauhanQuestionBankStats } from '../data/chauh
 import type { ChauhanQuestion } from '../data/chauhanQuestionBank';
 import {
   appendExamAttempt,
+  clearExamAttempts,
   gradeExamAttempt,
   readExamAttempts,
   shuffleItems,
@@ -69,6 +70,14 @@ function formatDate(value: string): string {
   return Number.isFinite(date.getTime())
     ? date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
     : 'Date unavailable';
+}
+
+function getBrowserStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 function downloadHistory(attempts: ExamAttemptRecord[]): void {
@@ -129,7 +138,7 @@ export default function ExamCentre() {
 
   useEffect(() => {
     activeScopeRef.current = historyScope;
-    setAttemptHistory(readExamAttempts(window.localStorage, historyScope));
+    setAttemptHistory(readExamAttempts(getBrowserStorage(), historyScope));
   }, [historyScope]);
 
   useEffect(() => {
@@ -231,16 +240,17 @@ export default function ExamCentre() {
       durationSeconds,
     });
     const scope = activeScopeRef.current;
-    const existing = readExamAttempts(window.localStorage, scope);
+    const storage = getBrowserStorage();
+    const existing = readExamAttempts(storage, scope);
     const nextHistory = appendExamAttempt(existing, result);
-    writeExamAttempts(window.localStorage, scope, nextHistory);
+    writeExamAttempts(storage, scope, nextHistory);
     setAttemptHistory(nextHistory);
     setAttemptResult(result);
     setDeadline(null);
-    setRemainingSeconds(automatic ? 0 : remainingSeconds);
+    setRemainingSeconds(0);
     setMode('results');
     setNotice(automatic ? 'Time expired. Your answers were submitted automatically.' : 'Your mock examination has been submitted.');
-  }, [examQuestions, answers, flaggedIds, source, sourceTitle, startedAt, timeLimit, remainingSeconds]);
+  }, [examQuestions, answers, flaggedIds, source, sourceTitle, startedAt, timeLimit]);
 
   useEffect(() => {
     if (mode !== 'exam' || deadline === null) return;
@@ -325,7 +335,7 @@ export default function ExamCentre() {
 
   const clearHistory = () => {
     if (!window.confirm('Clear only the exam summaries saved in this browser profile? This will not delete your study cards or other My Study data.')) return;
-    try { window.localStorage.removeItem('curiva-exam-centre:v1:' + encodeURIComponent(historyScope)); } catch { /* Local history is optional. */ }
+    clearExamAttempts(getBrowserStorage(), historyScope);
     setAttemptHistory([]);
   };
 

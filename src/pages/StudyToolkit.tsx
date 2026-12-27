@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Brain, Clock3, Flame, Layers, Lightbulb, ListChecks, Target, Timer, Zap } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Brain, Clock3, Flame, Layers, Lightbulb, ListChecks, Target, Timer, Zap } from 'lucide-react';
 import SEO from '../components/SEO';
 import { useStudyToolkit } from '../context/StudyToolkitContext';
 
@@ -64,6 +64,7 @@ export default function StudyToolkit() {
           <Link to="/subjects" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><BookOpen className="text-primary"/><h2 className="mt-3 text-sm font-black">BHMS subject centres</h2><p className="mt-1 text-xs text-text-secondary">Chapter checklists, subject notes, reading logs, topic picker and viva prompts.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Browse subjects <ArrowRight size={13}/></span></Link>
           <Link to="/flashcards" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><Layers className="text-primary"/><h2 className="mt-3 text-sm font-black">Flashcard centre</h2><p className="mt-1 text-xs text-text-secondary">Create and review your own cards alongside Curiva's existing flashcard library.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Open flashcards <ArrowRight size={13}/></span></Link>
           <Link to="/quizzes" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><Lightbulb className="text-primary"/><h2 className="mt-3 text-sm font-black">Practice and viva</h2><p className="mt-1 text-xs text-text-secondary">Use interactive quizzes and oral-exam prompts for recall practice.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Practice now <ArrowRight size={13}/></span></Link>
+          <Link to="/exam-centre" className="group rounded-2xl border border-border bg-bg-secondary p-4 hover:border-primary/50"><Award className="text-primary"/><h2 className="mt-3 text-sm font-black">Examination Centre</h2><p className="mt-1 text-xs text-text-secondary">Build timed papers, mark questions for review and turn mistakes into spaced revision.</p><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Build a mock paper <ArrowRight size={13}/></span></Link>
         </section>
 
         <section className="rounded-2xl border border-border bg-bg-secondary p-4 sm:p-5">

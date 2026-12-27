@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import { getAIAPGETQuestionBank, AIAPGETQuestion } from '../data/aiapget_questions';
+import { shuffleItems } from '../utils/examCentre';
 
 export default function AiapgetMcqSimulator() {
   const [mcqMode, setMcqMode] = useState<'sandbox' | 'exam10' | 'exam50'>('sandbox');
@@ -83,56 +84,59 @@ export default function AiapgetMcqSimulator() {
   const [examScore, setExamScore] = useState(0);
   const [examFinished, setExamFinished] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(600); // 10 min for 10Q, 50 min for 50Q
+  const [examDeadline, setExamDeadline] = useState<number | null>(null);
 
   const startNewExam = (mode: 'exam10' | 'exam50') => {
     setMcqMode(mode);
     const count = mode === 'exam10' ? 10 : 50;
     const time = mode === 'exam10' ? 600 : 3000;
     
-    const shuffled = [...fullQuestionBank].sort(() => 0.5 - Math.random());
+    const shuffled = shuffleItems(fullQuestionBank);
     setExamQuestions(shuffled.slice(0, count));
     setCurrentExamIdx(0);
     setSelectedExamAnswers({});
     setExamScore(0);
     setExamFinished(false);
     setTimerSeconds(time);
+    setExamDeadline(Date.now() + time * 1000);
   };
-
-  // Timer countdown
-  useEffect(() => {
-    let interval: any = null;
-    if ((mcqMode === 'exam10' || mcqMode === 'exam50') && !examFinished && timerSeconds > 0) {
-      interval = setInterval(() => {
-        setTimerSeconds(sec => {
-          if (sec <= 1) {
-            handleFinishExam();
-            return 0;
-          }
-          return sec - 1;
-        });
-      }, 1000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [mcqMode, examFinished, timerSeconds]);
 
   const handleExamOptionSelect = (optIdx: number) => {
     if (examFinished) return;
     setSelectedExamAnswers(prev => ({ ...prev, [currentExamIdx]: optIdx }));
   };
 
-  const handleFinishExam = () => {
+  const handleFinishExam = React.useCallback(() => {
+    if (examFinished) return;
     let score = 0;
     examQuestions.forEach((q, idx) => {
       const selected = selectedExamAnswers[idx];
-      if (selected !== undefined && q.options[selected] === q.correctAnswer) {
-        score++;
-      }
+      if (selected !== undefined && q.options[selected] === q.correctAnswer) score++;
     });
     setExamScore(score);
     setExamFinished(true);
-  };
+    setExamDeadline(null);
+  }, [examFinished, examQuestions, selectedExamAnswers]);
+
+  // Derive the countdown from an absolute deadline so background-tab
+  // throttling cannot extend the examination or create timer drift.
+  useEffect(() => {
+    if ((mcqMode !== 'exam10' && mcqMode !== 'exam50') || examFinished || examDeadline === null) return;
+    const refresh = () => {
+      const remaining = Math.max(0, Math.ceil((examDeadline - Date.now()) / 1000));
+      setTimerSeconds(remaining);
+      if (remaining === 0) handleFinishExam();
+    };
+    refresh();
+    const interval = window.setInterval(refresh, 500);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [mcqMode, examFinished, examDeadline, handleFinishExam]);
 
   const formatTimer = (secs: number) => {
     const mins = Math.floor(secs / 60);
@@ -191,6 +195,13 @@ export default function AiapgetMcqSimulator() {
       </div>
 
       {/* Mode Navigation Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-bg-secondary p-4">
+        <p className="text-xs text-text-secondary">Need a full paper with question navigation and a review queue?</p>
+        <Link to="/exam-centre" className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white">
+          Open Examination Centre <ChevronRight className="h-4 w-4"/>
+        </Link>
+      </div>
+
       <div className="flex flex-wrap items-center justify-center gap-3">
         <button
           onClick={() => setMcqMode('sandbox')}

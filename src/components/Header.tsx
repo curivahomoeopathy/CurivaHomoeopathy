@@ -38,6 +38,7 @@ const navigation: NavigationGroup[] = [
     description: 'Build recall through questions, flashcards and exam preparation.',
     items: [
       { label: 'Question practice', description: 'Test understanding by subject', to: '/quizzes' },
+      { label: 'Exam Centre', description: 'Build timed papers and revise missed answers', to: '/exam-centre' },
       { label: 'MCQ simulator', description: 'Prepare with exam-style questions', to: '/aiapget-mcq-simulator' },
       { label: 'Flashcards', description: 'Review concepts with active recall', to: '/flashcards' },
       { label: 'Visual study maps', description: 'See relationships between topics', to: '/visualization' }

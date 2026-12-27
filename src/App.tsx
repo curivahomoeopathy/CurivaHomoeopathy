@@ -35,11 +35,17 @@ function lazyLoad<T extends React.ComponentType<any>>(
         return await factory();
       } catch (retryError) {
         const key = 'curiva_chunk_reload_timestamp';
-        const lastReload = sessionStorage.getItem(key);
-        if (!lastReload || Date.now() - Number(lastReload) > 10000) {
-          sessionStorage.setItem(key, String(Date.now()));
-          window.location.reload();
+        let mayReload = false;
+        try {
+          const lastReload = sessionStorage.getItem(key);
+          if (!lastReload || Date.now() - Number(lastReload) > 10000) {
+            sessionStorage.setItem(key, String(Date.now()));
+            mayReload = true;
+          }
+        } catch {
+          // Storage can be unavailable in private browsing; surface the import error.
         }
+        if (mayReload) window.location.reload();
         throw retryError;
       }
     }
@@ -128,6 +134,7 @@ const CellInjuryMasterPage = lazyLoad(() => import('./pages/CellInjuryMasterPage
 const UniversityBlueprints = lazyLoad(() => import('./pages/UniversityBlueprints'));
 const FlashcardsPage = lazyLoad(() => import('./pages/FlashcardsPage'));
 const Quizzes = lazyLoad(() => import('./pages/Quizzes'));
+const ExamCentre = lazyLoad(() => import('./pages/ExamCentre'));
 const StudyToolkit = lazyLoad(() => import('./pages/StudyToolkit'));
 const MyStudy = lazyLoad(() => import('./pages/MyStudy'));
 const AiapgetMcqSimulator = lazyLoad(() => import('./pages/AiapgetMcqSimulator'));
@@ -308,6 +315,8 @@ function AppRoutes() {
                 <Route path="/university-blueprints" element={<PageWrapper><UniversityBlueprints /></PageWrapper>} />
                 <Route path="/flashcards" element={<PageWrapper><FlashcardsPage /></PageWrapper>} />
                 <Route path="/quizzes" element={<PageWrapper><Quizzes /></PageWrapper>} />
+                <Route path="/exam-centre" element={<PageWrapper><ExamCentre /></PageWrapper>} />
+                <Route path="/exams" element={<Navigate to="/exam-centre" replace />} />
                 <Route path="/my-study" element={<PageWrapper><MyStudy /></PageWrapper>} />
                 <Route path="/study-toolkit" element={<PageWrapper><StudyToolkit /></PageWrapper>} />
                 <Route path="/quiz" element={<Navigate to="/quizzes" replace />} />
