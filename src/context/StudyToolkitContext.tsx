@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { auth, onAuthStateChanged } from '../lib/firebase';
+import { clearStudentStudyWorkspace, syncStudentStudyWorkspace } from '../services/studentStudyWorkspaceService';
 import { getStudyTimerTick } from '../utils/studyTimer';
 
 export type StudyTask = { id: string; title: string; done: boolean; date: string; updatedAt?: string; subject?: string; chapter?: string };
@@ -245,13 +246,31 @@ function loadGuestState(): StudyToolkitState {
   return normalizeState(state);
 }
 
-type StudyToolkitSyncStatus = 'local';
+function studyWorkspaceSyncKey(state: StudyToolkitState): string {
+  return JSON.stringify({
+    tasks: state.tasks,
+    notes: state.notes,
+    cards: state.cards,
+    sessions: state.sessions,
+    readingLogs: state.readingLogs,
+    reflections: state.reflections,
+    dailyGoal: state.dailyGoal,
+    weeklyGoal: state.weeklyGoal,
+    examDate: state.examDate,
+    focusMode: state.focusMode,
+  });
+}
+
+type StudyToolkitSyncStatus = 'local' | 'loading' | 'syncing' | 'synced' | 'offline' | 'error';
 
 type StudyToolkitContextValue = {
   state: StudyToolkitState;
   ready: boolean;
   signedIn: boolean;
   syncStatus: StudyToolkitSyncStatus;
+  syncError: string | null;
+  lastSyncedAt: number | null;
+  clearWorkspace: () => Promise<void>;
   todayMinutes: number;
   weeklyMinutes: number;
   streak: number;
@@ -280,40 +299,202 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   const [ready, setReady] = useState(false);
   const [scope, setScope] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(false);
-  const syncStatus: StudyToolkitSyncStatus = 'local';
+  const [accountUid, setAccountUid] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<StudyToolkitSyncStatus>('local');
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+
   const authRequest = useRef(0);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const syncBaseRef = useRef<StudyToolkitState>(emptyState());
+  const cloudReadyRef = useRef(false);
+  const syncInFlightRef = useRef(false);
+  const syncQueuedRef = useRef(false);
+  const syncTimeoutRef = useRef<number | null>(null);
+  const lastSyncPayloadKeyRef = useRef('');
+
+  const syncNow = useCallback(async (uid: string) => {
+    if (!cloudReadyRef.current || auth.currentUser?.uid !== uid) return;
+    if (syncInFlightRef.current) {
+      syncQueuedRef.current = true;
+      return;
+    }
+
+    syncInFlightRef.current = true;
+    setSyncStatus('syncing');
+    setSyncError(null);
+
+    try {
+      const snapshot = stateRef.current;
+      const merged = await syncStudentStudyWorkspace(
+        uid,
+        snapshot,
+        syncBaseRef.current,
+        true,
+      );
+      if (auth.currentUser?.uid !== uid) return;
+
+      syncBaseRef.current = merged;
+      lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
+      setSyncStatus('synced');
+      setSyncError(null);
+      setLastSyncedAt(Date.now());
+
+      if (studyWorkspaceSyncKey(stateRef.current) === studyWorkspaceSyncKey(snapshot)) {
+        stateRef.current = merged;
+        setState(merged);
+      } else {
+        // A local edit arrived while the remote transaction was in flight.
+        // Re-run three-way reconciliation against the just-synced base.
+        syncQueuedRef.current = true;
+      }
+    } catch {
+      if (auth.currentUser?.uid === uid) {
+        setSyncStatus('offline');
+        setSyncError('Cloud sync is unavailable. Your changes remain in this tab and will retry when the connection returns.');
+      }
+    } finally {
+      syncInFlightRef.current = false;
+      if (syncQueuedRef.current && auth.currentUser?.uid === uid) {
+        syncQueuedRef.current = false;
+        window.setTimeout(() => void syncNow(uid), 150);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
     const unsubscribe = onAuthStateChanged(auth, user => {
       const requestId = ++authRequest.current;
       const nextScope = user ? `account:${user.uid}` : 'guest';
-      setReady(false);
-      setScope(null);
-      setSignedIn(Boolean(user));
-      setState(emptyState());
+      const initialState = emptyState();
 
-      const nextState = nextScope === 'guest' ? loadGuestState() : loadScopedState(nextScope);
-      if (!active || requestId !== authRequest.current) return;
-      setState(nextState);
+      cloudReadyRef.current = false;
+      syncQueuedRef.current = false;
+      lastSyncPayloadKeyRef.current = '';
+      syncBaseRef.current = initialState;
+      setReady(false);
       setScope(nextScope);
-      setReady(true);
+      setSignedIn(Boolean(user));
+      setAccountUid(user?.uid || null);
+      setSyncError(null);
+      setLastSyncedAt(null);
+      setSyncStatus(user ? 'loading' : 'local');
+      stateRef.current = initialState;
+      setState(initialState);
+
+      if (!user) {
+        const guestState = loadGuestState();
+        if (!active || requestId !== authRequest.current) return;
+        stateRef.current = guestState;
+        setState(guestState);
+        setReady(true);
+        return;
+      }
+
+      // Signed-in records are loaded from this account's tab cache first, then
+      // reconciled with the owner's private Firestore workspace before editing.
+      const localState = loadScopedState(nextScope);
+      stateRef.current = localState;
+      setState(localState);
+
+      void syncStudentStudyWorkspace(user.uid, localState, initialState, false)
+        .then(merged => {
+          if (!active || requestId !== authRequest.current || auth.currentUser?.uid !== user.uid) return;
+          syncBaseRef.current = merged;
+          lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
+          cloudReadyRef.current = true;
+          stateRef.current = merged;
+          setState(merged);
+          setSyncStatus('synced');
+          setSyncError(null);
+          setLastSyncedAt(Date.now());
+          setReady(true);
+        })
+        .catch(() => {
+          if (!active || requestId !== authRequest.current || auth.currentUser?.uid !== user.uid) return;
+          // Cloud failure never blocks access to the current tab's workspace.
+          syncBaseRef.current = localState;
+          lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(localState);
+          cloudReadyRef.current = true;
+          setSyncStatus('offline');
+          setSyncError('Could not load your cloud workspace. Your current tab data is available; sync will retry when online.');
+          setReady(true);
+        });
     });
 
     return () => {
       active = false;
       authRequest.current += 1;
+      cloudReadyRef.current = false;
+      if (syncTimeoutRef.current !== null) window.clearTimeout(syncTimeoutRef.current);
       unsubscribe();
     };
   }, []);
 
-  // Free-text study material is intentionally not sent to Firestore or any
-  // other service. It is kept in tab-scoped sessionStorage and is cleared when
-  // the tab/session ends. A signed-in account uses a separate local namespace.
+  // Browser session storage remains the immediate local cache and guest fallback.
   useEffect(() => {
     if (!ready || !scope) return;
     writeStoredState(scopedStorageKey(scope), state);
   }, [state, ready, scope]);
+
+  // Sync only meaningful academic data. The one-second timer tick is excluded so
+  // it cannot create a Firestore write every second or restart a debounce loop.
+  const cloudSyncKey = studyWorkspaceSyncKey(state);
+  useEffect(() => {
+    if (!ready || !accountUid || !cloudReadyRef.current) return;
+    if (cloudSyncKey === lastSyncPayloadKeyRef.current) return;
+
+    if (syncTimeoutRef.current !== null) window.clearTimeout(syncTimeoutRef.current);
+    syncTimeoutRef.current = window.setTimeout(() => {
+      syncTimeoutRef.current = null;
+      void syncNow(accountUid);
+    }, 900);
+
+    return () => {
+      if (syncTimeoutRef.current !== null) {
+        window.clearTimeout(syncTimeoutRef.current);
+        syncTimeoutRef.current = null;
+      }
+    };
+  }, [cloudSyncKey, ready, accountUid, syncNow]);
+
+  // A reconnect should retry even when there has been no new local edit.
+  useEffect(() => {
+    if (!accountUid) return;
+    const retrySync = () => void syncNow(accountUid);
+    window.addEventListener('online', retrySync);
+    return () => window.removeEventListener('online', retrySync);
+  }, [accountUid, syncNow]);
+
+  const clearWorkspace = useCallback(async () => {
+    if (syncTimeoutRef.current !== null) {
+      window.clearTimeout(syncTimeoutRef.current);
+      syncTimeoutRef.current = null;
+    }
+
+    if (accountUid) {
+      setSyncStatus('syncing');
+      try {
+        await clearStudentStudyWorkspace(accountUid);
+      } catch {
+        setSyncStatus('error');
+        setSyncError('Curiva could not clear the cloud workspace. No local data was removed.');
+        throw new Error('Could not clear the cloud study workspace. Please retry.');
+      }
+    }
+
+    const cleared = emptyState();
+    syncQueuedRef.current = false;
+    syncBaseRef.current = cleared;
+    lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(cleared);
+    stateRef.current = cleared;
+    setState(cleared);
+    setSyncError(null);
+    setSyncStatus(accountUid ? 'synced' : 'local');
+    setLastSyncedAt(accountUid ? Date.now() : null);
+  }, [accountUid]);
 
   useEffect(() => {
     const { running, deadlineAt, mode, durationMinutes, topic } = state.timer;
@@ -443,10 +624,11 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   }
 
   const value = useMemo<StudyToolkitContextValue>(() => ({
-    state, ready, signedIn, syncStatus, todayMinutes, weeklyMinutes, streak,
+    state, ready, signedIn, syncStatus, syncError, lastSyncedAt, clearWorkspace,
+    todayMinutes, weeklyMinutes, streak,
     addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, addSession, addReadingLog,
     saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions
-  }), [state, ready, signedIn, syncStatus, todayMinutes, weeklyMinutes, streak, addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, addSession, addReadingLog, saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions]);
+  }), [state, ready, signedIn, syncStatus, syncError, lastSyncedAt, clearWorkspace, todayMinutes, weeklyMinutes, streak, addTask, toggleTask, deleteTask, saveNote, deleteNote, addCard, addSession, addReadingLog, saveReflection, setGoals, setExamDate, setFocusMode, startTimer, pauseTimer, resetTimer, clearSessions]);
 
   return <StudyToolkitContext.Provider value={value}>{children}</StudyToolkitContext.Provider>;
 }
