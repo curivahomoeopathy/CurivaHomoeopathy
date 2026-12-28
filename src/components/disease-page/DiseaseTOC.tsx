@@ -47,6 +47,13 @@ export const DiseaseTOC: React.FC<DiseaseTOCProps> = ({ mobileOnly = false, desk
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (!element) return;
+    const nextHash = `#${encodeURIComponent(id)}`;
+    if (window.location.hash === nextHash) {
+      // Re-open the active section when a user has manually collapsed it.
+      window.dispatchEvent(new Event('hashchange'));
+    } else {
+      window.location.hash = id;
+    }
     element.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start'

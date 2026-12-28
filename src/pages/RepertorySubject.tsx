@@ -223,8 +223,8 @@ export default function RepertorySubject() {
         <div className="space-y-6 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-3xl p-8 space-y-6">
             <h2 className="text-2xl font-serif font-bold text-text-primary">Comparative Analysis: Kent vs TPB vs BBCR</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="curiva-table-container overflow-x-auto">
+              <table className="w-full table-fixed text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-border text-primary font-bold uppercase tracking-wider">
                     <th className="py-3 px-4">Feature</th>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
   BookOpen, 
@@ -36,6 +36,10 @@ export default function LearningSidebar({
 }: LearningSidebarProps) {
   const location = useLocation();
   const [mobileExpanded, setMobileExpanded] = useState(false);
+
+  useEffect(() => {
+    setMobileExpanded(false);
+  }, [location.key, location.pathname, location.hash]);
 
   const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
@@ -79,7 +83,7 @@ export default function LearningSidebar({
   };
 
   return (
-    <aside className="h-fit space-y-3 pb-10 lg:sticky lg:top-28 lg:space-y-6">
+    <aside data-print-hide="" className="h-fit space-y-3 pb-10 lg:sticky lg:top-28 lg:space-y-6">
       <button
         type="button"
         onClick={() => setMobileExpanded(value => !value)}

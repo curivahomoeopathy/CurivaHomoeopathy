@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 
@@ -8,6 +9,7 @@ interface AccordionSectionProps {
   children: React.ReactNode;
   defaultOpen?: boolean;
   className?: string;
+  id?: string;
 }
 
 const AccordionSection: React.FC<AccordionSectionProps> = ({
@@ -16,13 +18,43 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
   children,
   defaultOpen = false,
   className = '',
+  id,
 }) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
+  const location = useLocation();
+  const initialHash = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const [isOpen, setIsOpen] = useState(defaultOpen || Boolean(id && initialHash === id));
+  const panelId = useId();
+  const initialLocation = useRef(true);
+
+  useEffect(() => {
+    if (initialLocation.current) {
+      initialLocation.current = false;
+      return;
+    }
+    const activeHash = decodeURIComponent(location.hash.replace(/^#/, ''));
+    setIsOpen(Boolean(activeHash && id && activeHash === id));
+  }, [location.key, location.pathname, location.hash, id]);
+
+  useEffect(() => {
+    const syncFromBrowserHash = () => {
+      const activeHash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+      setIsOpen(Boolean(activeHash && id && activeHash === id));
+    };
+    window.addEventListener('hashchange', syncFromBrowserHash);
+    window.addEventListener('popstate', syncFromBrowserHash);
+    return () => {
+      window.removeEventListener('hashchange', syncFromBrowserHash);
+      window.removeEventListener('popstate', syncFromBrowserHash);
+    };
+  }, [id]);
 
   return (
-    <div className={`border-b border-border last:border-b-0 ${className}`}>
+    <div id={id} className={`border-b border-border last:border-b-0 ${className}`}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={() => setIsOpen(value => !value)}
         className="w-full py-6 flex items-center justify-between text-left focus:outline-none group transition-all"
       >
         <div className="flex items-center gap-4">
@@ -43,6 +75,7 @@ const AccordionSection: React.FC<AccordionSectionProps> = ({
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
+            id={panelId}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}

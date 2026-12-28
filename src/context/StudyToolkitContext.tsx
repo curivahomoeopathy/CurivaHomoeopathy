@@ -2,6 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { auth, onAuthStateChanged } from '../lib/firebase';
 import { clearStudentStudyWorkspace, syncStudentStudyWorkspace } from '../services/studentStudyWorkspaceService';
 import { getStudyTimerTick } from '../utils/studyTimer';
+import { useRole } from './RoleContext';
+import { getStudyWorkspacePartition } from '../utils/studyWorkspaceScope';
 import { normalizeFlashcardReviewMetadata, scheduleNextReview, type SpacedRepetitionRating } from '../utils/spacedRepetition';
 
 export type StudyTask = { id: string; title: string; done: boolean; date: string; updatedAt?: string; subject?: string; chapter?: string };
@@ -306,6 +308,8 @@ type StudyToolkitContextValue = {
 const StudyToolkitContext = createContext<StudyToolkitContextValue | null>(null);
 
 export function StudyToolkitProvider({ children }: { children: React.ReactNode }) {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [state, setState] = useState<StudyToolkitState>(emptyState);
   const [ready, setReady] = useState(false);
   const [scope, setScope] = useState<string | null>(null);
@@ -348,7 +352,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
 
       const mergedWithCurrentTimer = { ...merged, timer: stateRef.current.timer };
       syncBaseRef.current = merged;
-      writeStoredState(scopedSyncBaseStorageKey(`account:${uid}`), merged);
+      writeStoredState(scopedSyncBaseStorageKey(`account:${uid}:${workspacePartition}`), merged);
       lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
       setSyncStatus('synced');
       setSyncError(null);
@@ -374,13 +378,14 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
         window.setTimeout(() => void syncNow(uid), 150);
       }
     }
-  }, []);
+  }, [workspacePartition]);
 
   useEffect(() => {
     let active = true;
     const unsubscribe = onAuthStateChanged(auth, user => {
       const requestId = ++authRequest.current;
-      const nextScope = user ? `account:${user.uid}` : 'guest';
+      const nextScope = user ? `account:${user.uid}:${workspacePartition}` : `guest:${workspacePartition}`;
+      const cloudAccountUid = user && workspacePartition === 'bhms-student' ? user.uid : null;
       const initialState = emptyState();
 
       cloudReadyRef.current = false;
@@ -390,26 +395,39 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       setReady(false);
       setScope(nextScope);
       setSignedIn(Boolean(user));
-      setAccountUid(user?.uid || null);
+      setAccountUid(cloudAccountUid);
       setSyncError(null);
       setLastSyncedAt(null);
-      setSyncStatus(user ? 'loading' : 'local');
+      setSyncStatus(cloudAccountUid ? 'loading' : 'local');
       stateRef.current = initialState;
       setState(initialState);
 
-      if (!user) {
-        const guestState = loadGuestState();
+      if (!cloudAccountUid) {
+        // Patient-support and doctor progress stay in isolated local partitions.
+        // Only BHMS Student uses the existing studentStudyWorkspaces cloud path.
+        const localState = !user && workspacePartition === 'patient-support'
+          ? loadGuestState()
+          : loadScopedState(nextScope);
         if (!active || requestId !== authRequest.current) return;
-        stateRef.current = guestState;
-        setState(guestState);
+        stateRef.current = localState;
+        setState(localState);
         setReady(true);
         return;
       }
 
-      // Signed-in records are loaded from this account's tab cache first, then
-      // reconciled with the owner's private Firestore workspace before editing.
-      const localState = loadScopedState(nextScope);
-      const savedSyncBase = readStoredState(scopedSyncBaseStorageKey(nextScope)) || initialState;
+      // The BHMS Student partition uses the existing owner-only cloud workspace.
+      // Migrate only the previous account-wide session cache into this student
+      // partition; never import it into Patient support or Doctor workspaces.
+      const previousStudentScope = `account:${user.uid}`;
+      const currentStudentState = readStoredState(scopedStorageKey(nextScope));
+      const legacyStudentState = currentStudentState
+        ? null
+        : readStoredState(scopedStorageKey(previousStudentScope)) || readLegacyPersistentState(previousStudentScope);
+      const localState = currentStudentState || legacyStudentState || loadScopedState(nextScope);
+      if (legacyStudentState) writeStoredState(scopedStorageKey(nextScope), legacyStudentState);
+      const savedSyncBase = readStoredState(scopedSyncBaseStorageKey(nextScope))
+        || readStoredState(scopedSyncBaseStorageKey(previousStudentScope))
+        || initialState;
       stateRef.current = localState;
       setState(localState);
 
@@ -447,7 +465,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       if (syncTimeoutRef.current !== null) window.clearTimeout(syncTimeoutRef.current);
       unsubscribe();
     };
-  }, []);
+  }, [workspacePartition]);
 
   // Browser session storage remains the immediate local cache and guest fallback.
   useEffect(() => {
@@ -514,7 +532,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
     const cleared = emptyState();
     syncQueuedRef.current = false;
     syncBaseRef.current = cleared;
-    if (accountUid) writeStoredState(scopedSyncBaseStorageKey(`account:${accountUid}`), cleared);
+    if (accountUid) writeStoredState(scopedSyncBaseStorageKey(`account:${accountUid}:${workspacePartition}`), cleared);
     lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(cleared);
     stateRef.current = cleared;
     setState(cleared);

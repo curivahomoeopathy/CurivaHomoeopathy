@@ -1,0 +1,366 @@
+/* Second-wave layout safeguards are deliberately scoped and layered. */
+@font-face {
+  font-family: "Curiva Jakarta Metrics Fallback";
+  src: local("Arial");
+  size-adjust: 100%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Curiva Serif Metrics Fallback";
+  src: local("Georgia");
+  size-adjust: 99%;
+  ascent-override: 88%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  :root {
+    --curiva-bottom-clearance: calc(1rem + env(safe-area-inset-bottom, 0px));
+    --curiva-mobile-dock-height: 4.25rem;
+    --curiva-footer-clearance: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", "Curiva Jakarta Metrics Fallback", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Newsreader", "Curiva Serif Metrics Fallback", Georgia, serif;
+    overflow-wrap: anywhere;
+  }
+
+  body, #root, main {
+    min-inline-size: 320px;
+    max-inline-size: 100%;
+  }
+
+  :where(button, a, input, select, textarea, summary) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@layer components {
+  /* Long-form card grids use equal-height cards and consistent action baselines. */
+  .curiva-equal-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: stretch;
+  }
+
+  .curiva-equal-card {
+    display: flex;
+    min-inline-size: 0;
+    block-size: 100%;
+    flex-direction: column;
+  }
+
+  .curiva-card-action {
+    margin-block-start: auto;
+  }
+
+  /* Stable crops for content imagery when image content is available. */
+  .curiva-media-cover {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center 35%;
+  }
+
+  .curiva-avatar-cover {
+    inline-size: 3rem;
+    aspect-ratio: 1;
+    border-radius: 9999px;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Embedded third-party content cannot influence the surrounding layout tree. */
+  .curiva-embed-isolation,
+  iframe:not([data-curiva-containment="off"]) {
+    contain: layout style;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* Comparison and repertory tables wrap within their own scroll boundary. */
+  .curiva-table-container {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .curiva-table-container table {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .curiva-table-container th,
+  .curiva-table-container td {
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: top;
+  }
+
+  /* Flashcard flip: outer stage owns perspective; the button is the 3-D face stack. */
+  .curiva-flashcard-stage {
+    inline-size: 100%;
+    min-inline-size: 0;
+    perspective: 1100px;
+    perspective-origin: center;
+  }
+
+  .curiva-flashcard-inner {
+    display: grid;
+    grid-template-areas: "face";
+    grid-template-rows: minmax(0, 1fr);
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 22rem;
+    max-block-size: min(72svh, 46rem);
+    padding: 0;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transform-origin: center;
+    transition: transform 420ms cubic-bezier(.2,.7,.2,1);
+    background: transparent;
+  }
+
+  .curiva-flashcard-inner[data-flipped="true"] {
+    transform: rotateY(180deg);
+  }
+
+  .curiva-flashcard-face {
+    grid-area: face;
+    display: flex;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-block-size: min(72svh, 46rem);
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .curiva-flashcard-back {
+    transform: rotateY(180deg);
+  }
+
+  .curiva-flashcard-face[aria-hidden="true"] {
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .curiva-flashcard-face[aria-hidden="false"] {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .curiva-flashcard-inner:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+
+  .curiva-touch-target {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+
+  .curiva-mobile-drawer {
+    block-size: 100svh;
+    block-size: 100dvh;
+    min-block-size: 100svh;
+  }
+
+  .curiva-fullscreen-pane {
+    min-block-size: 100svh;
+    min-block-size: 100dvh;
+  }
+
+  .curiva-flashcard-controls button {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+
+  .curiva-viewport-fill {
+    min-block-size: 100svh;
+    min-block-size: 100dvh;
+  }
+
+  .curiva-scroll-to-top {
+    inset-block-end: var(--curiva-bottom-clearance);
+    inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+  }
+
+  .curiva-mobile-bottom-clearance {
+    padding-block-end: calc(var(--curiva-mobile-dock-height) + var(--curiva-footer-clearance));
+  }
+
+  .curiva-tabular-metadata {
+    display: flex;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .35rem .6rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 639px) {
+  @layer components {
+    .curiva-flashcard-inner {
+      min-block-size: 20rem;
+      max-block-size: min(70svh, 38rem);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .curiva-flashcard-face {
+      min-block-size: 0;
+      padding: 1.125rem;
+    }
+
+    .curiva-touch-target {
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+    }
+
+    .curiva-mobile-bottom-clearance {
+      padding-block-end: calc(var(--curiva-mobile-dock-height) + var(--curiva-footer-clearance));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curiva-flashcard-inner {
+    transform: none;
+    transition: none;
+  }
+
+  .curiva-flashcard-face {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+
+  .curiva-flashcard-face[aria-hidden="true"] {
+    opacity: 0;
+  }
+
+  .curiva-flashcard-face[aria-hidden="false"] {
+    opacity: 1;
+  }
+}
+
+/* Printing is a separate presentation: keep the article body, suppress controls. */
+@media print {
+  [data-print-hide],
+  .curiva-site-header,
+  .curiva-sticky-panel,
+  #curiva-mobile-navigation,
+  [role="dialog"],
+  [role="menu"],
+  .curiva-study-dock-position,
+  .curiva-quick-actions-position,
+  .curiva-scroll-to-top,
+  .curiva-mobile-bottom-nav,
+  .curiva-floating-widget {
+    display: none;
+    visibility: hidden;
+  }
+
+  main {
+    display: block;
+    visibility: visible;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+    break-inside: auto;
+  }
+
+  main h1,
+  main h2,
+  main h3,
+  main h4,
+  main h5,
+  main h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  main img,
+  main figure,
+  main table,
+  main blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+@media (max-width: 639px) {
+  /* 320px reflow: labels may wrap; controls grow vertically instead of clipping. */
+  button:not(.curiva-flashcard-inner),
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    min-block-size: 2.75rem;
+    line-height: 1.35;
+  }
+
+  :where(button, a, input, select, textarea, summary):focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+@media (min-width: 640px) {
+  .curiva-scroll-to-top {
+    inset-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+
+@media (min-width: 640px) {
+  .curiva-mobile-bottom-clearance {
+    padding-block-end: 2rem;
+  }
+}
+
+
+/* Safe-area sizing wins over utility height/padding classes on the mobile dock. */
+@media (max-width: 767px) {
+  .curiva-mobile-bottom-nav {
+    box-sizing: border-box;
+    height: calc(4rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .curiva-mobile-bottom-nav a,
+  .curiva-mobile-bottom-nav button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+
+  .curiva-mobile-bottom-clearance {
+    padding-bottom: calc(var(--curiva-mobile-dock-height) + var(--curiva-footer-clearance));
+  }
+}

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
 import ReactMarkdown from 'react-markdown';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Activity, ArrowLeft, ArrowRight, Award, Bookmark, BookmarkCheck, BookOpen,
   Brain, Check, CheckCircle2, ChevronRight, Clock3, Compass, Flame, GraduationCap,
@@ -30,23 +30,41 @@ type Screen = 'main' | 'subject' | 'lesson' | 'article' | 'remedy' | 'repertory'
 type StoredLesson = { subjectId: string; chapterTitle: string; subjectTitle: string };
 type StoredQuizResult = { date: string; subject: string; score: number; total: number; percent: number };
 
-function useStoredState<T>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] {
+function useStoredState<T>(key: string, initialValue: T, legacyKey?: string): [T, React.Dispatch<React.SetStateAction<T>>] {
   const [value, setValue] = useState<T>(() => {
     try {
-      const saved = localStorage.getItem(key);
+      const saved = localStorage.getItem(key) ?? (legacyKey ? localStorage.getItem(legacyKey) : null);
       return saved ? JSON.parse(saved) as T : initialValue;
     } catch {
       return initialValue;
     }
   });
+  const [activeKey, setActiveKey] = useState(key);
+
+  // A profile/audience switch rehydrates the corresponding partition before
+  // its value is written, preventing the prior workspace from overwriting it.
   useEffect(() => {
+    if (activeKey === key) return;
+    try {
+      const saved = localStorage.getItem(key) ?? (legacyKey ? localStorage.getItem(legacyKey) : null);
+      setValue(saved ? JSON.parse(saved) as T : initialValue);
+    } catch {
+      setValue(initialValue);
+    }
+    setActiveKey(key);
+  }, [key, activeKey, initialValue, legacyKey]);
+
+  useEffect(() => {
+    if (activeKey !== key) return;
     try {
       localStorage.setItem(key, JSON.stringify(value));
       window.dispatchEvent(new Event('curiva-native-progress-updated'));
     } catch { /* Storage is optional. */ }
-  }, [key, value]);
+  }, [key, value, activeKey]);
+
   useEffect(() => {
     const restore = () => {
+      if (activeKey !== key) return;
       try {
         const raw = localStorage.getItem(key);
         if (raw === null) return;
@@ -56,13 +74,12 @@ function useStoredState<T>(key: string, initialValue: T): [T, React.Dispatch<Rea
     };
     window.addEventListener('curiva-native-progress-restored', restore);
     return () => window.removeEventListener('curiva-native-progress-restored', restore);
-  }, [key]);
+  }, [key, activeKey]);
   return [value, setValue];
 }
 
-function recordStudyDay() {
+function recordStudyDay(key: string) {
   try {
-    const key = 'curiva-native-study-days';
     const days = JSON.parse(localStorage.getItem(key) || '[]') as string[];
     const today = new Date().toISOString().slice(0, 10);
     localStorage.setItem(key, JSON.stringify(Array.from(new Set([...days, today])).slice(-90)));
@@ -122,12 +139,16 @@ export interface NativeAccountInfo {
 
 interface NativeLearningAppProps {
   account?: NativeAccountInfo | null;
+  audience?: NativeAudience;
   onManageAccount?: () => void;
   onSignOut?: () => Promise<void> | void;
   onResetProgress?: () => Promise<void>;
 }
 
-export default function NativeLearningApp({ account = null, onManageAccount, onSignOut, onResetProgress }: NativeLearningAppProps = {}) {
+export default function NativeLearningApp({ account = null, audience = 'student', onManageAccount, onSignOut, onResetProgress }: NativeLearningAppProps = {}) {
+  const activeAudience = account?.audience ?? audience;
+  const workspaceAudience = activeAudience === 'practitioner' ? 'doctor' : 'bhms-student';
+  const nativeProgressKey = (key: string) => `curiva-native:${workspaceAudience}:${key}`;
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [screen, setScreen] = useState<Screen>('main');
   useEffect(() => {
@@ -161,15 +182,15 @@ export default function NativeLearningApp({ account = null, onManageAccount, onS
   const [isResettingProgress, setIsResettingProgress] = useState(false);
   const [progressResetError, setProgressResetError] = useState('');
   const [progressResetMessage, setProgressResetMessage] = useState('');
-  const [completedLessons, setCompletedLessons] = useStoredState<string[]>('curiva-native-completed-lessons', []);
-  const [bookmarks, setBookmarks] = useStoredState<string[]>('curiva-native-bookmarks', []);
-  const [quizHistory, setQuizHistory] = useStoredState<StoredQuizResult[]>('curiva-native-quiz-history', []);
-  const [knownFlashcards, setKnownFlashcards] = useStoredState<string[]>('curiva-native-known-flashcards', []);
+  const [completedLessons, setCompletedLessons] = useStoredState<string[]>(nativeProgressKey('completed-lessons'), [], workspaceAudience === 'bhms-student' ? 'curiva-native-completed-lessons' : undefined);
+  const [bookmarks, setBookmarks] = useStoredState<string[]>(nativeProgressKey('bookmarks'), [], workspaceAudience === 'bhms-student' ? 'curiva-native-bookmarks' : undefined);
+  const [quizHistory, setQuizHistory] = useStoredState<StoredQuizResult[]>(nativeProgressKey('quiz-history'), [], workspaceAudience === 'bhms-student' ? 'curiva-native-quiz-history' : undefined);
+  const [knownFlashcards, setKnownFlashcards] = useStoredState<string[]>(nativeProgressKey('known-flashcards'), [], workspaceAudience === 'bhms-student' ? 'curiva-native-known-flashcards' : undefined);
   const [flashcardIndex, setFlashcardIndex] = useState(0);
   const [isFlashcardFlipped, setIsFlashcardFlipped] = useState(false);
   const [flashcardCategory, setFlashcardCategory] = useState('All types');
-  const [studyDays, setStudyDays] = useStoredState<string[]>('curiva-native-study-days', []);
-  const [lastLesson, setLastLesson] = useStoredState<StoredLesson | null>('curiva-native-last-lesson', null);
+  const [studyDays, setStudyDays] = useStoredState<string[]>(nativeProgressKey('study-days'), [], workspaceAudience === 'bhms-student' ? 'curiva-native-study-days' : undefined);
+  const [lastLesson, setLastLesson] = useStoredState<StoredLesson | null>(nativeProgressKey('last-lesson'), null, workspaceAudience === 'bhms-student' ? 'curiva-native-last-lesson' : undefined);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSplashVisible(false), 720);
@@ -323,7 +344,7 @@ export default function NativeLearningApp({ account = null, onManageAccount, onS
     const lessonId = selectedSubjectId + ':' + selectedChapterTitle;
     setCompletedLessons((items) => items.includes(lessonId) ? items : [...items, lessonId]);
     const today = new Date().toISOString().slice(0, 10);
-    recordStudyDay();
+    recordStudyDay(nativeProgressKey('study-days'));
     setStudyDays((items) => Array.from(new Set([...items, today])));
   };
   const startQuiz = () => { const shuffled = [...questionPool].sort(() => Math.random() - 0.5); const session = quizLength === 'all' ? shuffled : shuffled.slice(0, Math.min(Number(quizLength), shuffled.length)); setActiveQuestions(session); setQuestionIndex(0); setSelectedAnswer(null); setQuizScore(0); setScreen('quiz'); };
@@ -331,7 +352,7 @@ export default function NativeLearningApp({ account = null, onManageAccount, onS
     if (!currentFlashcard) return;
     setKnownFlashcards((items) => known ? Array.from(new Set([...items, currentFlashcard.term])) : items.filter((term) => term !== currentFlashcard.term));
     const today = new Date().toISOString().slice(0, 10);
-    recordStudyDay();
+    recordStudyDay(nativeProgressKey('study-days'));
     setStudyDays((items) => Array.from(new Set([...items, today])));
     setIsFlashcardFlipped(false);
     setFlashcardIndex((index) => (index + 1) % Math.max(1, filteredFlashcards.length));
@@ -347,7 +368,7 @@ export default function NativeLearningApp({ account = null, onManageAccount, onS
       const percent = Math.round(quizScore / activeQuestions.length * 100);
       setQuizHistory((items) => [{ date: new Date().toISOString().slice(0, 10), subject: quizSubject, score: quizScore, total: activeQuestions.length, percent }, ...items].slice(0, 30));
       const today = new Date().toISOString().slice(0, 10);
-      recordStudyDay();
+      recordStudyDay(nativeProgressKey('study-days'));
       setStudyDays((items) => Array.from(new Set([...items, today])));
       setScreen('quiz-result');
     } else {
@@ -390,7 +411,7 @@ export default function NativeLearningApp({ account = null, onManageAccount, onS
       {screen === 'main' && <motion.main key={activeTab} className="native-main-content" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.2 }}>
         {activeTab === 'home' && <>
           <section className="native-greeting"><div className="native-eyebrow native-eyebrow-light"><Sparkles size={13} /> YOUR LEARNING SPACE</div><h1>Small sessions.<br /><em>Stronger recall.</em></h1><p>Build your medical foundations, one focused topic at a time.</p><div className="native-hero-stats"><div><Flame size={16} /><strong>{streak}</strong><span>day streak</span></div><div><CheckCircle2 size={16} /><strong>{completedLessons.length}</strong><span>topics done</span></div><div><Target size={16} /><strong>{quizHistory.length}</strong><span>quiz sessions</span></div></div><div className="native-hero-orbit native-orbit-one" /><div className="native-hero-orbit native-orbit-two" /></section>
-          <NativeStudyPlanner />
+          <NativeStudyPlanner key={workspaceAudience} audience={activeAudience} cloudSyncEnabled={Boolean(account && activeAudience === 'student')} />
           {lastLesson && <section className="native-section"><div className="native-section-heading"><div><span className="native-eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Continue learning</h2></div></div><button className="native-continue-card" onClick={() => openLesson(lastLesson.subjectId, lastLesson.chapterTitle)}><div className="native-continue-icon"><Play size={19} fill="currentColor" /></div><div><strong>{lastLesson.chapterTitle}</strong><span>{lastLesson.subjectTitle}</span></div><ChevronRight size={19} /></button></section>}
           <section className="native-section"><div className="native-section-heading"><div><span className="native-eyebrow">TODAY'S PLAN</span><h2>Make progress</h2></div><button className="native-text-link" onClick={() => goToTab('learn')}>All subjects <ArrowRight size={15} /></button></div><div className="native-action-grid"><button className="native-action-card native-action-learn" onClick={() => goToTab('learn')}><div className="native-action-icon"><BookOpen size={20} /></div><strong>Study a topic</strong><span>Curriculum-led study</span><ArrowRight size={17} /></button><button className="native-action-card native-action-practice" onClick={() => goToTab('practice')}><div className="native-action-icon"><Brain size={20} /></div><strong>Quick practice</strong><span>Recall with MCQs</span><ArrowRight size={17} /></button></div></section>
           <section className="native-section"><div className="native-section-heading"><div><span className="native-eyebrow">CORE CURRICULUM</span><h2>Explore subjects</h2></div><button className="native-text-link" onClick={() => goToTab('learn')}>View all <ArrowRight size={15} /></button></div><div className="native-compact-subjects">{allBhmsSubjects.slice(0, 4).map((subject, index) => { const Icon = subjectIconMap[subject.id] || GraduationCap; return <motion.button key={subject.id} className="native-compact-subject" onClick={() => openSubject(subject.id)} whileTap={{ scale: 0.97 }} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}><span><Icon size={19} /></span><strong>{subject.title.replace(' (Paper I & II)', '')}</strong><small>{subject.year}</small></motion.button>; })}</div></section>
@@ -424,13 +445,14 @@ export default function NativeLearningApp({ account = null, onManageAccount, onS
           {currentFlashcard ? <>
             <div className="native-flashcard-instruction"><Sparkles size={14} /> Try to recall the definition before revealing the back</div>
             <AnimatePresence mode="wait">
-              <motion.button key={currentFlashcard.term + '-' + String(isFlashcardFlipped)} type="button" className={'native-flashcard ' + (isFlashcardFlipped ? 'is-flipped' : '')} onClick={() => setIsFlashcardFlipped((value) => !value)} initial={{ opacity: 0, y: 10, rotateY: -7, scale: 0.985 }} animate={{ opacity: 1, y: 0, rotateY: 0, scale: 1 }} exit={{ opacity: 0, y: -8, rotateY: 7, scale: 0.985 }} transition={{ duration: 0.22 }}>
+              <motion.button key={currentFlashcard.term + '-' + String(isFlashcardFlipped)} type="button" aria-pressed={isFlashcardFlipped} aria-label={isFlashcardFlipped ? 'Show flashcard term' : 'Reveal flashcard definition'} data-testid="native-flashcard-flip" className={'native-flashcard ' + (isFlashcardFlipped ? 'is-flipped' : '')} onClick={() => setIsFlashcardFlipped((value) => !value)} initial={prefersReducedMotion ? { opacity: 0.85 } : { opacity: 0, y: 10, rotateY: -7, scale: 0.985 }} animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, rotateY: 0, scale: 1 }} exit={prefersReducedMotion ? { opacity: 0.8 } : { opacity: 0, y: -8, rotateY: 7, scale: 0.985 }} transition={prefersReducedMotion ? { duration: 0.01 } : { duration: 0.22 }}>
                 <span className="native-flashcard-label">{isFlashcardFlipped ? 'REVEALED · TAP TO FLIP BACK' : 'TERM · TAP TO REVEAL'}</span>
                 {!isFlashcardFlipped ? <><span className="native-flashcard-decoration"><Layers size={22} /></span><strong>{currentFlashcard.term}</strong><span className="native-flashcard-category">{currentFlashcard.subType}</span><span className="native-flashcard-tap">Tap card to reveal <ArrowRight size={15} /></span></> : <><strong className="native-flashcard-definition">{currentFlashcard.definition}</strong><span className="native-flashcard-category">STUDY SIGNIFICANCE</span><p>{currentFlashcard.clinicalSignificance}</p></>}
               </motion.button>
             </AnimatePresence>
             <div className="native-flashcard-actions"><button className="native-flashcard-again" onClick={() => rateFlashcard(false)}><RotateCcw size={17} /><span>Review again</span></button><button className="native-flashcard-known" onClick={() => rateFlashcard(true)}><CheckCircle2 size={17} /><span>Got it</span></button></div>
-            <div className="native-flashcard-footer"><button onClick={() => { setFlashcardIndex((index) => (index - 1 + filteredFlashcards.length) % filteredFlashcards.length); setIsFlashcardFlipped(false); }} disabled={filteredFlashcards.length < 2}><ArrowLeft size={15} /> Previous</button><button onClick={() => { setFlashcardIndex((index) => (index + 1) % filteredFlashcards.length); setIsFlashcardFlipped(false); }} disabled={filteredFlashcards.length < 2}>Next card <ArrowRight size={15} /></button></div>
+            <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">Card {flashcardIndex % filteredFlashcards.length + 1} of {filteredFlashcards.length}</span>
+            <div className="native-flashcard-footer"><button type="button" onClick={() => { setFlashcardIndex((index) => (index - 1 + filteredFlashcards.length) % filteredFlashcards.length); setIsFlashcardFlipped(false); }} disabled={filteredFlashcards.length < 2}><ArrowLeft size={15} /> Previous</button><button type="button" onClick={() => { setFlashcardIndex((index) => (index + 1) % filteredFlashcards.length); setIsFlashcardFlipped(false); }} disabled={filteredFlashcards.length < 2}>Next card <ArrowRight size={15} /></button></div>
           </> : <div className="native-empty-state"><Layers size={24} /><strong>No matching flashcards</strong><span>Try another search or card category.</span></div>}
           <div className="native-disclaimer"><ShieldCheck size={16} /><span>These cards include traditional homoeopathic terminology. Educational summaries are not evidence of treatment effectiveness; use reliable medical references for clinical decisions.</span></div>
         </>}
@@ -635,7 +657,7 @@ export default function NativeLearningApp({ account = null, onManageAccount, onS
       {screen === 'exam' && <NativeExamMode questions={allQuestionBank} initialSubject={quizSubject} onExit={() => { setScreen('main'); setActiveTab('practice'); }} onComplete={(result: NativeExamHistoryResult) => {
         setQuizHistory(items => [result, ...items].slice(0, 30));
         const today = new Date().toISOString().slice(0, 10);
-        recordStudyDay();
+        recordStudyDay(nativeProgressKey('study-days'));
         setStudyDays(items => Array.from(new Set([...items, today])));
       }} />}
       {screen === 'upsc-md-practice' && <UPSCMDQuestionPractice embedded onManageAccount={onManageAccount} onBack={() => { setScreen('main'); setActiveTab('practice'); }} />}

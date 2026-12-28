@@ -34,9 +34,9 @@ export const DiseaseList: React.FC<DiseaseListProps> = ({ system, diseases, onSe
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: idx * 0.05 }}
             onClick={() => onSelectDisease(disease.system, disease.slug)}
-            className="group p-8 bg-white dark:bg-zinc-900/60 border border-border rounded-[2.5rem] text-left hover:border-primary hover:shadow-xl transition-all duration-300 relative overflow-hidden"
+            className="group flex h-full flex-col p-8 bg-white dark:bg-zinc-900/60 border border-border rounded-[2.5rem] text-left hover:border-primary hover:shadow-xl transition-all duration-300 relative overflow-hidden"
           >
-            <div className="relative z-10">
+            <div className="relative z-10 flex h-full min-w-0 flex-col">
               <span className="text-[10px] font-black uppercase text-primary tracking-widest bg-primary/10 px-3 py-1 rounded-full mb-4 inline-block">
                 {disease.category}
               </span>
@@ -47,7 +47,7 @@ export const DiseaseList: React.FC<DiseaseListProps> = ({ system, diseases, onSe
                 {disease.definition}
               </p>
               
-              <div className="flex items-center justify-between">
+              <div className="mt-auto flex items-center justify-between">
                 <span className="text-[10px] font-black uppercase tracking-widest text-primary group-hover:translate-x-2 transition-transform inline-flex items-center gap-2">
                   Study Topic <ChevronRight className="w-3 h-3" />
                 </span>

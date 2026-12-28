@@ -71,8 +71,8 @@ const FmtComparisons = () => {
                         </p>
                       </div>
 
-                      <div className="overflow-hidden rounded-xl border border-border/40 bg-bg-secondary/30">
-                        <table className="w-full text-[10px]">
+                      <div className="curiva-table-container overflow-x-auto rounded-xl border border-border/40 bg-bg-secondary/30">
+                        <table className="w-full table-fixed text-[10px]">
                           <thead>
                             <tr className="bg-bg-secondary border-b border-border/40">
                               <th className="px-2 py-1 text-left font-black text-text-tertiary uppercase tracking-tighter w-1/3">Feature</th>
@@ -83,7 +83,7 @@ const FmtComparisons = () => {
                             {comp.rows.slice(0, 3).map((row, rIdx) => (
                               <tr key={rIdx}>
                                 <td className="px-2 py-1.5 font-bold text-text-secondary">{row[0]}</td>
-                                <td className="px-2 py-1.5 text-text-tertiary line-clamp-1">{row[1]} vs {row[2]}</td>
+                                <td className="px-2 py-1.5 break-words whitespace-normal text-text-tertiary">{row[1]} vs {row[2]}</td>
                               </tr>
                             ))}
                           </tbody>

@@ -161,15 +161,24 @@ test('CI reports fresh full-tree and production-only npm audit results', () => {
   assert.match(verifyWorkflow, /fixAvailable/);
 });
 
+test('native progress is audience-partitioned and practitioner data never enters the student cloud document', () => {
+  assert.match(nativeProgressSync, /progressStorageKey\(audience, 'completed-lessons'\)/);
+  assert.match(nativeProgressSync, /if \(uid && audience === 'student'\)/);
+  assert.match(nativeAppEntry, /if \(nextUser && nextAudience === 'student'\) prepareNativeAccountProgress/);
+  assert.match(nativeAppEntry, /if \(!user \|\| audience !== 'student'\)/);
+  assert.match(nativeAppEntry, /prepareNativeGuestProgress\(audience\)/);
+  assert.match(nativeLearningApp, /curiva-native:\$\{workspaceAudience\}:\$\{key\}/);
+});
+
 test('account-enabled native progress reset clears Firestore and local cache without sync races', () => {
   assert.match(nativeProgressSync, /const accountLocks = new Map<string, Promise<void>>\(\)/);
   assert.match(nativeProgressSync, /async function withAccountLock/);
   assert.match(nativeProgressSync, /await withAccountLock\(uid, async \(\) =>/);
-  assert.match(nativeProgressSync, /export async function clearNativeProgress\(uid: string \| null\)/);
+  assert.match(nativeProgressSync, /export async function clearNativeProgress\(uid: string \| null, audience: NativeAudience = 'student'\)/);
   assert.match(nativeProgressSync, /\.\.\.EMPTY_PROGRESS/);
   assert.match(nativeProgressSync, /localStorage\.removeItem\(CACHE_PREFIX \+ owner\)/);
   assert.match(nativeProgressSync, /curiva-native-progress-restored/);
-  assert.match(nativeAppEntry, /await clearNativeProgress\(user\?\.uid \|\| null\)/);
+  assert.match(nativeAppEntry, /await clearNativeProgress\(user\?\.uid \|\| null, audience\)/);
   assert.match(nativeAppEntry, /onResetProgress=\{handleResetProgress\}/);
   assert.match(nativeLearningApp, /Reset your study progress\?/);
   assert.match(nativeLearningApp, /Progress could not be reset/);

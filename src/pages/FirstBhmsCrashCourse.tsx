@@ -41,6 +41,8 @@ import {
   Info
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, studyWorkspaceStorageKey, type StudyWorkspacePartition } from '../utils/studyWorkspaceScope';
 import {
   CRASH_COURSE_MODULES,
   EXAMINATION_HUB_DATA,
@@ -65,51 +67,91 @@ export default function FirstBhmsCrashCourse() {
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
   
-  // Persistence state
-  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('curiva_first_bhms_completed_topics');
-      return saved ? JSON.parse(saved) : ['general-anatomy'];
-    } catch {
-      return ['general-anatomy'];
-    }
-  });
+  // Progress is stored under the active workspace so a profile switch never
+  // carries mastery, bookmarks, notes, goals, or streaks into another audience.
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
+  const [progressScope, setProgressScope] = useState<StudyWorkspacePartition | null>(null);
+  const [completedTopicIds, setCompletedTopicIds] = useState<string[]>(['general-anatomy']);
+  const [bookmarkedTopicIds, setBookmarkedTopicIds] = useState<string[]>([]);
+  const [userNotes, setUserNotes] = useState<Record<string, string>>({});
+  const [dailyGoal, setDailyGoal] = useState<number>(2);
+  const [streakDays, setStreakDays] = useState<number>(5);
 
-  const [bookmarkedTopicIds, setBookmarkedTopicIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('curiva_first_bhms_bookmarks');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const crashCourseProgressKeys = {
+    completed: 'curiva_first_bhms_completed_topics',
+    bookmarks: 'curiva_first_bhms_bookmarks',
+    notes: 'curiva_first_bhms_notes',
+    dailyGoal: 'curiva_first_bhms_daily_goal',
+    streak: 'curiva_first_bhms_streak',
+  };
 
-  const [userNotes, setUserNotes] = useState<Record<string, string>>(() => {
-    try {
-      const saved = localStorage.getItem('curiva_first_bhms_notes');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
+  useEffect(() => {
+    const read = (key: string) => {
+      try {
+        const scopedKey = studyWorkspaceStorageKey(key, workspacePartition);
+        const scoped = localStorage.getItem(scopedKey);
+        if (scoped !== null) return scoped;
+        if (workspacePartition === 'bhms-student') return localStorage.getItem(key);
+      } catch { /* Storage is optional. */ }
+      return null;
+    };
 
-  const [dailyGoal, setDailyGoal] = useState<number>(() => {
     try {
-      const saved = localStorage.getItem('curiva_first_bhms_daily_goal');
-      return saved ? parseInt(saved, 10) : 2;
+      const completed = read(crashCourseProgressKeys.completed);
+      const bookmarks = read(crashCourseProgressKeys.bookmarks);
+      const notes = read(crashCourseProgressKeys.notes);
+      const goal = read(crashCourseProgressKeys.dailyGoal);
+      const streak = read(crashCourseProgressKeys.streak);
+      setCompletedTopicIds(completed ? JSON.parse(completed) : ['general-anatomy']);
+      setBookmarkedTopicIds(bookmarks ? JSON.parse(bookmarks) : []);
+      setUserNotes(notes ? JSON.parse(notes) : {});
+      setDailyGoal(goal ? Number.parseInt(goal, 10) : 2);
+      setStreakDays(streak ? Number.parseInt(streak, 10) : 5);
     } catch {
-      return 2;
+      setCompletedTopicIds(['general-anatomy']);
+      setBookmarkedTopicIds([]);
+      setUserNotes({});
+      setDailyGoal(2);
+      setStreakDays(5);
     }
-  });
+    setProgressScope(workspacePartition);
+  }, [workspacePartition]);
 
-  const [streakDays, setStreakDays] = useState<number>(() => {
+  useEffect(() => {
+    if (progressScope !== workspacePartition) return;
     try {
-      const saved = localStorage.getItem('curiva_first_bhms_streak');
-      return saved ? parseInt(saved, 10) : 5;
-    } catch {
-      return 5;
-    }
-  });
+      localStorage.setItem(studyWorkspaceStorageKey(crashCourseProgressKeys.completed, workspacePartition), JSON.stringify(completedTopicIds));
+    } catch { /* Storage is optional. */ }
+  }, [completedTopicIds, progressScope, workspacePartition]);
+
+  useEffect(() => {
+    if (progressScope !== workspacePartition) return;
+    try {
+      localStorage.setItem(studyWorkspaceStorageKey(crashCourseProgressKeys.bookmarks, workspacePartition), JSON.stringify(bookmarkedTopicIds));
+    } catch { /* Storage is optional. */ }
+  }, [bookmarkedTopicIds, progressScope, workspacePartition]);
+
+  useEffect(() => {
+    if (progressScope !== workspacePartition) return;
+    try {
+      localStorage.setItem(studyWorkspaceStorageKey(crashCourseProgressKeys.notes, workspacePartition), JSON.stringify(userNotes));
+    } catch { /* Storage is optional. */ }
+  }, [userNotes, progressScope, workspacePartition]);
+
+  useEffect(() => {
+    if (progressScope !== workspacePartition) return;
+    try {
+      localStorage.setItem(studyWorkspaceStorageKey(crashCourseProgressKeys.dailyGoal, workspacePartition), String(dailyGoal));
+    } catch { /* Storage is optional. */ }
+  }, [dailyGoal, progressScope, workspacePartition]);
+
+  useEffect(() => {
+    if (progressScope !== workspacePartition) return;
+    try {
+      localStorage.setItem(studyWorkspaceStorageKey(crashCourseProgressKeys.streak, workspacePartition), String(streakDays));
+    } catch { /* Storage is optional. */ }
+  }, [streakDays, progressScope, workspacePartition]);
 
   // Certificate Modal
   const [showCertificateModal, setShowCertificateModal] = useState(false);
@@ -121,23 +163,6 @@ export default function FirstBhmsCrashCourse() {
 
   // Active Lesson sub-tab
   const [lessonSubTab, setLessonSubTab] = useState<'content' | 'pyq' | 'viva' | 'mcq' | 'summary' | 'notes'>('content');
-
-  // Save progress changes
-  useEffect(() => {
-    localStorage.setItem('curiva_first_bhms_completed_topics', JSON.stringify(completedTopicIds));
-  }, [completedTopicIds]);
-
-  useEffect(() => {
-    localStorage.setItem('curiva_first_bhms_bookmarks', JSON.stringify(bookmarkedTopicIds));
-  }, [bookmarkedTopicIds]);
-
-  useEffect(() => {
-    localStorage.setItem('curiva_first_bhms_notes', JSON.stringify(userNotes));
-  }, [userNotes]);
-
-  useEffect(() => {
-    localStorage.setItem('curiva_first_bhms_daily_goal', String(dailyGoal));
-  }, [dailyGoal]);
 
   // Derived Statistics
   const allTopics = useMemo(() => {

@@ -1,5 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap');
 @import "tailwindcss";
+@layer theme, base, components, utilities, theme-overrides;
+
+@import "./styles/second-wave-guards.css";
 
 @theme {
   --font-display: "Newsreader", "Cormorant Garamond", Georgia, serif;
@@ -84,9 +87,10 @@
   --color-secondary-light: #20332C;
 }
 
+@layer theme-overrides {
 /* Global Dark Mode Helper & Overrides for legacy hardcoded colors */
 .dark .bg-white {
-  background-color: var(--color-bg-secondary) !important;
+  background-color: var(--color-bg-secondary);
 }
 
 .dark .text-slate-900,
@@ -94,7 +98,7 @@
 .dark .text-gray-900,
 .dark .text-neutral-900,
 .dark .text-zinc-900 {
-  color: var(--color-text-primary) !important;
+  color: var(--color-text-primary);
 }
 
 .dark .text-slate-800,
@@ -103,14 +107,15 @@
 .dark .text-gray-700,
 .dark .text-zinc-800,
 .dark .text-zinc-700 {
-  color: var(--color-text-secondary) !important;
+  color: var(--color-text-secondary);
 }
 
 .dark .border-gray-100,
 .dark .border-gray-200,
 .dark .border-slate-100,
 .dark .border-slate-200 {
-  border-color: var(--color-border) !important;
+  border-color: var(--color-border);
+}
 }
 
 @layer base {
@@ -224,82 +229,72 @@ body, header, aside, .card, button, input, select, textarea {
 }
 
 @media print {
-  /* Hide navigation bar, headers, footers, sidebars, buttons, input grids, newsletters & general non-printable chrome */
-  header, footer, nav, button, select, input, textarea, .no-print, [role="button"], .sidebar, .filters, .interactive-controls, .no-print-zone, #newsletter-section, .scroll-to-top, .reading-progress-bar {
-    display: none !important;
-    visibility: hidden !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  /* Force standard elegant high-contrast white pages with dark ink printouts */
+  /* Content pages remain readable; shared controls and chrome are hidden in the
+     second-wave print guard stylesheet by explicit print markers. */
   html, body, main {
-    background: #ffffff !important;
-    color: #000000 !important;
-    font-size: 11pt !important;
-    line-height: 1.5 !important;
-    width: 100% !important;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
+    line-height: 1.5;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
   }
 
-  /* Bring printable areas or print sheets full screen without surrounding frame offsets */
   .printable-area, #print-section, .print-card, [id="print-section"] {
-    display: block !important;
-    visibility: visible !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    margin: 0 !important;
-    padding: 20px !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
+    display: block;
+    visibility: visible;
+    width: 100%;
+    max-width: 100%;
+    position: static;
+    margin: 0;
+    padding: 20px;
+    border: none;
+    box-shadow: none;
+    background: transparent;
   }
 
-  /* Guarantee all inner elements of the printable card inherit visible properties */
   .printable-area *, #print-section * {
-    visibility: visible !important;
-    color: #000000 !important;
+    visibility: visible;
+    color: #000000;
   }
 
-  /* Maintain typography elegance on printed papers */
   h1, h2, h3, h4, h5, h6 {
-    color: #000000 !important;
-    page-break-after: avoid !important;
+    color: #000000;
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   pre, blockquote, table, img {
-    page-break-inside: avoid !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 
+@layer theme-overrides {
 /* Global Medical Color Mappings for pristine branding consistency */
 [class*="text-[#c5a059]"],
 [class*="text-[#C5A059]"] {
-  color: var(--color-accent) !important;
+  color: var(--color-accent);
 }
 [class*="bg-[#c5a059]"],
 [class*="bg-[#C5A059]"] {
-  background-color: var(--color-accent-light) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 24%, transparent) !important;
+  background-color: var(--color-accent-light);
+  border-color: color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
 
 
 [class*="text-[#2c4c3b]"],
 [class*="text-[#2C4C3B]"] {
-  color: var(--color-primary) !important;
+  color: var(--color-primary);
 }
 [class*="bg-[#2c4c3b]"],
 [class*="bg-[#2C4C3B]"] {
-  background-color: rgba(15, 118, 110, 0.1) !important;
-  border-color: rgba(15, 118, 110, 0.2) !important;
+  background-color: rgba(15, 118, 110, 0.1);
+  border-color: rgba(15, 118, 110, 0.2);
 }
-
+}
 
 /* Base custom interactive cards and button elevations */
 .card-lift {
@@ -562,15 +557,16 @@ body, header, aside, .card, button, input, select, textarea {
   }
 }
 
+@layer theme-overrides {
 /* ==========================================================================
    eBook Reading Themes Override System (Strict Legibility & Anti-Dark Mode Leak)
    ========================================================================== */
 
 /* 1. Cream Theme Styles and Overrides */
 .ebook-theme-cream {
-  background-color: #fbf9f4 !important;
-  color: #2c2520 !important;
-  border-color: #dfd5c2 !important;
+  background-color: #fbf9f4;
+  color: #2c2520;
+  border-color: #dfd5c2;
 }
 
 .ebook-theme-cream h1,
@@ -581,7 +577,7 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-cream h6,
 .ebook-theme-cream strong,
 .ebook-theme-cream b {
-  color: #2c2520 !important;
+  color: #2c2520;
 }
 
 .ebook-theme-cream p,
@@ -589,7 +585,7 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-cream li,
 .ebook-theme-cream blockquote,
 .ebook-theme-cream div:not([class*="bg-"]):not([class*="border-"]) {
-  color: #433932 !important;
+  color: #433932;
 }
 
 /* Neutralize any custom highlight text colors inside cream container */
@@ -599,14 +595,14 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-cream .dark\:text-slate-100,
 .ebook-theme-cream .dark\:text-slate-300,
 .ebook-theme-cream .dark\:text-slate-350 {
-  color: #433932 !important;
+  color: #433932;
 }
 
 /* 2. Light Theme Styles and Overrides */
 .ebook-theme-light {
-  background-color: #ffffff !important;
-  color: #1e293b !important;
-  border-color: #e2e8f0 !important;
+  background-color: #ffffff;
+  color: #1e293b;
+  border-color: #e2e8f0;
 }
 
 .ebook-theme-light h1,
@@ -617,7 +613,7 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-light h6,
 .ebook-theme-light strong,
 .ebook-theme-light b {
-  color: #0f172a !important;
+  color: #0f172a;
 }
 
 .ebook-theme-light p,
@@ -625,7 +621,7 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-light li,
 .ebook-theme-light blockquote,
 .ebook-theme-light div:not([class*="bg-"]):not([class*="border-"]) {
-  color: #334155 !important;
+  color: #334155;
 }
 
 .ebook-theme-light .text-slate-600,
@@ -634,7 +630,7 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-light .dark\:text-slate-100,
 .ebook-theme-light .dark\:text-slate-300,
 .ebook-theme-light .dark\:text-slate-350 {
-  color: #334155 !important;
+  color: #334155;
 }
 
 /* 3. Neutralize background blocks in cream/light ebook (e.g. emerald-50 or amber-50 blocks getting dark:bg-zinc-800) */
@@ -642,48 +638,48 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-light .bg-emerald-50,
 .ebook-theme-cream [class*="bg-emerald-50"],
 .ebook-theme-light [class*="bg-emerald-50"] {
-  background-color: #ecfdf5 !important;
-  border-color: #a7f3d0 !important;
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
 }
 
 .ebook-theme-cream .bg-emerald-50 *,
 .ebook-theme-light .bg-emerald-50 * {
-  color: #064e3b !important;
+  color: #064e3b;
 }
 
 .ebook-theme-cream .bg-amber-50,
 .ebook-theme-light .bg-amber-50,
 .ebook-theme-cream [class*="bg-amber-50"],
 .ebook-theme-light [class*="bg-amber-50"] {
-  background-color: #fffbeb !important;
-  border-color: #fde68a !important;
+  background-color: #fffbeb;
+  border-color: #fde68a;
 }
 
 .ebook-theme-cream .bg-amber-50 *,
 .ebook-theme-light .bg-amber-50 * {
-  color: #78350f !important;
+  color: #78350f;
 }
 
 .ebook-theme-cream .bg-slate-50,
 .ebook-theme-light .bg-slate-50,
 .ebook-theme-cream .bg-slate-100,
 .ebook-theme-light .bg-slate-100 {
-  background-color: #f8fafc !important;
-  border-color: #e2e8f0 !important;
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
 }
 
 .ebook-theme-cream .bg-slate-50 *,
 .ebook-theme-light .bg-slate-50 *,
 .ebook-theme-cream .bg-slate-100 *,
 .ebook-theme-light .bg-slate-100 * {
-  color: #1e293b !important;
+  color: #1e293b;
 }
 
 /* 4. Ensure Dark Theme behaves beautifully under all system states */
 .ebook-theme-dark {
-  background-color: #0f172a !important;
-  color: #f1f5f9 !important;
-  border-color: #334155 !important;
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
 }
 
 .ebook-theme-dark h1,
@@ -694,36 +690,36 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-dark h6,
 .ebook-theme-dark strong,
 .ebook-theme-dark b {
-  color: #ffffff !important;
+  color: #ffffff;
 }
 
 .ebook-theme-dark p,
 .ebook-theme-dark span,
 .ebook-theme-dark li,
 .ebook-theme-dark blockquote {
-  color: #cbd5e1 !important;
+  color: #cbd5e1;
 }
 
 .ebook-theme-dark .bg-emerald-50,
 .ebook-theme-dark [class*="bg-emerald-50"] {
-  background-color: #022c22 !important;
-  border-color: #065f46 !important;
+  background-color: #022c22;
+  border-color: #065f46;
 }
 
 .ebook-theme-dark .bg-emerald-50 *,
 .ebook-theme-dark [class*="bg-emerald-50"] * {
-  color: #34d399 !important;
+  color: #34d399;
 }
 
 .ebook-theme-dark .bg-amber-50,
 .ebook-theme-dark [class*="bg-amber-50"] {
-  background-color: #451a03 !important;
-  border-color: #78350f !important;
+  background-color: #451a03;
+  border-color: #78350f;
 }
 
 .ebook-theme-dark .bg-amber-50 *,
 .ebook-theme-dark [class*="bg-amber-50"] * {
-  color: #fbbf24 !important;
+  color: #fbbf24;
 }
 
 .ebook-theme-dark .bg-slate-50,
@@ -731,8 +727,8 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-dark .bg-zinc-800,
 .ebook-theme-dark [class*="bg-slate-50"],
 .ebook-theme-dark [class*="bg-slate-100"] {
-  background-color: #1e293b !important;
-  border-color: #334155 !important;
+  background-color: #1e293b;
+  border-color: #334155;
 }
 
 .ebook-theme-dark .bg-slate-50 *,
@@ -740,7 +736,8 @@ body, header, aside, .card, button, input, select, textarea {
 .ebook-theme-dark .bg-zinc-800 *,
 .ebook-theme-dark [class*="bg-slate-50"] *,
 .ebook-theme-dark [class*="bg-slate-100"] * {
-  color: #cbd5e1 !important;
+  color: #cbd5e1;
+}
 }
 
 /* Premium Brand Logo Subtle Floating Animation */
@@ -760,45 +757,43 @@ body, header, aside, .card, button, input, select, textarea {
   will-change: transform, filter;
 }
 
-/* Root Container Responsiveness */
-#root {
-  width: 100%;
-  max-width: 100%;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden; /* Prevent horizontal scroll on root */
+@layer base {
+  /* Base sizing is intentionally non-opinionated; Tailwind utilities may size components. */
+  #root {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100svh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
+  }
+
+  .container,
+  .max-w-7xl,
+  .max-w-6xl,
+  .max-w-5xl {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  /* Block-level content reflows naturally; do not force every nav to 100% width. */
+  section, main, article, aside, nav, footer {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  img, video, canvas, iframe {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
 }
 
-/* Global Container & Fluidity Overrides */
-.container,
-.max-w-7xl,
-.max-w-6xl,
-.max-w-5xl {
-  width: 100% !important;
-  max-width: min(100%, var(--max-width, 80rem)) !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  padding-left: clamp(1rem, 5vw, 2rem) !important;
-  padding-right: clamp(1rem, 5vw, 2rem) !important;
-  box-sizing: border-box !important;
-}
-
-/* Ensure all sections and main wrappers are fluid */
-section, main, article, aside, nav, footer {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-/* Fluid Media Scaling */
-img, video, canvas, iframe {
-  max-width: 100% !important;
-  height: auto !important;
-  display: block;
-}
-
+@layer components {
 /* Fluid Grid Helpers */
+
 .fluid-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -822,15 +817,21 @@ img, video, canvas, iframe {
   margin-bottom: 1.5rem;
   border-radius: 1rem;
 }
-
-table {
-  width: 100%;
-  min-width: 600px; /* Force scroll on very small screens for data integrity */
 }
 
-@media (max-width: 640px) {
+@layer base {
   table {
-    min-width: 500px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  th, td {
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: top;
   }
 }
 
@@ -884,6 +885,7 @@ table {
   }
 }
 
+@layer base {
 /* Narrow screens: keep content legible and interactive without iOS input zoom or table clipping. */
 @media (max-width: 639px) {
   input,
@@ -922,10 +924,10 @@ table {
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    scroll-behavior: auto;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
   }
 }
 
@@ -966,20 +968,14 @@ table {
     outline-offset: 3px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }
 
-
+@layer utilities {
 /* Lucide icons retain the dimensions assigned by their component classes. */
 svg.lucide { flex-shrink: 0; }
+}
 
-
+@layer components {
 /* Shared positioning tokens for persistent floating controls. Keep these values
    coordinated with the fixed mobile navigation and device safe areas. */
 :root {
@@ -1070,8 +1066,9 @@ body[data-curiva-study-panel-open="true"] .curiva-disclaimer-position {
     right: max(11rem, calc(var(--curiva-floating-safe-right) + 10rem));
   }
 }
+}
 
-
+@layer components {
 /* Shared, lightweight shimmer for route and content placeholders. */
 .curiva-shimmer {
   background-color: color-mix(in srgb, var(--color-border) 58%, transparent);
@@ -1090,7 +1087,9 @@ body[data-curiva-study-panel-open="true"] .curiva-disclaimer-position {
 @media (prefers-reduced-motion: reduce) {
   .curiva-shimmer { animation: none; background-image: none; opacity: .7; }
 }
+}
 
+@layer components {
 /* Shared application shell and predictable layout layers. */
 :root {
   --curiva-header-height: 4.25rem;
@@ -1163,7 +1162,7 @@ html {
 
 .curiva-desktop-nav-panel[hidden],
 [id^="curiva-mobile-panel-"][hidden] {
-  display: none !important;
+  display: none;
 }
 
 .curiva-layout-notice {
@@ -1177,7 +1176,7 @@ html {
   .curiva-site-header,
   .curiva-desktop-nav-panel {
     scroll-behavior: auto;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.01ms;
   }
 }
 
@@ -1195,5 +1194,21 @@ html {
     position: static;
     max-height: none;
     overflow: visible;
+  }
+}
+}
+
+
+@layer theme-overrides {
+  /* Hidden disclosure panels must remain hidden even when the panel carries
+     utility display classes for its open state. */
+  .curiva-desktop-nav-panel[hidden],
+  [id^="curiva-mobile-panel-"][hidden] {
+    display: none;
+  }
+
+  .curiva-primary-nav > div:last-child > .curiva-desktop-nav-panel {
+    right: 0;
+    left: auto;
   }
 }
