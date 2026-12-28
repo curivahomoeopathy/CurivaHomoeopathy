@@ -383,3 +383,9 @@
   }
 }
 }
+
+@layer utilities {
+  .curiva-safe-bottom-floating {
+    bottom: var(--curiva-bottom-clearance);
+  }
+}
