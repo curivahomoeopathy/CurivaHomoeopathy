@@ -82,16 +82,24 @@ test('shared page wrapper clips horizontal overflow without trapping sticky subj
 });
 
 
+
 test('floating quick-action trigger wrappers close before the drawer begins', () => {
-  assert.match(
-    quickActions,
-    /<\\/motion\\.button>\\s*<\\/div>\\s*<\\/div>\\s*\\{?\\s*\\/\\* QUICK ACTIONS PANEL DRAWER \\*\\//,
-  );
+  const expected = [
+    '</motion.button>',
+    '      </div>',
+    '      </div>',
+    '',
+    '      {/* QUICK ACTIONS PANEL DRAWER */}',
+  ].join(String.fromCharCode(10));
+  assert.ok(quickActions.includes(expected));
 });
 
 test('Anatomy pinned topic navigator wrappers close before the legacy tabs section', () => {
-  assert.match(
-    anatomy,
-    /<\\/nav>\\s*<\\/div>\\s*<\\/div>\\s*\\{?\\s*\\/\\* Tabs Navigation \\*\\//,
-  );
+  const expected = [
+    '</nav>',
+    '        </div>',
+    '      </div>',
+    '      {/* Tabs Navigation */}',
+  ].join(String.fromCharCode(10));
+  assert.ok(anatomy.includes(expected));
 });
