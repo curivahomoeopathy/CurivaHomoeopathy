@@ -250,7 +250,6 @@ export default function Header() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search lessons and articles"
                   className="w-full bg-transparent px-2 py-3 text-base outline-none"
-                  autoFocus
                 />
               </div>
             </form>
