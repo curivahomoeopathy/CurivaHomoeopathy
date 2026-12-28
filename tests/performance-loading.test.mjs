@@ -100,7 +100,7 @@ test('lazy disease catalog and detail failures expose retry actions', () => {
   }
   assert.match(category, /Retry loading this section/);
   assert.match(category, /\[systemSlug, loadAttempt\]/);
-  assert.match(detail, /Retry loading this disease/);
+  assert.match(detail, /Retry loading this guide/);
   assert.match(detail, /\[systemSlug, diseaseSlug, loadAttempt\]/);
 });
 
