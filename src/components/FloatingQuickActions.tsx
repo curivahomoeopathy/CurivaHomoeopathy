@@ -148,7 +148,7 @@ export default function FloatingQuickActions() {
   return (
     <>
       {/* PERSISTENT FLOATING ACTIONS TRIGGERS */}
-      <div className="flex fixed z-40 max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2.5 curiva-quick-actions-position">
+      <div data-print-hide="" className="flex fixed z-40 max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2.5 curiva-quick-actions-position">
         {/* Back To Top Button */}
         <AnimatePresence>
           {showScrollTop && (
@@ -168,8 +168,7 @@ export default function FloatingQuickActions() {
           )}
         </AnimatePresence>
 
-      <div data-print-hide="" className="hidden xl:flex fixed z-40 max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2.5 curiva-quick-actions-position">
-        {/* Master Trigger Panel */}
+      {/* Master Trigger Panel */}
         <motion.button
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -186,7 +185,6 @@ export default function FloatingQuickActions() {
             <span className="w-2 h-2 rounded-full bg-accent animate-ping absolute top-0.5 right-0.5" />
           )}
         </motion.button>
-      </div>
       </div>
 
       {/* QUICK ACTIONS PANEL DRAWER */}

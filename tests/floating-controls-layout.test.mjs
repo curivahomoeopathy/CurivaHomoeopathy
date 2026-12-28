@@ -50,7 +50,7 @@ test('desktop timer and quick actions occupy distinct vertical rails', () => {
   const desktopRules = styles.slice(desktopStart, styles.indexOf('@layer components', desktopStart));
   assert.match(desktopRules, /--curiva-study-dock-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 1\.5rem\)/);
   assert.match(desktopRules, /--curiva-quick-actions-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 6rem\)/);
-  assert.match(quickActions, /hidden xl:flex fixed/);
+  assert.match(quickActions, /data-print-hide="" className="flex fixed z-40/);
 });
 
 test('mobile bottom navigation reserves the home-indicator safe area', () => {
@@ -83,10 +83,9 @@ test('shared page wrapper clips horizontal overflow without trapping sticky subj
 
 
 
-test('floating quick-action trigger wrappers close before the drawer begins', () => {
+test('the shared floating trigger wrapper closes before the drawer begins', () => {
   const expected = [
     '</motion.button>',
-    '      </div>',
     '      </div>',
     '',
     '      {/* QUICK ACTIONS PANEL DRAWER */}',
