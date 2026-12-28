@@ -53,7 +53,7 @@ export function studyWorkspaceStorageKey(key: string, partition: StudyWorkspaceP
  * percentage. Arbitrary notes, case text and other free-form values are not
  * valid workspace progress and must never be persisted through this helper.
  */
-function normalizeProgressValue(key: StudyWorkspaceProgressKey, value: string): string | null {
+export function normalizeStudyWorkspaceProgressValue(key: StudyWorkspaceProgressKey, value: string): string | null {
   if (key === 'curiva_study_progress_v1') {
     const progress = Number(value);
     return Number.isFinite(progress) && Number.isInteger(progress) && progress >= 0 && progress <= 100
@@ -68,7 +68,7 @@ function normalizeProgressValue(key: StudyWorkspaceProgressKey, value: string): 
       typeof item === 'string'
       && item.length > 0
       && item.length <= 120
-      && /^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(item),
+      && /^[A-Za-z][A-Za-z0-9._:-]*$/.test(item),
     );
     // Reject mixed or malformed arrays instead of silently saving arbitrary text.
     if (safeIds.length !== parsed.length) return null;
@@ -86,12 +86,12 @@ export function readStudyWorkspaceValue(
   try {
     const scopedKey = studyWorkspaceStorageKey(key, partition);
     const scopedValue = localStorage.getItem(scopedKey);
-    if (scopedValue !== null) return normalizeProgressValue(key, scopedValue);
+    if (scopedValue !== null) return normalizeStudyWorkspaceProgressValue(key, scopedValue);
 
     if (partition === 'bhms-student') {
       const legacyValue = localStorage.getItem(key);
       if (legacyValue !== null) {
-        const normalized = normalizeProgressValue(key, legacyValue);
+        const normalized = normalizeStudyWorkspaceProgressValue(key, legacyValue);
         if (normalized !== null) {
           localStorage.setItem(scopedKey, normalized);
           return normalized;
@@ -109,7 +109,7 @@ export function writeStudyWorkspaceValue(
   partition: StudyWorkspacePartition,
   value: string,
 ): void {
-  const normalized = normalizeProgressValue(key, value);
+  const normalized = normalizeStudyWorkspaceProgressValue(key, value);
   if (normalized === null) return;
 
   try {
