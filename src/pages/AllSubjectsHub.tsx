@@ -83,7 +83,7 @@ export default function AllSubjectsHub() {
   }, [selectedYear, selectedCategory, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
+    <div className="curiva-premium-page min-h-screen bg-bg-primary text-text-primary py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
       <SEO 
         title="BHMS Subject Directory & Study Center (1st, 2nd, 3rd, 4th Year) | Curiva Homoeopathy"
         description="Master index of all 1st, 2nd, 3rd, and 4th BHMS subjects, chapters, NCH CBDC syllabus maps, high-yield exam notes, flashcards, MCQs, and clinical correlations."
@@ -97,7 +97,7 @@ export default function AllSubjectsHub() {
           <span className="text-primary font-bold">BHMS Subject Directory &amp; Study Center</span>
         </div>
 
-        <div className="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
+        <div className="curiva-premium-hero bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-xs font-bold uppercase tracking-wider border border-white/10">

@@ -160,6 +160,19 @@ function AdminOnlyRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function getCurivaPageTemplate(pathname: string) {
+  if (pathname === '/') return 'dashboard';
+  if (pathname.startsWith('/portal/')) return 'year-portal';
+  if (pathname.startsWith('/subject/') || pathname.startsWith('/anatomy') || pathname.startsWith('/physiology')) return 'subject-library';
+  if (pathname.startsWith('/disease-hub') || pathname.startsWith('/conditions') || pathname.startsWith('/public-education')) return 'medical-directory';
+  if (pathname === '/flashcards') return 'active-recall';
+  if (pathname === '/exam-centre' || pathname === '/quizzes' || pathname.includes('mcq')) return 'assessment';
+  if (pathname === '/my-study' || pathname === '/study-toolkit') return 'study-workspace';
+  if (pathname.includes('materia-medica') || pathname.startsWith('/repertory') || pathname === '/free-books' || pathname === '/library') return 'reference-library';
+  if (pathname.startsWith('/articles') || pathname.startsWith('/research') || pathname.startsWith('/read/')) return 'editorial';
+  return 'standard';
+}
+
 function PageWrapper({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const readingContext = useReading();
@@ -253,7 +266,7 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      className={`w-full max-w-full min-h-[100dvh] flex flex-col overflow-x-clip transition-all duration-300 ${readerClasses}`}
+      data-curiva-template={getCurivaPageTemplate(location.pathname)} className={`curiva-app-page w-full max-w-full min-h-[100dvh] flex flex-col overflow-x-clip transition-all duration-300 ${readerClasses}`}
     >
       <div className="curiva-shell-container min-w-0 flex-grow">
         {children}
@@ -274,10 +287,11 @@ function AppRoutes() {
       <FloatingQuickActions />
       <StudyToolkitDock />
       <div className="min-h-screen bg-bg-primary text-text-primary font-sans selection:bg-primary/20 selection:text-primary flex flex-col transition-colors duration-300">
+        <a className="curiva-skip-link" href="#curiva-main-content">Skip to main content</a>
         <Header />
         <MedicalDisclaimerModal />
         <Breadcrumbs />
-        <main className="min-w-0 flex-grow">
+        <main id="curiva-main-content" tabIndex={-1} className="min-w-0 flex-grow">
           <AnimatePresence mode="wait">
             <Suspense fallback={<LoadingScreen />}>
               <Routes location={location} key={location.pathname}>

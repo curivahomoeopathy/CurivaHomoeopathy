@@ -16,14 +16,14 @@ import SEO from '../components/SEO';
 
 export default function FirstBhmsPortal() {
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
+    <div className="curiva-premium-page min-h-screen bg-bg-primary text-text-primary py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
       <SEO 
         title="1st BHMS Academic Portal | Curiva Homoeopathy"
         description="Dedicated academic portal for 1st BHMS students. Anatomy, Physiology & Biochemistry, Homoeopathic Pharmacy, and Organon Philosophy syllabus."
       />
 
       {/* Hero Banner */}
-      <div className="bg-gradient-to-r from-emerald-900 via-primary to-teal-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
+      <div className="curiva-premium-hero bg-gradient-to-r from-emerald-900 via-primary to-teal-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-emerald-200 text-xs font-bold uppercase tracking-wider border border-white/10">

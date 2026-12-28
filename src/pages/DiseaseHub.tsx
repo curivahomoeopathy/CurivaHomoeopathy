@@ -421,14 +421,14 @@ export default function DiseaseHub() {
   const remedyBData = comparisonRemedies.find(r => r.id === compareRemedyB) || comparisonRemedies[1];
 
   return (
-    <div className="min-h-screen bg-bg-primary pb-24 text-text-primary">
+    <div className="curiva-premium-page min-h-screen bg-bg-primary pb-24 text-text-primary">
       <SEO 
         title="Disease Hub & Academic Study Suite | Curiva Homoeopathy"
         description="Comprehensive diagnostic, therapeutic, and homoeopathic study dashboard containing interactive disease analyses, MCQs, miasmatic charts, and remedy guides."
       />
 
       {/* Modern High-Yield Banner */}
-      <header className="relative pt-24 pb-20 overflow-hidden bg-gradient-to-b from-[#13222e] to-[#0b1720] dark:from-[#090f13] dark:to-[#04080a] text-white">
+      <header className="curiva-premium-hero relative pt-24 pb-20 overflow-hidden bg-gradient-to-b from-[#13222e] to-[#0b1720] dark:from-[#090f13] dark:to-[#04080a] text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.08)_0%,transparent_60%)] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest rounded-full mb-6">

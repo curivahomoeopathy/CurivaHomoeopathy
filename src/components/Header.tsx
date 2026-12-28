@@ -199,7 +199,7 @@ export default function Header() {
           })}
         </nav>
 
-        <form onSubmit={submitSearch} className="ml-auto hidden max-w-xs flex-1 xl:block" role="search">
+        <form onSubmit={submitSearch} className="ml-auto hidden max-w-[12rem] flex-1 lg:block xl:max-w-xs" role="search">
           <label className="sr-only" htmlFor="curiva-search">Search Curiva</label>
           <div className="flex items-center rounded-xl border border-border bg-bg-secondary px-3 focus-within:border-primary">
             <Search className="h-4 w-4 shrink-0 text-text-tertiary" />
