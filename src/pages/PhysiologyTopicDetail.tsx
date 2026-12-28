@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
+import CurivaDiagramAtlas from '../components/CurivaDiagramAtlas';
 import { getPhysiologyModule, physiologyModules } from '../data/physiologyModulesData';
 import KnowledgeDNA from '../components/KnowledgeDNA';
 import { ContentNavigator } from '../components/ContentNavigator';
@@ -680,33 +681,11 @@ export default function PhysiologyTopicDetail() {
               {/* Tab 4: Visuals & Drawings */}
               {activeTab === 'drawings' && (
                 <div className="space-y-6">
-                  <div className="border-b border-border/60 pb-3 text-left">
-                    <h3 className="text-lg font-bold text-text-primary">Recommended Exam Drawing Plans</h3>
-                    <p className="text-xs text-text-secondary">
-                      In anatomy and physiology university examinations, sketches and flowcharts carry over 40% of the scoring weight. Use these structural plans to draft drawings in your answer books.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {currentModule.visualPlans.map((plan, i) => (
-                      <div key={i} className="p-6 bg-white dark:bg-zinc-900 border border-border rounded-2xl shadow-soft-sm space-y-3">
-                        <div className="flex justify-between items-center">
-                          <span className="text-[9px] font-black uppercase tracking-widest text-primary bg-primary/5 px-2.5 py-1 rounded-lg">
-                            Sketch type: {plan.type}
-                          </span>
-                          <PenTool className="w-4 h-4 text-primary" />
-                        </div>
-                        
-                        <h4 className="text-sm font-black uppercase text-text-primary tracking-wide">
-                          {plan.title}
-                        </h4>
-                        
-                        <p className="text-xs text-text-secondary leading-relaxed border-t border-border/40 pt-2 font-normal">
-                          {plan.description}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                  <CurivaDiagramAtlas
+                    subject="physiology"
+                    topicId={currentModule.id}
+                    topicTitle={currentModule.title}
+                  />
                 </div>
               )}
 
