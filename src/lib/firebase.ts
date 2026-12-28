@@ -59,11 +59,11 @@ const app = initializeApp(runtimeFirebaseConfig);
 // App Check starts when a site key has been configured in the hosting
 // environment and the web app has been registered in Firebase Console.
 // Enforcement is enabled separately in Firebase Console after monitoring.
-const appCheckEnterpriseSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY?.trim();
-const appCheckV3SiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY?.trim();
+const appCheckEnterpriseSiteKey = import.meta.env?.VITE_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY?.trim();
+const appCheckV3SiteKey = import.meta.env?.VITE_FIREBASE_APPCHECK_SITE_KEY?.trim();
 const appCheckSiteKey = appCheckEnterpriseSiteKey || appCheckV3SiteKey;
 export let firebaseAppCheckConfigured = false;
-if (appCheckSiteKey && !import.meta.env.DEV && !Capacitor.isNativePlatform()) {
+if (appCheckSiteKey && !import.meta.env?.DEV && !Capacitor.isNativePlatform()) {
   try {
     initializeAppCheck(app, {
       // Prefer Enterprise for new deployments; retain v3 as an explicit fallback.
