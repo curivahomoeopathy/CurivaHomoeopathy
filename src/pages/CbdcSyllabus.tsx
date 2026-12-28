@@ -3100,7 +3100,7 @@ export default function CbdcSyllabus() {
          ==================================================== */}
       <AnimatePresence>
         {activeStudyRemedy && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div data-print-hide="" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
