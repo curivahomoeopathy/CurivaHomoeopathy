@@ -987,7 +987,7 @@ export default function RemedyDetail() {
       </AnimatePresence>
 
       {/* Floating Theme Toggle (optional but nice) */}
-      <div className="fixed bottom-8 right-8 z-50 flex flex-col gap-2">
+      <div data-print-hide="" className="fixed bottom-8 right-8 z-50 flex flex-col gap-2 curiva-safe-bottom-floating">
          {/* Could add more floating actions here */}
       </div>
       {/* Toast Notification */}
@@ -997,7 +997,7 @@ export default function RemedyDetail() {
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[150] px-6 py-3.5 bg-zinc-900 text-white font-sans text-xs font-bold rounded-2xl shadow-2xl border border-white/10 flex items-center gap-3"
+            data-print-hide="" className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[150] curiva-safe-bottom-floating px-6 py-3.5 bg-zinc-900 text-white font-sans text-xs font-bold rounded-2xl shadow-2xl border border-white/10 flex items-center gap-3"
           >
             <BookmarkCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{toastMsg}</span>
@@ -1014,7 +1014,7 @@ export default function RemedyDetail() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowSavedDrawer(false)}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[110]"
+              data-print-hide="" className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[110]"
             />
             <motion.div 
               initial={{ x: '100%' }}
