@@ -21,6 +21,8 @@ const hairFallGuide = read('../src/pages/HairFallGuide.tsx');
 const shareButton = read('../src/components/ShareButton.tsx');
 const quickReference = read('../src/components/StudyQuickReferenceModal.tsx');
 const materiaSearch = read('../src/components/MateriaMedicaSearch.tsx');
+const nativeOverrides = read('../src/native-app/native-v2.css');
+const nativeLearningStyles = read('../src/native-app/native-learning.css');
 
 test('legacy global sizing resets no longer constrain nav, root, media or tables', () => {
   assert.doesNotMatch(rootCss, /section,\s*main,\s*article,\s*aside,\s*nav,\s*footer\s*\{[^}]*?(?<!-)width:\s*100%/s);
@@ -28,6 +30,17 @@ test('legacy global sizing resets no longer constrain nav, root, media or tables
   assert.doesNotMatch(rootCss, /min-width:\s*(?:600|500)px/);
   assert.match(rootCss, /@layer theme-overrides/);
   assert.match(rootCss, /@layer theme, base, components, utilities, theme-overrides/);
+});
+
+test('ordinary native-app component styles do not rely on important overrides', () => {
+  assert.doesNotMatch(nativeOverrides, /!important/);
+  const flashcardRules = nativeLearningStyles.slice(
+    nativeLearningStyles.indexOf('.native-flashcard-count'),
+    nativeLearningStyles.indexOf('.native-bottom-nav'),
+  );
+  assert.doesNotMatch(flashcardRules, /!important/);
+  const reducedMotion = nativeLearningStyles.slice(nativeLearningStyles.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reducedMotion, /animation-duration: \.01ms !important/);
 });
 
 test('second-wave CSS layers embed containment, safe media sizing and print content rules', () => {
