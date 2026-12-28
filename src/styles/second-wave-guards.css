@@ -248,12 +248,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .curiva-flashcard-inner {
+  .curiva-flashcard-inner,
+  .curiva-flashcard-inner[data-flipped="true"] {
     transform: none;
     transition: none;
   }
 
-  .curiva-flashcard-face {
+  .curiva-flashcard-face,
+  .curiva-flashcard-back {
     transform: none;
     transition: opacity 120ms ease;
   }
