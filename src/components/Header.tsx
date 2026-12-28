@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  BookOpen, Brain, ChevronDown, ChevronRight, GraduationCap, Library,
-  Menu, Search, ShieldCheck, Sparkles, Stethoscope, X
+  Brain, ChevronDown, ChevronRight, GraduationCap, Library,
+  Menu, Search, Sparkles, Stethoscope, X
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthButton from './AuthButton';
@@ -21,7 +21,8 @@ function getGroupId(label: string) {
 }
 
 function isRouteActive(pathname: string, route: string) {
-  return pathname === route || pathname.startsWith(`${route.replace(/\\/$/, '')}/`);
+  const normalizedRoute = route.endsWith('/') ? route.slice(0, -1) : route;
+  return pathname === normalizedRoute || pathname.startsWith(`${normalizedRoute}/`);
 }
 
 function isGroupActive(pathname: string, group: NavigationGroup) {
@@ -241,13 +242,13 @@ export default function Header() {
               </div>
             </form>
             <div className="flex-1 overflow-y-auto p-4">
-              <Link to="/my-study" className="mb-4 flex items-center justify-between rounded-2xl bg-primary p-4 text-white">
+              <Link to="/my-study" aria-current={location.pathname === "/my-study" ? "page" : undefined} onClick={() => setMobileOpen(false)} className="mb-4 flex items-center justify-between rounded-2xl bg-primary p-4 text-white">
                 <span><span className="block text-xs font-semibold uppercase tracking-wide text-white/75">Personal learning workspace</span><span className="mt-1 block font-bold">Open My Study</span></span>
                 <Sparkles className="h-5 w-5" />
               </Link>
               <div className="space-y-2">
                 {navigationGroups.map((group) => {
-                  const Icon = group.icon;
+                  const Icon = navigationIcons[group.label];
                   const expanded = mobileGroup === group.label;
                   return (
                     <section key={group.label} className="overflow-hidden rounded-2xl border border-border">
