@@ -597,7 +597,7 @@ export default function AnatomyTopicDetail() {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="flex min-w-0 items-center gap-2 lg:w-[22rem] lg:shrink-0">
             <label htmlFor="anatomy-topic-picker" className="shrink-0 text-[10px] font-black uppercase tracking-wider text-text-tertiary">Choose topic</label>
-            <select id="anatomy-topic-picker" value={topicId} onChange={(event) => navigate(`/anatomy/topic/${event.target.value}`)} aria-label="Select an Anatomy topic" className="min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary px-3 py-2 text-xs font-bold text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <select id="anatomy-topic-picker" value={topicId} onChange={(event) => navigate(`/anatomy/${event.target.value}`)} aria-label="Select an Anatomy topic" className="min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary px-3 py-2 text-xs font-bold text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
               <optgroup label="Upper Limb & Thorax">
                 {ANATOMY_TOPICS.upperLimb.map(topic => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
               </optgroup>
@@ -1143,8 +1143,8 @@ export default function AnatomyTopicDetail() {
 
           {/* Previous / Next Navigation */}
           <ContentNavigator 
-            prev={currentIndex > 0 ? { to: `/anatomy/topic/${ALL_TOPICS[currentIndex - 1].id}`, title: ALL_TOPICS[currentIndex - 1].title, label: 'Previous Topic' } : null}
-            next={currentIndex < ALL_TOPICS.length - 1 ? { to: `/anatomy/topic/${ALL_TOPICS[currentIndex + 1].id}`, title: ALL_TOPICS[currentIndex + 1].title, label: 'Next Topic' } : null}
+            prev={currentIndex > 0 ? { to: `/anatomy/${ALL_TOPICS[currentIndex - 1].id}`, title: ALL_TOPICS[currentIndex - 1].title, label: 'Previous Topic' } : null}
+            next={currentIndex < ALL_TOPICS.length - 1 ? { to: `/anatomy/${ALL_TOPICS[currentIndex + 1].id}`, title: ALL_TOPICS[currentIndex + 1].title, label: 'Next Topic' } : null}
           />
         </div>
 
