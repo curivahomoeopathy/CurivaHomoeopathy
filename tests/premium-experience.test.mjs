@@ -19,9 +19,10 @@ test('the shared premium layer is loaded after layout guards', () => {
   assert.match(premiumCss, /curiva-premium-empty-state/);
 });
 
-test('every route receives a semantic page wrapper and main content has a skip target', () => {
-  assert.match(app, /data-curiva-template=\{getCurivaPageTemplate\(location\.pathname\)\}/);
-  assert.match(app, /curiva-app-page/);
+test('shared page wrapper preserves responsive reader layout and main content has a skip target', () => {
+  assert.match(app, /className=\{\`w-full max-w-full min-h-\[100dvh\]/);
+  assert.match(app, /overflow-x-clip/);
+  assert.match(app, /curiva-shell-container min-w-0 flex-grow/);
   assert.match(app, /href="#curiva-main-content"/);
   assert.match(app, /id="curiva-main-content"/);
 });

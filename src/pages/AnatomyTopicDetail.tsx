@@ -626,6 +626,7 @@ export default function AnatomyTopicDetail() {
             })}
           </nav>
         </div>
+      </div>
       {/* Tabs Navigation */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 p-1.5 bg-bg-secondary border border-border rounded-2xl mb-8">
         {tabs.map((t) => {

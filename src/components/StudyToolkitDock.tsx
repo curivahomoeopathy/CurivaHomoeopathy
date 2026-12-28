@@ -22,15 +22,6 @@ export default function StudyToolkitDock() {
   const [open, setOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
 
-  // Keep the first-run disclaimer out of the way while this expandable panel is open.
-  useEffect(() => {
-    if (open) document.body.dataset.curivaStudyPanelOpen = 'true';
-    else delete document.body.dataset.curivaStudyPanelOpen;
-
-    return () => {
-      delete document.body.dataset.curivaStudyPanelOpen;
-    };
-  }, [open]);
   const [noteTitle, setNoteTitle] = useState('');
   const [noteContent, setNoteContent] = useState('');
   const [topic, setTopic] = useState(state.timer.topic);
