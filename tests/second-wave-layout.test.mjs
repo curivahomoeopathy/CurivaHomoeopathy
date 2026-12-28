@@ -7,6 +7,8 @@ const rootCss = read('../src/index.css');
 const guards = read('../src/styles/second-wave-guards.css');
 const accordion = read('../src/components/ui/Accordion.tsx');
 const homeAccordion = read('../src/components/home/AccordionSection.tsx');
+const header = read('../src/components/Header.tsx');
+const learningSidebar = read('../src/components/LearningSidebar.tsx');
 const diseaseToc = read('../src/components/disease-page/DiseaseTOC.tsx');
 const diseasePage = read('../src/pages/DiseasePage.tsx');
 const flashcards = read('../src/pages/FlashcardsPage.tsx');
@@ -64,6 +66,18 @@ test('second-wave CSS layers embed containment, safe media sizing and print cont
   assert.match(guards, /ascent-override:/);
   assert.match(guards, /descent-override:/);
   assert.match(guards, /100svh[\s\S]*100dvh/);
+});
+
+test('primary header and mobile learning trees collapse on browser Back and Forward', () => {
+  for (const source of [header, learningSidebar]) {
+    assert.match(source, /addEventListener\('popstate'/);
+    assert.match(source, /removeEventListener\('popstate'/);
+    assert.match(source, /addEventListener\('hashchange'/);
+  }
+  assert.match(header, /setOpenMenu\(null\)/);
+  assert.match(header, /setMobileGroup\(null\)/);
+  assert.match(learningSidebar, /setMobileExpanded\(false\)/);
+  assert.match(learningSidebar, /onClick=\{\(\) => setMobileExpanded\(false\)\}/);
 });
 
 test('accordion branches follow active hash and browser history; disease pages offer collapse-all', () => {
