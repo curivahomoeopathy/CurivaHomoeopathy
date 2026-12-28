@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import {
   ANATOMY_DIAGRAMS,
   PHYSIOLOGY_DIAGRAMS,
@@ -23,10 +23,13 @@ const TEAL = "#168A88";
 const PURPLE = "#8B6FC2";
 const INK = "#253247";
 
+const DiagramLabelContext = createContext(true);
+
 function SvgText({ x, y, children, size = 11, fill = INK, weight = 600 }: {
   x: number; y: number; children: React.ReactNode; size?: number; fill?: string; weight?: number;
 }) {
-  return <text x={x} y={y} fontSize={size} fill={fill} fontWeight={weight} fontFamily="Inter, ui-sans-serif, system-ui, sans-serif">{children}</text>;
+  const visible = useContext(DiagramLabelContext);
+  return <text x={x} y={y} opacity={visible ? 1 : 0} fontSize={size} fill={fill} fontWeight={weight} fontFamily="Inter, ui-sans-serif, system-ui, sans-serif">{children}</text>;
 }
 
 function FlowArtwork({ diagram }: { diagram: CurivaDiagram }) {
@@ -51,7 +54,7 @@ function FlowArtwork({ diagram }: { diagram: CurivaDiagram }) {
   );
 }
 
-function Artwork({ diagram }: { diagram: CurivaDiagram }) {
+function Artwork({ diagram, showLabels }: { diagram: CurivaDiagram; showLabels: boolean }) {
   const mode: CurivaDiagramMode = diagram.mode;
   let art: React.ReactNode;
   switch (mode) {
@@ -641,12 +644,14 @@ function Artwork({ diagram }: { diagram: CurivaDiagram }) {
   }
 
   return (
-    <svg viewBox="0 0 520 310" role="img" aria-label={diagram.title + ". " + diagram.caption} className="block w-full h-auto">
-      <rect x="0" y="0" width="520" height="310" rx="22" fill="#F7F9FC" />
-      <path d="M20 18 H500" stroke="#DDE5EE" strokeWidth="1"/>
-      {art}
-      <text x="20" y="302" fontSize="8" letterSpacing="2" fill="#64748B" fontWeight="800">CURIVA • ORIGINAL VECTOR STUDY ATLAS</text>
-    </svg>
+    <DiagramLabelContext.Provider value={showLabels}>
+      <svg viewBox="0 0 520 310" role="img" aria-label={diagram.title + ". " + diagram.caption} className="block w-full h-auto">
+        <rect x="0" y="0" width="520" height="310" rx="22" fill="#F7F9FC" />
+        <path d="M20 18 H500" stroke="#DDE5EE" strokeWidth="1"/>
+        {art}
+        <text x="20" y="302" fontSize="8" letterSpacing="2" fill="#64748B" fontWeight="800">CURIVA • ORIGINAL VECTOR STUDY ATLAS</text>
+      </svg>
+    </DiagramLabelContext.Provider>
   );
 }
 
@@ -673,7 +678,7 @@ function DiagramCard({ diagram, subject }: { diagram: CurivaDiagram; subject: "a
       </div>
       <div className="grid gap-4 p-3 sm:p-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(220px,0.75fr)]">
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-          <Artwork diagram={diagram}/>
+          <Artwork diagram={diagram} showLabels={labelsVisible}/>
         </div>
         <div className="space-y-4">
           <div>
