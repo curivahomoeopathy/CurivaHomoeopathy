@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { HomoeopathicFlashcards, validateFlashcardDeck } from '../src/data/flashcards_data';
 
@@ -36,4 +37,15 @@ test('the validator rejects duplicate IDs and malformed review dates', () => {
   };
   assert.throws(() => validateFlashcardDeck([sample, sample]), /Duplicate flashcard id/);
   assert.throws(() => validateFlashcardDeck([{ ...sample, reviewDueAt: 'not-a-date' }]), /invalid reviewDueAt/);
+});
+
+test('custom Study Toolkit flashcards use the same normalized metadata fields', () => {
+  const source = readFileSync(new URL('../src/context/StudyToolkitContext.tsx', import.meta.url), 'utf8');
+  assert.match(source, /remedyOrTopic: boundedString\(item\.remedyOrTopic/);
+  assert.match(source, /syllabusCode:/);
+  assert.match(source, /difficulty,/);
+  assert.match(source, /reviewDueAt: reviewMetadata\.dueAt/);
+  assert.match(source, /difficulty: 'unrated'/);
+  assert.match(source, /reviewDueAt: schedule\.dueAt/);
+  assert.match(source, /reviewDueAt: schedule\.dueAt, difficulty/);
 });
