@@ -10,6 +10,7 @@ const disclaimer = read('../src/components/MedicalDisclaimerModal.tsx');
 const materiaSearch = read('../src/components/MateriaMedicaSearch.tsx');
 const header = read('../src/components/Header.tsx');
 const fmtNavigation = read('../src/components/FmtBottomNav.tsx');
+const app = read('../src/App.tsx');
 
 test('persistent floating controls use shared safe-area-aware position tokens', () => {
   assert.match(styles, /--curiva-floating-safe-bottom:\s*env\(safe-area-inset-bottom, 0px\)/);
@@ -24,13 +25,15 @@ test('persistent floating controls use shared safe-area-aware position tokens', 
   assert.doesNotMatch(materiaSearch, /fixed bottom-8 left-8/);
 });
 
-test('desktop timer, quick actions and disclaimer occupy distinct vertical rails', () => {
+test('desktop timer and quick actions remain on separate rails, with reader controls available on mobile', () => {
   const desktopRules = styles.slice(styles.indexOf('@media (min-width: 1280px) {\n  :root {'));
   assert.match(desktopRules, /--curiva-study-dock-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 1\.5rem\)/);
   assert.match(desktopRules, /--curiva-quick-actions-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 6rem\)/);
   assert.match(desktopRules, /--curiva-disclaimer-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 10rem\)/);
   assert.match(quickActions, /curiva-quick-actions-position/);
-  assert.match(quickActions, /hidden xl:flex fixed/);
+  assert.match(quickActions, /className="flex fixed z-40/);
+  assert.doesNotMatch(quickActions, /hidden xl:flex fixed/);
+  assert.match(styles, /@media \(max-width: 1279px\) \{\s*\.curiva-quick-actions-position \{\s*left: max\(0\.75rem, var\(--curiva-floating-safe-left\)\);\s*right: auto;/s);
 });
 
 test('tablet disclaimer is centered while the study timer remains in a separate corner', () => {
@@ -66,4 +69,10 @@ test('the acknowledgement banner yields while the study controls panel is expand
   assert.match(studyDock, /dataset\.curivaStudyPanelOpen = 'true'/);
   assert.match(studyDock, /delete document\.body\.dataset\.curivaStudyPanelOpen/);
   assert.match(styles, /body\[data-curiva-study-panel-open="true"\] \.curiva-disclaimer-position\s*\{[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/s);
+});
+
+
+test('shared page wrapper clips horizontal overflow without trapping sticky subject navigation', () => {
+  assert.match(app, /overflow-x-clip/);
+  assert.doesNotMatch(app, /overflow-x-hidden transition-all duration-300/);
 });
