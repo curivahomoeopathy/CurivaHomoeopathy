@@ -29,7 +29,7 @@ export const anatomyAdditionalModules: Record<string, AnatomyModule> = {
       oneLineRevision: 'The stomach is a mobile foregut organ with two surfaces, two curvatures, four main regions and a rich arterial supply from the coeliac system.'
     },
     introduction: 'The stomach is the expanded part of the digestive tract between the oesophagus and the duodenum. Its position changes with posture, body build and the amount of food it contains. For anatomy, pay particular attention to its relations, the structures forming the stomach bed, the vessels along its curvatures and the routes followed by lymphatics.',
-    definitionText: 'The stomach is an intraperitoneal, muscular organ that connects the abdominal part of the oesophagus to the first part of the duodenum. It is commonly described as J-shaped, although its shape and position vary between individuals and with the degree of distension.',
+    definitionText: 'The stomach is an intraperitoneal, muscular organ that connects the abdominal part of the oesophagus to the first part of the duodenum. It is commonly described as J-shaped, although its shape and position vary between individuals and with the degree of distension. Its wall has four main layers: mucosa, submucosa, muscularis externa and serosa. The mucosa contains gastric pits and glands; the muscularis externa has an additional inner oblique layer that assists mixing.',
     grossAnatomy: {
       parts: [
         'Cardia: The region around the opening of the oesophagus into the stomach.',
@@ -50,10 +50,10 @@ export const anatomyAdditionalModules: Record<string, AnatomyModule> = {
         'Incisura angularis: A notch on the lesser curvature that helps mark the junction between the body and pyloric part.',
         'Pyloric sphincter: A thickening of the circular muscle layer controlling passage into the duodenum.',
         'Rugae: Temporary mucosal folds that flatten when the stomach expands.',
-        'The lesser omentum attaches to the lesser curvature; the greater omentum, gastrosplenic ligament and gastrophrenic ligament are attached along or near the greater curvature and fundus.'
+        'The lesser omentum attaches to the lesser curvature; the greater omentum, gastrosplenic ligament and gastrophrenic ligament are attached along or near the greater curvature and fundus. The serosal covering is continuous with these peritoneal folds.'
       ]
     },
-    bloodSupply: 'Arterial supply is derived from branches of the coeliac trunk. The left and right gastric arteries run along the lesser curvature. The left and right gastro-omental (gastroepiploic) arteries run along the greater curvature. Short gastric arteries, usually from the splenic artery, supply the fundus. A posterior gastric artery may be present as an additional branch of the splenic artery.',
+    bloodSupply: 'Arterial supply is derived from branches of the coeliac trunk. The left and right gastric arteries run along the lesser curvature. The left and right gastro-omental (gastroepiploic) arteries run along the greater curvature. Short gastric arteries, usually from the splenic artery, supply the fundus. A posterior gastric artery may be present as an additional branch of the splenic artery. Venous drainage generally follows the arteries: gastric veins drain to the portal vein, short gastric and left gastro-omental veins drain to the splenic vein, and the right gastro-omental vein drains to the superior mesenteric vein. These channels form part of the portal venous system.',
     nerveSupply: 'Parasympathetic fibres reach the stomach through the anterior and posterior vagal trunks. Sympathetic fibres travel through the greater thoracic splanchnic nerves and coeliac plexus, generally reaching the stomach with its arteries. Visceral pain fibres commonly accompany sympathetic pathways.',
     lymphaticDrainage: 'Lymph follows the arteries. Vessels from the lesser curvature pass mainly to left and right gastric nodes; those from the fundus and upper greater curvature pass towards pancreaticosplenic nodes; and those from the lower greater curvature and pyloric region pass towards gastro-omental and pyloric nodes. These pathways ultimately drain mainly to the coeliac lymph nodes. The drainage is interconnected, so tumour spread may not follow a simple one-node sequence.',
     development: 'The stomach develops from the foregut. Unequal growth of its dorsal and ventral walls produces the greater and lesser curvatures. Rotation around its longitudinal axis moves the left surface anteriorly and the right surface posteriorly. Rotation around the anteroposterior axis also changes the position of the pylorus and cardiac end. The dorsal mesogastrium contributes to the greater omentum and the lesser sac; the ventral mesogastrium contributes to the lesser omentum and falciform ligament.',
@@ -70,6 +70,16 @@ export const anatomyAdditionalModules: Record<string, AnatomyModule> = {
           ['Left gastro-omental', 'Splenic artery', 'Upper greater curvature'],
           ['Right gastro-omental', 'Gastroduodenal artery', 'Lower greater curvature'],
           ['Short gastric', 'Splenic artery', 'Fundus and upper left part of stomach']
+        ]
+      },
+      {
+        title: 'Wall layers of the stomach',
+        headers: ['Layer', 'Main features', 'Function / note'],
+        rows: [
+          ['Mucosa', 'Simple columnar surface epithelium, gastric pits and glands', 'Secretion of mucus, acid, enzymes and hormones'],
+          ['Submucosa', 'Connective tissue containing vessels, lymphatics and submucosal nerve plexus', 'Supports the mucosa and allows it to form rugae'],
+          ['Muscularis externa', 'Inner oblique, middle circular and outer longitudinal layers', 'Mixing and propulsion of gastric contents'],
+          ['Serosa', 'Visceral peritoneum', 'Outer covering and continuity with peritoneal folds']
         ]
       },
       {
@@ -191,6 +201,7 @@ export const anatomyAdditionalModules: Record<string, AnatomyModule> = {
         'The coronary and triangular ligaments define the margins of the bare area.',
         'The lesser omentum connects the liver to the lesser curvature of the stomach and first part of the duodenum. Its free edge contains the portal triad.',
         'The functional right and left divisions are separated approximately by the plane from the gallbladder fossa to the inferior vena cava, rather than by the falciform ligament.',
+        'The right and left hepatic ducts unite to form the common hepatic duct. The cystic duct from the gallbladder joins it to form the common bile duct, which descends towards the second part of the duodenum.',
         'The liver is divided into eight commonly described functional segments, each with its own portal triad branches and biliary drainage.'
       ]
     },
@@ -206,8 +217,8 @@ export const anatomyAdditionalModules: Record<string, AnatomyModule> = {
         title: 'Structures at the porta hepatis',
         headers: ['Structure', 'Typical position', 'Direction'],
         rows: [
-          ['Hepatic duct / ducts', 'Anterior', 'Bile leaves the liver'],
-          ['Hepatic artery proper and branches', 'Anterior and usually left-sided in the triad', 'Arterial blood enters the liver'],
+          ['Right and left hepatic ducts', 'Anterior and to the right in the usual arrangement', 'Bile leaves the liver'],
+          ['Hepatic artery proper and branches', 'Anterior and to the left in the usual arrangement', 'Arterial blood enters the liver'],
           ['Portal vein and branches', 'Posterior', 'Portal blood enters the liver'],
           ['Lymphatics and autonomic nerves', 'Travel with the portal structures', 'Lymph and nerve fibres pass to and from the liver']
         ]
