@@ -827,13 +827,13 @@ export default function RemedyDetail() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowSettings(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[110]"
+              data-print-hide="" className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[110]"
             />
             <motion.div 
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              className="fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 z-[111] shadow-2xl rounded-t-[3rem] p-8 md:p-12"
+              data-print-hide="" className="fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-900 z-[111] shadow-2xl rounded-t-[3rem] p-8 md:p-12"
             >
               <div className="max-w-2xl mx-auto space-y-12">
                 <div className="flex items-center justify-between">
