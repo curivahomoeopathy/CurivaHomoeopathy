@@ -164,8 +164,9 @@ test('CI reports fresh full-tree and production-only npm audit results', () => {
 test('native progress is audience-partitioned and practitioner data never enters the student cloud document', () => {
   assert.match(nativeProgressSync, /progressStorageKey\(audience, 'completed-lessons'\)/);
   assert.match(nativeProgressSync, /if \(uid && audience === 'student'\)/);
-  assert.match(nativeAppEntry, /if \(nextUser && nextAudience === 'student'\) prepareNativeAccountProgress/);
-  assert.match(nativeAppEntry, /if \(!user \|\| audience !== 'student'\)/);
+  assert.match(nativeAppEntry, /if \(nextUser && persistedAudience === 'student'\) prepareNativeAccountProgress/);
+  assert.match(nativeAppEntry, /const \[audienceReady, setAudienceReady\] = useState\(false\)/);
+  assert.match(nativeAppEntry, /if \(!user \|\| !audienceReady \|\| audience !== 'student'\)/);
   assert.match(nativeAppEntry, /prepareNativeGuestProgress\(audience\)/);
   assert.match(nativeLearningApp, /curiva-native:\$\{workspaceAudience\}:\$\{key\}/);
 });
