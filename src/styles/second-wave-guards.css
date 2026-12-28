@@ -358,6 +358,7 @@
 
 }
 
+@layer components {
 /* Safe-area sizing wins over utility height/padding classes on the mobile dock. */
 @media (max-width: 767px) {
   .curiva-mobile-bottom-nav {
@@ -376,4 +377,5 @@
   .curiva-mobile-bottom-clearance {
     padding-bottom: calc(var(--curiva-mobile-dock-height) + var(--curiva-footer-clearance));
   }
+}
 }
