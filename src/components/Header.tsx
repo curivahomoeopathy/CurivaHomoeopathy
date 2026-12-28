@@ -134,7 +134,7 @@ export default function Header() {
           <Logo size="sm" />
         </Link>
 
-        <nav ref={desktopNavRef} className="ml-3 hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+        <nav ref={desktopNavRef} className="curiva-primary-nav ml-3 hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
           {navigationGroups.map((group) => {
             const Icon = navigationIcons[group.label];
             const active = isGroupActive(location.pathname, group);
@@ -170,7 +170,7 @@ export default function Header() {
                     {group.items.map((item) => (
                       <Link key={item.label} to={item.to} aria-current={location.pathname === item.to ? 'page' : undefined} className="group min-w-0 rounded-xl p-3 transition-colors hover:bg-bg-secondary">
                         <span className="flex items-center justify-between gap-2 text-sm font-semibold text-text-primary">
-                          <span>{item.label}</span><ChevronRight className="h-4 w-4 shrink-0 text-text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                          <span className="min-w-0 break-words">{item.label}</span><ChevronRight className="h-4 w-4 shrink-0 text-text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                         </span>
                         <span className="mt-1 block text-xs leading-relaxed text-text-secondary">{item.description}</span>
                       </Link>

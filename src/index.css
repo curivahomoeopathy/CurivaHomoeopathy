@@ -1135,12 +1135,30 @@ html {
   min-width: 0;
 }
 
+/* A global legacy rule gives every <nav> width: 100%. The header nav is a
+   flex-row item, so opt it out to keep its triggers and dropdown anchors sized
+   to their contents instead of squeezing the navigation into the header. */
+.curiva-primary-nav {
+  width: auto;
+  max-width: none;
+  flex: 0 0 auto;
+}
+
 .curiva-desktop-nav-panel {
+  box-sizing: border-box;
   z-index: var(--curiva-z-dropdown);
-  width: min(35rem, calc(100vw - 2rem));
+  width: min(36rem, calc(100vw - 2rem));
+  min-width: min(28rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
   max-height: calc(100dvh - var(--curiva-header-height) - 1.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Keep the final disclosure inside the viewport rather than off the right edge. */
+.curiva-primary-nav > div:last-child > .curiva-desktop-nav-panel {
+  right: 0;
+  left: auto;
 }
 
 .curiva-desktop-nav-panel[hidden],
