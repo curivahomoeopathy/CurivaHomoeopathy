@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import { CBDC_TOPIC_STUDY_DATABASE, TopicStudyDetail } from '../data/cbdc_topics_study_data';
 import { COMPLETE_SUBJECT_CURRICULUM_DATA, SUBJECT_ROUTE_MAPPINGS } from '../data/cbdc_subject_curriculum_data';
 import { materiaMedicaData } from '../data/materiaMedica';
@@ -1685,10 +1685,6 @@ export default function CbdcSyllabus() {
         description="Official NCH Competency-Based Dynamic Curriculum for BHMS 1st, 2nd, 3rd, and 4th Year Homoeopathic Materia Medica. Complete 251 remedies, teaching hours, dual paper structure, and exam blueprints."
         keywords="BHMS Syllabus, NCH Curriculum, Homoeopathic Materia Medica Syllabus, 1st BHMS remedies, 4th BHMS dual papers, NCH AYUSH guidelines, Materia Medica curriculum"
       />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
-        <Breadcrumbs />
-      </div>
 
       {/* ----------------------------------------------------
           1. HERO HEADER SECTION
