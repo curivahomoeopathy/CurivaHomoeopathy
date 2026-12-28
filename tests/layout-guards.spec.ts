@@ -72,10 +72,32 @@ async function assertControlsFit(page: import('@playwright/test').Page) {
       const clippedVertically = /(hidden|clip)/.test(style.overflowY)
         && element.scrollHeight > element.clientHeight + 2;
       const horizontalTextOverflow = element.scrollWidth > element.clientWidth + 2;
-      if (
-        rect.left < -1
+
+      // A control may sit outside the current viewport position inside an
+      // intentionally horizontally scrollable rail (for example, Anatomy
+      // section tabs). In that case the scroll container, not every child,
+      // must fit the viewport; the child remains reachable by scrolling.
+      let horizontalScrollRegion: HTMLElement | null = element.parentElement;
+      let hasUsableHorizontalScrollRegion = false;
+      while (horizontalScrollRegion && horizontalScrollRegion !== document.body) {
+        const regionStyle = getComputedStyle(horizontalScrollRegion);
+        if (
+          /(auto|scroll)/.test(regionStyle.overflowX)
+          && horizontalScrollRegion.scrollWidth > horizontalScrollRegion.clientWidth + 2
+        ) {
+          const regionRect = horizontalScrollRegion.getBoundingClientRect();
+          hasUsableHorizontalScrollRegion =
+            regionRect.left >= -1 && regionRect.right <= window.innerWidth + 1;
+          break;
+        }
+        horizontalScrollRegion = horizontalScrollRegion.parentElement;
+      }
+
+      const outsideViewport = rect.left < -1
         || rect.right > window.innerWidth + 1
-        || rect.width > window.innerWidth + 1
+        || rect.width > window.innerWidth + 1;
+      if (
+        (outsideViewport && !hasUsableHorizontalScrollRegion)
         || clippedVertically
         || horizontalTextOverflow
       ) {
