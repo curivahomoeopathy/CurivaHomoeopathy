@@ -113,18 +113,15 @@ test.describe('layout and reflow guards for key learning routes', () => {
     });
 
     test(`${route} reflows at 200 percent zoom and 320px without clipped controls`, async ({ page }) => {
+      // A 640 CSS-pixel viewport is the effective layout width of a
+      // 1280px desktop viewport at 200% browser zoom. CSS zoom is not used:
+      // it visually scales the DOM without changing Chromium's layout viewport.
       await page.setViewportSize({ width: 640, height: 900 });
       await openRoute(page, route);
-      await page.evaluate(() => {
-        document.documentElement.style.zoom = '200%';
-      });
       const zoomOverflow = await horizontalOverflow(page);
-      expect(zoomOverflow.document, `200% zoom overflow on ${route}`).toBeLessThanOrEqual(zoomOverflow.viewport + 1);
-      expect(await assertControlsFit(page), `clipped controls at 200% zoom on ${route}`).toEqual([]);
+      expect(zoomOverflow.document, `200% effective viewport overflow on ${route}`).toBeLessThanOrEqual(zoomOverflow.viewport + 1);
+      expect(await assertControlsFit(page), `clipped controls at 200% effective viewport on ${route}`).toEqual([]);
 
-      await page.evaluate(() => {
-        document.documentElement.style.zoom = '100%';
-      });
       await page.setViewportSize({ width: 320, height: 900 });
       const mobileOverflow = await horizontalOverflow(page);
       expect(mobileOverflow.document, `320px overflow on ${route}`).toBeLessThanOrEqual(320 + 1);
@@ -245,7 +242,7 @@ test('disease hash navigation opens only the active accordion and Back restores 
 
 test('learning sidebar mobile branch closes after browser Back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openRoute(page, '/anatomy/wrist-joint');
+  await openRoute(page, '/anatomy');
 
   const toggle = page.getByRole('button', { name: /Learning navigation/ });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
