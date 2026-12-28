@@ -431,8 +431,8 @@ export default function AnatomyTopicDetail() {
     return (
       <div className="py-12 text-center max-w-xl mx-auto space-y-4">
         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-        <h2 className="text-2xl font-bold text-text-primary">Competency Module Not Found</h2>
-        <p className="text-sm text-text-secondary">We couldn't locate the anatomy topic you're searching for. It might be in development or under a different code.</p>
+        <h2 className="text-2xl font-bold text-text-primary">Anatomy Topic Not Found</h2>
+        <p className="text-sm text-text-secondary">This topic is not available in the current library. Return to the Anatomy Library to choose another topic.</p>
         <Link to="/anatomy" className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-strong transition-all">
           <ArrowLeft className="w-4 h-4" /> Back to Anatomy Library
         </Link>
@@ -456,16 +456,16 @@ export default function AnatomyTopicDetail() {
   const tabs = [
     { id: 'overview', label: 'Overview & Facts', icon: Compass },
     { id: 'gross', label: 'Gross Anatomy', icon: Layout },
-    { id: 'clinical', label: 'Applied Clinical', icon: HeartPulse },
-    { id: 'viva', label: 'Vivas & PYQs', icon: FileText },
+    { id: 'clinical', label: 'Applied Anatomy', icon: HeartPulse },
+    { id: 'viva', label: 'Viva & Exam Practice', icon: FileText },
     { id: 'drawing', label: 'Illustration Blueprint', icon: PenTool },
   ] as const;
 
   return (
     <div className="relative pb-24" ref={detailContainerRef}>
       <SEO 
-        title={`${topicData.title} | 1st BHMS Anatomy Master Module`} 
-        description={`Syllabus-oriented notes for ${topicData.title} under NCH CBDC syllabus. Structured anatomical descriptions, applied pathology, mnemonics, and viva questions.`}
+        title={`${topicData.title} | Human Anatomy | Curiva Homoeopathy`} 
+        description={`Study ${topicData.title} with structured anatomical notes, important relations, applied anatomy, revision points and viva questions.`}
       />
 
       {/* Reading Progress Bar */}
@@ -489,7 +489,7 @@ export default function AnatomyTopicDetail() {
         <div className="flex items-center gap-3">
           <ShareButton 
             title={topicData.title} 
-            text={`1st BHMS Anatomy Master Module: ${topicData.title}`} 
+            text={`Human Anatomy: ${topicData.title}`} 
             variant="outline" 
             label="Share" 
           />
@@ -514,9 +514,11 @@ export default function AnatomyTopicDetail() {
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap gap-2 items-center">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/20 text-blue-300 border border-primary/30">
-                Syllabus Code: {topicData.nchCompetency.split(' - ')[0]}
-              </span>
+              {topicData.nchCompetency && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/20 text-blue-300 border border-primary/30">
+                  {topicData.nchCompetency.split(' - ')[0]}
+                </span>
+              )}
               <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-white/10 text-slate-200">
                 {topicData.bodyRegion}
               </span>
@@ -526,13 +528,15 @@ export default function AnatomyTopicDetail() {
               {topicData.title}
             </h1>
 
-            <p className="text-xs md:text-sm text-slate-300 italic font-serif">
-              "{topicData.introduction}"
+            <p className="text-sm md:text-base text-slate-300 leading-relaxed">
+              {topicData.introduction}
             </p>
 
-            <p className="text-[10px] text-slate-400">
-              <strong>NCH Syllabus Specification:</strong> {topicData.nchCompetency}
-            </p>
+            {topicData.nchCompetency && (
+              <p className="text-[10px] text-slate-400">
+                <strong>Curriculum reference:</strong> {topicData.nchCompetency}
+              </p>
+            )}
           </div>
 
           <div className="w-full md:w-auto flex flex-row md:flex-col gap-2 shrink-0 self-stretch md:self-center justify-between border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6 text-slate-300">
@@ -552,7 +556,7 @@ export default function AnatomyTopicDetail() {
               </span>
             </div>
             <div className="space-y-0.5 text-left">
-              <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Exam Rank</span>
+              <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Exam Focus</span>
               <span className="text-xs font-bold text-amber-300 flex items-center gap-0.5">
                 {topicData.importance}
               </span>
@@ -614,7 +618,7 @@ export default function AnatomyTopicDetail() {
                   <div className="bg-white dark:bg-zinc-950 border border-border rounded-[2rem] p-6 shadow-soft space-y-4">
                     <h3 className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
                       <Award className="w-4.5 h-4.5 text-blue-500" />
-                      What You'll Master (Learning Objectives)
+                      Learning Objectives
                     </h3>
                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {topicData.learningObjectives.map((obj, i) => (
@@ -1205,10 +1209,10 @@ export default function AnatomyTopicDetail() {
           <div className="bg-gradient-to-tr from-slate-900 to-indigo-950 text-white rounded-[2rem] p-5 border border-slate-800 shadow-xl space-y-3">
             <h5 className="text-xs font-bold text-blue-300 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              Syllabus Alignment
+              Study Context
             </h5>
             <p className="text-[11px] text-slate-300 leading-relaxed">
-              This module covers the <strong>{topicData.bodyRegion}</strong> subtopics requested in the latest National Commission for Homoeopathy (NCH) CBDC curriculum guide.
+              This module brings together the key structures, anatomical relations and applied points for the <strong>{topicData.bodyRegion}</strong> region.
             </p>
           </div>
         </div>
