@@ -75,6 +75,7 @@ test('shell layout tokens preserve container rhythm, sticky offsets and a define
   assert.match(styles, /--curiva-z-sticky-toc:/);
   assert.match(styles, /--curiva-z-header:/);
   assert.match(styles, /--curiva-z-dropdown:/);
+  assert.match(notice, /curiva-layout-notice/);
   assert.match(styles, /scroll-padding-top: calc\(var\(--curiva-header-height\)/);
   assert.match(styles, /\.curiva-desktop-nav-panel[\s\S]*max-height:/);
 });
@@ -92,6 +93,17 @@ test('sticky topic and clinical navigation clears the shared header and collapse
   assert.match(diseaseToc, /<details className="mb-6[\s\S]*lg:hidden/);
   assert.match(styles, /top: calc\(var\(--curiva-header-height\) \+ 1\.5rem\)/);
   assert.match(styles, /@media \(max-width: 1023px\)[\s\S]*\.curiva-sticky-panel[\s\S]*position: static/s);
+});
+test('disease data errors remain inside the shared shell with retry and fallback navigation', () => {
+  const diseasePage = read('../src/pages/DiseasePage.tsx');
+  const diseaseCategory = read('../src/pages/DiseaseCategoryPage.tsx');
+  for (const source of [diseasePage, diseaseCategory]) {
+    assert.match(source, /role="alert"/);
+    assert.match(source, /Technical details/);
+    assert.match(source, /Retry loading this (guide|section)/);
+  }
+  assert.match(diseasePage, /to="\/disease-hub"/);
+  assert.match(diseaseCategory, /to="\/disease-hub\/directory"/);
 });
 test('metadata labels, badges and values have wrapping behaviour on narrow layouts', () => {
   const glance = read('../src/components/disease-page/AtAGlance.tsx');

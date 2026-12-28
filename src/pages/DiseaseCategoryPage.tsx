@@ -63,9 +63,17 @@ const DiseaseCategoryPage: React.FC = () => {
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4 p-10 text-center" role="alert">
-        <p className="text-sm text-red-600">{loadError}</p>
-        <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white">Retry loading this system</button>
+      <div className="mx-auto max-w-3xl space-y-4 rounded-2xl border border-border bg-bg-secondary p-6 text-center sm:p-8" role="alert">
+        <h1 className="text-lg font-bold text-text-primary">This disease section could not be loaded</h1>
+        <p className="text-sm leading-6 text-text-secondary">Check your connection and try again, or return to the Disease Hub directory to choose another system.</p>
+        <details className="mx-auto max-w-2xl text-left">
+          <summary className="cursor-pointer text-xs font-semibold text-text-tertiary">Technical details</summary>
+          <p className="mt-2 break-words text-xs text-text-tertiary">{loadError}</p>
+        </details>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white">Retry loading this section</button>
+          <Link to="/disease-hub/directory" className="min-h-11 inline-flex items-center rounded-xl border border-border px-4 py-2 text-xs font-bold text-text-primary hover:bg-bg-primary">Return to Disease Directory</Link>
+        </div>
       </div>
     );
   }
