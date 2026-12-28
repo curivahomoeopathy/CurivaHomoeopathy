@@ -7,82 +7,36 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthButton from './AuthButton';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
+import { navigationGroups, type NavigationGroup } from '../navigation/navigationConfig';
 
-type MenuItem = { label: string; description: string; to: string };
-type NavigationGroup = {
-  label: string;
-  to: string;
-  icon: React.ComponentType<{ className?: string }>;
-  description: string;
-  items: MenuItem[];
+const navigationIcons: Record<NavigationGroup['label'], React.ComponentType<{ className?: string }>> = {
+  Learn: GraduationCap,
+  Practice: Brain,
+  Library,
+  Guidance: Stethoscope,
 };
 
-const navigation: NavigationGroup[] = [
-  {
-    label: 'Learn',
-    to: '/subjects',
-    icon: GraduationCap,
-    description: 'Follow your BHMS syllabus and continue where you left off.',
-    items: [
-      { label: 'All subjects', description: 'Browse the complete learning map', to: '/subjects' },
-      { label: 'BHMS years', description: 'Open your professional-year portal', to: '/student-resources' },
-      { label: 'My Study', description: 'Your personal study plan, saved progress and revision workspace', to: '/my-study' },
-      { label: 'Study toolkit', description: 'Explore Curiva’s study tools', to: '/study-toolkit' },
-      { label: 'Free books', description: 'Read curated learning resources', to: '/free-books' }
-    ]
-  },
-  {
-    label: 'Practice',
-    to: '/quizzes',
-    icon: Brain,
-    description: 'Build recall through questions, flashcards and exam preparation.',
-    items: [
-      { label: 'Question practice', description: 'Test understanding by subject', to: '/quizzes' },
-      { label: 'Exam Centre', description: 'Build timed papers and revise missed answers', to: '/exam-centre' },
-      { label: 'MCQ simulator', description: 'Prepare with exam-style questions', to: '/aiapget-mcq-simulator' },
-      { label: 'Flashcards', description: 'Review concepts with active recall', to: '/flashcards' },
-      { label: 'Visual study maps', description: 'See relationships between topics', to: '/visualization' }
-    ]
-  },
-  {
-    label: 'Library',
-    to: '/materia-medica',
-    icon: Library,
-    description: 'Search the reference library for study and health-education content.',
-    items: [
-      { label: 'Materia Medica', description: 'Explore remedy references and keynotes', to: '/materia-medica' },
-      { label: 'Repertory', description: 'Study rubrics and symptom relationships', to: '/repertory' },
-      { label: 'Public education', description: 'Read plain-language health guides', to: '/public-education' },
-      { label: 'My library', description: 'Return to saved learning resources', to: '/library' }
-    ]
-  },
-  {
-    label: 'Guidance',
-    to: '/about',
-    icon: Stethoscope,
-    description: 'Understand Curiva, its learning standards and support options.',
-    items: [
-      { label: 'About Curiva', description: 'Learn about the platform', to: '/about' },
-      { label: 'Learning support', description: 'Find answers and study guidance', to: '/faq' },
-      { label: 'Privacy', description: 'Review how account information is handled', to: '/privacy-policy' },
-      { label: 'Medical disclaimer', description: 'Read the educational-use boundary', to: '/disclaimer' }
-    ]
-  }
-];
-
-function isGroupActive(pathname: string, group: NavigationGroup) {
-  return pathname === group.to || group.items.some((item) => pathname === item.to);
+function getGroupId(label: string) {
+  return label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 
+function isRouteActive(pathname: string, route: string) {
+  return pathname === route || pathname.startsWith(`${route.replace(/\\/$/, '')}/`);
+}
+
+function isGroupActive(pathname: string, group: NavigationGroup) {
+  return isRouteActive(pathname, group.to) || group.items.some((item) => isRouteActive(pathname, item.to));
+}
 export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileGroup, setMobileGroup] = useState<string | null>('Learn');
+  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const mobileDialogRef = useRef<HTMLDivElement>(null);
+  const desktopNavRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -94,7 +48,32 @@ export default function Header() {
   useEffect(() => {
     setOpenMenu(null);
     setMobileOpen(false);
+    setMobileGroup(null);
   }, [location.pathname]);
+
+  // Desktop disclosure menus close on outside pointer/focus, Escape, or route changes.
+  useEffect(() => {
+    if (!openMenu) return;
+    const closeIfOutside = (target: EventTarget | null) => {
+      if (target instanceof Node && !desktopNavRef.current?.contains(target)) setOpenMenu(null);
+    };
+    const onPointerDown = (event: PointerEvent) => closeIfOutside(event.target);
+    const onFocusIn = (event: FocusEvent) => closeIfOutside(event.target);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const triggerId = `curiva-nav-trigger-${getGroupId(openMenu)}`;
+      setOpenMenu(null);
+      document.getElementById(triggerId)?.focus();
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openMenu]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -146,63 +125,60 @@ export default function Header() {
   };
 
   return (
-    <header className={`sticky top-0 z-[70] border-b transition-all duration-300 ${
+    <header className={`curiva-site-header sticky top-0 z-[var(--curiva-z-header)] border-b transition-all duration-300 ${
       scrolled ? 'border-border bg-bg-primary/92 shadow-sm backdrop-blur-xl' : 'border-transparent bg-bg-primary'
     }`}>
-      <div className="mx-auto flex min-h-[68px] max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="curiva-shell-container flex min-h-[var(--curiva-header-height)] items-center gap-3">
         <Link to="/" className="shrink-0" aria-label="Curiva home">
           <Logo size="sm" />
         </Link>
 
-        <nav className="ml-3 hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
-          {navigation.map((group) => {
-            const Icon = group.icon;
+        <nav ref={desktopNavRef} className="ml-3 hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+          {navigationGroups.map((group) => {
+            const Icon = navigationIcons[group.label];
             const active = isGroupActive(location.pathname, group);
             const expanded = openMenu === group.label;
+            const groupId = getGroupId(group.label);
+            const triggerId = `curiva-nav-trigger-${groupId}`;
+            const panelId = `curiva-nav-panel-${groupId}`;
             return (
-              <div
-                key={group.label}
-                className="relative"
-                onMouseEnter={() => setOpenMenu(group.label)}
-                onMouseLeave={() => setOpenMenu(null)}
-              >
-                <Link
-                  to={group.to}
-                  onFocus={() => setOpenMenu(group.label)}
-                  className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${
-                    active || expanded ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'
-                  }`}
+              <div key={group.label} className="relative">
+                <button
+                  id={triggerId}
+                  type="button"
+                  onClick={() => setOpenMenu(expanded ? null : group.label)}
+                  className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${active || expanded ? 'bg-primary/10 text-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'}`}
                   aria-expanded={expanded}
+                  aria-controls={panelId}
+                  aria-haspopup="true"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                   {group.label}
-                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
-                </Link>
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+                </button>
 
-                {expanded && (
-                  <div role="region" aria-label={`${group.label} menu`} className="absolute left-0 top-full mt-2 w-[560px] rounded-2xl border border-border bg-bg-primary p-5 shadow-2xl">
-                    <div className="mb-4 flex items-start gap-3 border-b border-border pb-4">
-                      <div className="rounded-xl bg-primary/10 p-2.5 text-primary"><Icon className="h-5 w-5" /></div>
-                      <div>
-                        <p className="font-bold text-text-primary">{group.label}</p>
-                        <p className="mt-0.5 text-sm text-text-secondary">{group.description}</p>
-                      </div>
+                <div id={panelId} hidden={!expanded} role="region" aria-labelledby={triggerId} className="curiva-desktop-nav-panel absolute left-0 top-full mt-2 rounded-2xl border border-border bg-bg-primary p-5 shadow-2xl">
+                  <div className="mb-4 flex items-start gap-3 border-b border-border pb-4">
+                    <div className="rounded-xl bg-primary/10 p-2.5 text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-text-primary">{group.label}</p>
+                      <p className="mt-0.5 text-sm text-text-secondary">{group.description}</p>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {group.items.map((item) => (
-                        <Link key={item.label} to={item.to} className="group rounded-xl p-3 transition-colors hover:bg-bg-secondary">
-                          <span className="flex items-center justify-between text-sm font-semibold text-text-primary">
-                            {item.label}<ChevronRight className="h-4 w-4 text-text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                          </span>
-                          <span className="mt-1 block text-xs leading-relaxed text-text-secondary">{item.description}</span>
-                        </Link>
-                      ))}
-                    </div>
-                    <Link to="/profile" className="mt-4 flex items-center justify-between rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90">
-                      Continue learning <Sparkles className="h-4 w-4" />
-                    </Link>
                   </div>
-                )}
+                  <div className="grid grid-cols-2 gap-2">
+                    {group.items.map((item) => (
+                      <Link key={item.label} to={item.to} aria-current={location.pathname === item.to ? 'page' : undefined} className="group min-w-0 rounded-xl p-3 transition-colors hover:bg-bg-secondary">
+                        <span className="flex items-center justify-between gap-2 text-sm font-semibold text-text-primary">
+                          <span>{item.label}</span><ChevronRight className="h-4 w-4 shrink-0 text-text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                        </span>
+                        <span className="mt-1 block text-xs leading-relaxed text-text-secondary">{item.description}</span>
+                      </Link>
+                    ))}
+                  </div>
+                  <Link to={group.to} aria-current={location.pathname === group.to ? 'page' : undefined} className="mt-4 flex items-center justify-between rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90">
+                    Open {group.label} <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             );
           })}
@@ -233,13 +209,16 @@ export default function Header() {
           onClick={() => setMobileOpen(true)}
           aria-label="Open navigation menu"
           aria-expanded={mobileOpen}
+          aria-controls="curiva-mobile-navigation"
         >
           <Menu className="h-6 w-6" />
         </button>
       </div>
 
       {mobileOpen && (
-        <div ref={mobileDialogRef} className="fixed inset-0 z-[90] bg-bg-primary lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <>
+          <div className="fixed inset-0 z-[var(--curiva-z-backdrop)] bg-slate-950/45 lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+          <div ref={mobileDialogRef} id="curiva-mobile-navigation" tabIndex={-1} className="fixed inset-y-0 right-0 z-[var(--curiva-z-drawer)] flex h-[100dvh] w-[min(100vw,26rem)] flex-col border-l border-border bg-bg-primary shadow-2xl lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div className="flex h-full flex-col">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <Logo size="sm" />
@@ -267,7 +246,7 @@ export default function Header() {
                 <Sparkles className="h-5 w-5" />
               </Link>
               <div className="space-y-2">
-                {navigation.map((group) => {
+                {navigationGroups.map((group) => {
                   const Icon = group.icon;
                   const expanded = mobileGroup === group.label;
                   return (
@@ -277,21 +256,20 @@ export default function Header() {
                         onClick={() => setMobileGroup(expanded ? null : group.label)}
                         className="flex w-full items-center justify-between p-4 text-left"
                         aria-expanded={expanded}
+                        aria-controls={`curiva-mobile-panel-${getGroupId(group.label)}`}
                       >
                         <span className="flex items-center gap-3 font-bold text-text-primary"><Icon className="h-5 w-5 text-primary" />{group.label}</span>
                         <ChevronDown className={`h-5 w-5 transition-transform ${expanded ? 'rotate-180' : ''}`} />
                       </button>
-                      {expanded && (
-                        <div className="border-t border-border bg-bg-secondary p-2">
-                          <Link to={group.to} className="mb-1 block rounded-xl px-3 py-2 text-sm font-semibold text-primary">Open {group.label}</Link>
+                      <div id={`curiva-mobile-panel-${getGroupId(group.label)}`} hidden={!expanded} className="border-t border-border bg-bg-secondary p-2">
+                          <Link to={group.to} aria-current={location.pathname === group.to ? 'page' : undefined} onClick={() => setMobileOpen(false)} className="mb-1 block rounded-xl px-3 py-2 text-sm font-semibold text-primary">Open {group.label}</Link>
                           {group.items.map((item) => (
-                            <Link key={item.label} to={item.to} className="block rounded-xl px-3 py-3 hover:bg-bg-primary">
+                            <Link key={item.label} to={item.to} aria-current={location.pathname === item.to ? 'page' : undefined} onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-3 hover:bg-bg-primary">
                               <span className="block text-sm font-semibold text-text-primary">{item.label}</span>
                               <span className="mt-0.5 block text-xs text-text-secondary">{item.description}</span>
                             </Link>
                           ))}
-                        </div>
-                      )}
+                      </div>
                     </section>
                   );
                 })}
@@ -303,6 +281,7 @@ export default function Header() {
             </div>
           </div>
         </div>
+        </>
       )}
     </header>
   );
