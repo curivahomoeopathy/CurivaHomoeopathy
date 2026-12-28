@@ -136,10 +136,15 @@ export default function AnatomyLibrary() {
   const enrichedTopics = useMemo(() => {
     return ALL_TOPICS.map(t => {
       const details = getAnatomyModule(t.id);
+      if (!details) {
+        throw new Error(`Anatomy topic "${t.id}" has no dedicated learning module.`);
+      }
       return {
         ...t,
-        ...(details ? { difficulty: details.difficulty, importance: details.importance, studyTime: details.studyTime } : { difficulty: 'Medium', importance: '⭐ Concept Based', studyTime: 'To be reviewed' }),
-        importanceRaw: (details?.importance || '⭐ Concept Based').replace('⭐ ', '')
+        difficulty: details.difficulty,
+        importance: details.importance,
+        studyTime: details.studyTime,
+        importanceRaw: details.importance.replace('⭐ ', '')
       };
     });
   }, []);
