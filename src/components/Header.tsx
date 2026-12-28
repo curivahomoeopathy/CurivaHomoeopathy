@@ -216,10 +216,23 @@ export default function Header() {
         </button>
       </div>
 
-      {mobileOpen && (
-        <>
-          <div className="fixed inset-0 z-[var(--curiva-z-backdrop)] bg-slate-950/45 lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden="true" />
-          <div ref={mobileDialogRef} id="curiva-mobile-navigation" tabIndex={-1} className="fixed inset-y-0 right-0 z-[var(--curiva-z-drawer)] flex h-[100dvh] w-[min(100vw,26rem)] flex-col border-l border-border bg-bg-primary shadow-2xl lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <>
+        <div
+          hidden={!mobileOpen}
+          className={mobileOpen ? "fixed inset-0 z-[var(--curiva-z-backdrop)] bg-slate-950/45 lg:hidden" : "hidden"}
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+        <div
+          hidden={!mobileOpen}
+          ref={mobileDialogRef}
+          id="curiva-mobile-navigation"
+          tabIndex={-1}
+          className={mobileOpen ? "fixed inset-y-0 right-0 z-[var(--curiva-z-drawer)] flex h-[100dvh] w-[min(100vw,26rem)] flex-col border-l border-border bg-bg-primary shadow-2xl lg:hidden" : "hidden"}
+          role="dialog"
+          aria-modal={mobileOpen}
+          aria-label="Navigation menu"
+        >
           <div className="flex h-full flex-col">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <Logo size="sm" />
@@ -282,8 +295,7 @@ export default function Header() {
             </div>
           </div>
         </div>
-        </>
-      )}
+      </>
     </header>
   );
 }
