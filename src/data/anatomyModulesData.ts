@@ -1,3 +1,5 @@
+import { anatomyAdditionalModules } from './anatomyAdditionalModules';
+
 export interface AnatomyModule {
   id: string;
   title: string;
@@ -110,7 +112,7 @@ export const anatomyModules: Record<string, AnatomyModule> = {
       clinicalImportance: "The most commonly fractured bone in the human body, typically at the junction of its medial two-thirds and lateral one-third.",
       oneLineRevision: "Clavicle is the only horizontal long bone without a medullary cavity that ossifies in membrane."
     },
-    introduction: "Welcome to your first bone of the upper limb! The clavicle is commonly known as the collar bone. It is an extremely interesting bone because it breaks many standard rules of long bones. Let's explore its anatomy step-by-step so you can ace your spotting exams and viva voce easily.",
+    introduction: "The clavicle forms the only bony link between the upper limb and the trunk. Its curved shaft, subcutaneous position and muscle attachments help explain why it is commonly fractured and how the fragments are displaced.",
     definitionText: "The clavicle is a doubly curved, horizontal long bone. It connects the acromion of the scapula laterally to the manubrium sterni medially, forming the only bony bridge between the upper limb and the axial skeleton.",
     grossAnatomy: {
       parts: [
@@ -238,7 +240,7 @@ export const anatomyModules: Record<string, AnatomyModule> = {
       clinicalImportance: "The surgical neck is related to the axillary nerve, the radial groove to the radial nerve, and the medial epicondyle to the ulnar nerve. Damage to these sites leads to specific palsies.",
       oneLineRevision: "The humerus articulates with the scapula glenoid cavity proximally, and the radius and ulna distally."
     },
-    introduction: "Let's study the humerus, the major bone of your upper arm! This bone is highly favoured by examiners for both osteology viva and theory exams. It has three highly critical nerve relations that you must memorize for your clinical years. Let's make it super simple.",
+    introduction: "The humerus forms the skeleton of the arm. It articulates with the scapula at the shoulder and with the radius and ulna at the elbow. Its relations to the axillary, radial and ulnar nerves are important when studying fractures and nerve injuries.",
     definitionText: "The humerus is a typical long bone consisting of an upper end, a shaft, and a lower end. It articulates with the glenoid cavity of the scapula to form the shoulder joint, and with the head of the radius and trochlear notch of the ulna to form the elbow joint.",
     grossAnatomy: {
       parts: [
@@ -367,7 +369,7 @@ export const anatomyModules: Record<string, AnatomyModule> = {
       clinicalImportance: "Highly prone to carcinomas (breast cancer). Cancer cells easily spread through lymphatic pathways, primarily to axillary lymph nodes.",
       oneLineRevision: "Mammary gland is a modified apocrine sweat gland whose lymphatics drain 75% into the axillary lymph nodes."
     },
-    introduction: "Now we arrive at one of the most high-yielding essays (Long Answer Questions) in the First BHMS Anatomy exam! The mammary gland (breast) is a clinical masterpiece. You can be 100% sure that either its lymphatic drainage or a full question on the breast will appear in your university theory paper. Let's make sure you get 10/10 marks on this.",
+    introduction: "The mammary gland lies within the superficial fascia of the pectoral region. Its lobes, ducts, suspensory ligaments and lymphatic drainage are important for understanding breast examination and the anatomical routes through which disease may spread.",
     definitionText: "The mammary gland is an accessory organ of the female reproductive system. It is a modified apocrine sweat gland situated in the superficial fascia of the anterior chest wall. It is present in both sexes, but is rudimentary in males and well-developed in females after puberty.",
     grossAnatomy: {
       parts: [
@@ -495,7 +497,7 @@ export const anatomyModules: Record<string, AnatomyModule> = {
       clinicalImportance: "Highly vulnerable to birth injuries, motor vehicle accidents, and compression, leading to Erb's Palsy or Klumpke's Palsy.",
       oneLineRevision: "Brachial Plexus is structured as: Roots (5) -> Trunks (3) -> Divisions (6) -> Cords (3) -> Branches."
     },
-    introduction: "Welcome to one of the most fundamental topics in neuroanatomy! The brachial plexus can seem incredibly complicated with all its criss-crossing nerve fibers, but once you learn its structured layout (Roots, Trunks, Divisions, Cords, Branches), it becomes as easy as drawing a train map. Let's master it together.",
+    introduction: "The brachial plexus is formed by the anterior rami of C5 to T1. Following its roots, trunks, divisions, cords and terminal branches in sequence makes the arrangement easier to understand and helps relate nerve injuries to changes in movement and sensation.",
     definitionText: "The brachial plexus is a somatic nerve plexus that provides sensory and motor innervation to the upper extremity. It is formed by the union of ventral rami of spinal nerves C5, C6, C7, C8, and T1.",
     grossAnatomy: {
       parts: [
@@ -602,16 +604,17 @@ export const anatomyModules: Record<string, AnatomyModule> = {
       { type: "Clinical Illustration", title: "Erb's Palsy vs. Klumpke's Deformities", description: "Comparative line art illustrating 'Policeman's tip hand' position and 'Claw Hand' fingers." }
     ]
   }
+  ...anatomyAdditionalModules,
 };
 
-export function getAnatomyModule(id: string): AnatomyModule {
+export function getAnatomyModule(id: string): AnatomyModule | null {
   if (anatomyModules[id]) {
     return anatomyModules[id];
   }
   return generateDynamicModule(id);
 }
 
-function generateDynamicModule(id: string): AnatomyModule {
+function generateDynamicModule(id: string): AnatomyModule | null {
   // Database of fallback high-yield anatomy modules
   const fallbacks: Record<string, Partial<AnatomyModule>> = {
     "abdomen-overview": {
@@ -629,7 +632,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Site of various abdominal surgeries and clinical examinations.",
         oneLineRevision: "Abdomen is divided into 9 regions by two vertical and two horizontal planes."
       },
-      introduction: "Welcome to the study of the Abdomen! This region contains the majority of the digestive system and is divided into specific regions for clinical precision.",
+      introduction: "The abdomen extends from the diaphragm to the pelvic inlet and contains much of the digestive system, along with parts of the urinary and reproductive systems. Its regions and quadrants provide a shared framework for describing organ position and clinical findings.",
       definitionText: "The abdomen is a large body cavity containing most of the viscera. It is bounded superiorly by the diaphragm and inferiorly by the pelvic inlet.",
       grossAnatomy: {
         parts: ["9 Regions: Right/Left Hypochondrium, Epigastrium, Right/Left Lumbar, Umbilical, Right/Left Iliac, Hypogastrium.", "4 Quadrants: Upper Right, Upper Left, Lower Right, Lower Left."],
@@ -667,7 +670,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Site for surgical incisions (e.g., Laparotomy).",
         oneLineRevision: "Layers: Skin, Fascia (Camper/Scarpa), Muscles (External/Internal Oblique, Transversus), Transversalis Fascia."
       },
-      introduction: "The anterior abdominal wall is a multilayered structure that provides protection and mobility to the abdominal contents.",
+      introduction: "The anterior abdominal wall protects the abdominal viscera while allowing movement of the trunk and changes in intra-abdominal pressure. Its muscle layers, aponeuroses and fascial planes also explain the position of common abdominal incisions and hernias.",
       definitionText: "The anterior abdominal wall is composed of skin, superficial fascia, muscles, and deep fascia. It is bounded by the rib cage above and the pelvic bones below.",
       grossAnatomy: {
         parts: ["Skin", "Superficial Fascia: Fatty layer (Camper's) and Membranous layer (Scarpa's).", "Muscles: External Oblique, Internal Oblique, Transversus Abdominis, Rectus Abdominis.", "Fascia Transversalis", "Extraperitoneal fat", "Parietal Peritoneum"],
@@ -705,7 +708,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Essential for understanding gait and orthopedic pathologies.",
         oneLineRevision: "Lower limb consists of hip, thigh, leg, and foot regions."
       },
-      introduction: "The lower limb is built for stability and locomotion, contrasting with the upper limb's specialization for mobility and precision.",
+      introduction: "The lower limb is adapted for weight-bearing, balance and locomotion. Its bones and joints provide support, while its muscles and arches help absorb impact and produce efficient movement during standing and walking.",
       definitionText: "The lower limb is the part of the body extending from the hip to the toes. It is divided into the gluteal region, thigh, leg, and foot.",
       grossAnatomy: {
         parts: ["Gluteal region", "Thigh (femoral region)", "Leg (crural region)", "Foot (pedal region)"],
@@ -743,7 +746,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Fractures of the neck of the femur are common in the elderly.",
         oneLineRevision: "Femur features a head, neck, two trochanters, a shaft with linea aspera, and two condyles."
       },
-      introduction: "The femur is the pillar of the lower limb. Understanding its anatomy is crucial for orthopedics and traumatology.",
+      introduction: "The femur is the main weight-bearing bone of the thigh. Its upper end forms the hip joint, its lower end contributes to the knee joint, and its shaft provides extensive attachment for muscles that move and stabilise the lower limb.",
       definitionText: "The femur is a typical long bone with an upper end, a shaft, and a lower end. It articulates with the acetabulum of the hip bone and the tibia and patella.",
       grossAnatomy: {
         parts: ["Upper End: Head, Neck, Greater Trochanter, Lesser Trochanter.", "Shaft: Linea aspera on the posterior surface.", "Lower End: Medial Condyle, Lateral Condyle, Intercondylar Fossa."],
@@ -781,7 +784,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Site of the most common abdominal wall hernias.",
         oneLineRevision: "Boundaries: Anterior (External Oblique), Posterior (Fascia Transversalis), Roof (Arching fibers), Floor (Inguinal Ligament)."
       },
-      introduction: "The inguinal canal is a critical region for understanding abdominal hernias. It represents a potential weakness in the abdominal wall.",
+      introduction: "The inguinal canal is an oblique passage through the lower part of the anterior abdominal wall. Its walls, rings and contents are essential for understanding the passage of the spermatic cord or round ligament and the anatomy of inguinal hernias.",
       definitionText: "The inguinal canal is a 4cm long oblique passage directed downwards, forwards, and medially. It extends from the deep inguinal ring to the superficial inguinal ring.",
       grossAnatomy: {
         parts: ["Anterior wall: Skin, superficial fascia, and external oblique aponeurosis.", "Posterior wall: Fascia transversalis and conjoint tendon (medially).", "Roof: Arching fibers of internal oblique and transversus abdominis.", "Floor: Inguinal ligament and lacunar ligament (medially)."],
@@ -819,7 +822,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Common site of osteoarthritis and femoral neck fractures.",
         oneLineRevision: "Articulates head of femur with acetabulum; stabilized by Iliofemoral, Ischiofemoral, and Pubofemoral ligaments."
       },
-      introduction: "The hip joint is designed for stability and weight-bearing. It is one of the most important joints for understanding human locomotion.",
+      introduction: "The hip joint transfers body weight from the trunk to the lower limb while allowing movement in several planes. Its deep socket, strong capsule and ligaments provide stability, while the blood supply of the femoral head is important in fractures and avascular necrosis.",
       definitionText: "The hip joint is the articulation between the hemispherical head of the femur and the cup-shaped acetabulum of the hip bone.",
       grossAnatomy: {
         parts: ["Articular surfaces: Head of femur (covered with hyaline cartilage except at fovea) and Acetabulum (lunate surface).", "Capsule: Strong and dense, attached to the acetabular labrum and intertrochanteric line."],
@@ -857,7 +860,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Highly prone to sports injuries (ACL/MCL/Meniscal tears).",
         oneLineRevision: "Involves Femoro-tibial and Femoro-patellar articulations; contains ACL, PCL, MCL, LCL, and Menisci."
       },
-      introduction: "The knee joint is the largest and most complex joint in the body. Its stability depends largely on ligaments and surrounding muscles.",
+      introduction: "The knee is a large synovial joint that combines stability with movement during standing, walking and running. Its articular surfaces, menisci, capsule and ligaments work together to guide movement and resist unwanted displacement.",
       definitionText: "The knee joint is a compound synovial joint. It acts primarily as a hinge but allows some degree of rotation during final stages of extension.",
       grossAnatomy: {
         parts: ["Articular surfaces: Condyles of femur, Condyles of tibia, Posterior surface of patella.", "Intracapsular structures: Anterior and Posterior Cruciate Ligaments (ACL, PCL); Medial and Lateral Menisci."],
@@ -899,7 +902,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "The pectoral muscles are key surgical landmarks during radical mastectomy.",
         oneLineRevision: "Pectoral region features Pectoralis Major, Pectoralis Minor, and Clavipectoral Fascia."
       },
-      introduction: "Let's review the Pectoral Region! This region covers the anterior thoracic wall and is highly relevant to both shoulder movements and breast clinical examinations.",
+      introduction: "The pectoral region contains the muscles and fascia on the anterior chest wall that connect the upper limb to the trunk. Its anatomy also provides the surface and deep relations of the mammary gland and the structures entering the axilla.",
       definitionText: "The pectoral region is the area on the anterior thoracic chest wall. It is dominated by Pectoralis Major, Pectoralis Minor, and the clavipectoral fascia, providing support and leverage for upper limb movements.",
       grossAnatomy: {
         parts: [
@@ -1012,7 +1015,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Axillary lymph nodes are the primary filters for breast cancer metastasis.",
         oneLineRevision: "Axilla has an apex, base, four walls, and contains the axillary sheath and lymph nodes."
       },
-      introduction: "The axilla (armpit) is a major vascular gateway. It is shaped like a pyramid with truncated corners. Let's master its walls and contents perfectly for your practical spotting exam.",
+      introduction: "The axilla is a pyramidal space between the upper limb and thoracic wall. It provides a passage for the axillary vessels, brachial plexus and lymph nodes, so its boundaries and contents should be studied together.",
       definitionText: "The axilla is a truncated four-sided pyramidal space. It conducts the major nerves of the brachial plexus and the axillary blood vessels from the root of the neck down into the arm.",
       grossAnatomy: {
         parts: [
@@ -1131,7 +1134,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Site of shoulder blade winging and rotator cuff attachments.",
         oneLineRevision: "Scapula is a flat bone with 2 surfaces, 3 borders, 3 angles, and 3 processes."
       },
-      introduction: "Let's study the Scapula! This flat bone is a mechanical masterpiece, facilitating a vast range of arm movements. It is highly valued in viva exams.",
+      introduction: "The scapula provides the glenoid surface for the shoulder joint and extensive attachment for muscles that control the shoulder girdle. Its borders, angles, processes and muscle attachments help explain the wide range of movements at the shoulder.",
       definitionText: "The scapula is a large, flat triangular bone on the posterolateral thoracic wall, articulating with the humerus at the glenoid joint and clavicle at the acromion process.",
       grossAnatomy: {
         parts: [
@@ -1245,7 +1248,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Highly unstable. It is the most commonly dislocated joint in the body, typically in an antero-inferior direction.",
         oneLineRevision: "Shoulder joint has a large head of humerus in a shallow glenoid cavity, stabilized by the SITS rotator cuff."
       },
-      introduction: "Welcome to the shoulder joint! It is the most mobile joint in your body, but this mobility comes at the cost of stability. It is a classic 10-mark essay question in your university papers. Let's make it easy to write.",
+      introduction: "The shoulder joint is a highly mobile ball-and-socket joint formed by the head of the humerus and the glenoid cavity of the scapula. Its stability depends on the labrum, capsule, ligaments and surrounding muscles, particularly the rotator cuff.",
       definitionText: "The shoulder joint is a synovial joint of the ball-and-socket variety, formed by the articulation of the glenoid cavity of the scapula with the head of the humerus.",
       grossAnatomy: {
         parts: [
@@ -1363,7 +1366,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "The primary site for venepuncture (intravenous access) and blood pressure measurement.",
         oneLineRevision: "Cubital Fossa is a triangle at the elbow containing Median nerve, Brachial artery, Biceps tendon, and Radial nerve."
       },
-      introduction: "Welcome to the Cubital Fossa! This triangular space is a massive favorite of practical examiners. You must learn the exact order of contents from medial to lateral.",
+      introduction: "The cubital fossa is the triangular depression on the front of the elbow. It contains the distal brachial artery, median nerve and biceps tendon, while the superficial veins of the region are commonly used for venepuncture.",
       definitionText: "The cubital fossa is an anatomical triangular space in front of the elbow joint, acting as a gateway for neurovascular structures passing to the forearm and hand.",
       grossAnatomy: {
         parts: [
@@ -1476,7 +1479,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Subject to Colles' fracture at its distal end.",
         oneLineRevision: "Radius is the lateral bone of the forearm, featuring a disc-like head proximally and a styloid process distally."
       },
-      introduction: "The radius is the lateral bone of the forearm. Let's study its anatomy and attachments.",
+      introduction: "The radius is the lateral bone of the forearm in the anatomical position. It rotates around the ulna during pronation and supination and forms the main bony connection between the forearm and the carpal bones at the wrist.",
       definitionText: "The radius is a typical long bone of the forearm, articulating with the humerus capitulum, the ulna, and the carpal bones (scaphoid and lunate).",
       grossAnatomy: {
         parts: ["Upper End: Disc-shaped head, neck, and radial tuberosity.", "Shaft: Has three borders (interosseous is sharpest) and three surfaces.", "Lower End: Widened, has a styloid process laterally and ulnar notch medially."],
@@ -1518,7 +1521,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Fractures of olecranon process; Madelung's deformity.",
         oneLineRevision: "Ulna is the medial stabilizing bone of the forearm with a hook-like proximal end."
       },
-      introduction: "The ulna is the medial long bone of the forearm, acting as the stabilizer. Let's look at its unique anatomy.",
+      introduction: "The ulna forms the medial part of the forearm skeleton in the anatomical position. Its trochlear notch creates a stable hinge with the humerus, while its shaft and distal end provide attachment and support for structures involved in forearm and wrist movement.",
       definitionText: "The ulna is a typical long bone lying medial to the radius, featuring a hook-like proximal end that articulates with the trochlea of the humerus.",
       grossAnatomy: {
         parts: ["Upper End: Olecranon process (forms elbow tip), coronoid process, and trochlear notch.", "Shaft: Has three borders and three surfaces.", "Lower End: Has a small head and a styloid process."],
@@ -1556,7 +1559,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Scaphoid fracture (risk of avascular necrosis) and Carpal Tunnel Syndrome.",
         oneLineRevision: "Eight carpal bones arranged in proximal and distal rows of four."
       },
-      introduction: "Let's learn the carpal bones of the wrist! They are laid out in two rows of four. Let's memorize them with a standard clinical mnemonic.",
+      introduction: "The eight carpal bones are arranged in proximal and distal rows. Their arrangement, articulations and ligamentous supports allow the wrist to combine mobility with stability during gripping and fine hand movements.",
       definitionText: "The carpal bones are 8 short bones arranged in a proximal row (lateral to medial) and a distal row (lateral to medial), forming the carpal skeleton.",
       grossAnatomy: {
         parts: ["Proximal Row: Scaphoid, Lunate, Triquetrum, Pisiform.", "Distal Row: Trapezium, Trapezoid, Capitate, Hamate."],
@@ -1594,7 +1597,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Pulled elbow (subluxation of radial head), carrying angle.",
         oneLineRevision: "Hinge synovial joint between humerus trochlea/capitulum and ulna/radius."
       },
-      introduction: "Let's study the Elbow Joint, the hinge of your forearm! It allows smooth flexion and extension.",
+      introduction: "The elbow complex includes the humeroulnar, humeroradial and proximal radioulnar articulations. Together they permit flexion, extension, pronation and supination while maintaining a stable connection between the arm and forearm.",
       definitionText: "The elbow joint is a uniaxial hinge synovial joint connecting the distal humerus to the proximal ends of the radius and ulna.",
       grossAnatomy: {
         parts: ["Bones: Humerus, Radius, Ulna.", "Ligaments: Radial collateral, Ulnar collateral, and Anular ligament (which keeps radial head in place)."],
@@ -1632,7 +1635,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Wrist sprains, wrist drop.",
         oneLineRevision: "Ellipsoid synovial joint between radius/articular disc and scaphoid/lunate/triquetrum."
       },
-      introduction: "Let's study the Wrist Joint! It is the key to hand orientation and dexterity.",
+      introduction: "The wrist joint connects the forearm to the proximal carpal row. Its articular surfaces and supporting ligaments allow flexion, extension, abduction and adduction, while the distal radioulnar joint contributes to pronation and supination.",
       definitionText: "The wrist joint is an ellipsoid synovial joint connecting the distal forearm to the proximal carpal row.",
       grossAnatomy: {
         parts: ["Articular Surfaces: Lower end of radius and articular disc of inferior radioulnar joint proximally; scaphoid, lunate, and triquetrum distally.", "Ligaments: Palmar and dorsal radiocarpal, ulnar and radial collateral ligaments."],
@@ -1670,7 +1673,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Collateral circulation, aneurysm.",
         oneLineRevision: "Continuation of subclavian artery at outer border of 1st rib, ending at lower border of teres major."
       },
-      introduction: "Let's study the Axillary Artery! This artery is divided into three parts by the pectoralis minor muscle.",
+      introduction: "The axillary artery is the continuation of the subclavian artery beyond the lateral border of the first rib. Pectoralis minor divides it into three parts, and its branches supply the axilla, shoulder region and upper limb.",
       definitionText: "The axillary artery is the continuation of the subclavian artery, beginning at the outer border of the first rib and ending at the lower border of teres major, where it becomes the brachial artery.",
       grossAnatomy: {
         parts: ["First Part: Proximal to pectoralis minor. Has 1 branch.", "Second Part: Deep to pectoralis minor. Has 2 branches.", "Third Part: Distal to pectoralis minor. Has 3 branches."],
@@ -1708,7 +1711,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "The nerve of precision, vulnerable to Carpal Tunnel Syndrome.",
         oneLineRevision: "Formed by medial and lateral roots of brachial plexus, runs down center of forearm."
       },
-      introduction: "Let's study the Median Nerve, known as the 'Labourer's Nerve' or 'Nerve of Precision'.",
+      introduction: "The median nerve is formed by lateral and medial roots from the brachial plexus. It passes through the arm and forearm before entering the hand through the carpal tunnel, supplying most forearm flexors and important muscles of the thumb.",
       definitionText: "The median nerve is a major mixed nerve formed by the union of the lateral root (from lateral cord) and medial root (from medial cord) of the brachial plexus.",
       grossAnatomy: {
         parts: ["Arm Course: Travels lateral to brachial artery, then crosses anteriorly to lie medially in the cubital fossa.", "Forearm Course: Passes between two heads of pronator teres, travels down between FDS and FDP.", "Hand Course: Enters hand through carpal tunnel, supplying the thenar muscles and lateral 2.5 lumbricals."],
@@ -1746,7 +1749,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Vulnerable behind medial epicondyle; causes claw hand.",
         oneLineRevision: "Arises from medial cord of brachial plexus, passes behind medial epicondyle to hand."
       },
-      introduction: "Let's study the Ulnar Nerve! It is the key to musical instrument mastery because it controls fine finger movements.",
+      introduction: "The ulnar nerve arises from the medial cord of the brachial plexus and passes behind the medial epicondyle before entering the forearm. It supplies many intrinsic muscles of the hand, which makes its course and injury patterns particularly important.",
       definitionText: "The ulnar nerve is a major mixed nerve arising from the medial cord of the brachial plexus (C8-T1, with a frequent contribution from C7).",
       grossAnatomy: {
         parts: ["Arm Course: Descends medially, pierces medial intermuscular septum, and passes behind the medial epicondyle.", "Forearm Course: Enters forearm between two heads of FCU, runs down medial side.", "Hand Course: Enters hand superficial to flexor retinaculum via Guyon's canal."],
@@ -1784,7 +1787,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Vulnerable in spiral groove; causes Wrist Drop.",
         oneLineRevision: "Continuation of posterior cord of brachial plexus, runs in spiral groove."
       },
-      introduction: "Let's study the Radial Nerve, the key to extending your arm, wrist, and fingers!",
+      introduction: "The radial nerve is the continuation of the posterior cord of the brachial plexus. It passes through the posterior arm near the humerus and supplies the extensor compartments of the arm and forearm, so injury may affect elbow, wrist and finger extension.",
       definitionText: "The radial nerve is the largest branch of the brachial plexus, arising as the continuation of the posterior cord (C5 to T1).",
       grossAnatomy: {
         parts: ["Arm Course: Passes posteriorly through the triangular space, then spirals down the spiral groove of the humerus.", "Forearm Course: Pierces the lateral intermuscular septum, enters cubital fossa, and divides into superficial (sensory) and deep (motor - posterior interosseous) branches."],
@@ -1822,7 +1825,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: "Site of venepuncture.",
         oneLineRevision: "Triangular space in front of elbow containing median nerve, brachial artery, biceps tendon, and radial nerve."
       },
-      introduction: "A quick summary of the cubital fossa.",
+      introduction: "The cubital fossa is a triangular space in front of the elbow. Its boundaries, floor, roof and contents are important for understanding venepuncture, arterial palpation and the course of the median and radial nerves.",
       definitionText: "Triangular depression in front of the elbow joint.",
       grossAnatomy: {
         parts: ["Boundaries: Brachioradialis laterally, pronator teres medially.", "Contents: Median nerve, brachial artery, biceps tendon, radial nerve."],
@@ -1860,7 +1863,7 @@ function generateDynamicModule(id: string): AnatomyModule {
         clinicalImportance: " Dupuytren's contracture.",
         oneLineRevision: "Triangular thickened deep fascia of palm, continuous with palmaris longus."
       },
-      introduction: "Let's study the Palmar Aponeurosis, the protective shield of your palm!",
+      introduction: "The palmar aponeurosis is a strong triangular thickening of the deep fascia in the palm. It anchors the palmar skin and protects the deeper tendons and neurovascular structures; fibrosis and shortening may lead to Dupuytren's contracture.",
       definitionText: "The palmar aponeurosis is a triangular-shaped thickening of the deep fascia of the hand, covering the long flexor tendons and neurovascular digital branches.",
       grossAnatomy: {
         parts: ["Apex: Bounded proximally, continuous with the flexor retinaculum and palmaris longus tendon.", "Base: Splits into four digital slips near the heads of metacarpals.", "Medial/Lateral margins: Continuous with thin fascia covering thenar and hypothenar eminences."],
@@ -1885,7 +1888,8 @@ function generateDynamicModule(id: string): AnatomyModule {
     }
   };
 
-  const data = fallbacks[id] || fallbacks["pectoral-region"];
+  const data = fallbacks[id];
+  if (!data) return null;
   return {
     id,
     title: data.title || "Anatomy Module",
