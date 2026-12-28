@@ -1035,43 +1035,6 @@ svg.lucide { flex-shrink: 0; }
   }
 }
 
-.curiva-disclaimer-position {
-  bottom: var(--curiva-disclaimer-bottom);
-  left: max(0.75rem, var(--curiva-floating-safe-left));
-  right: max(0.75rem, var(--curiva-floating-safe-right));
-  width: auto;
-  max-width: 28rem;
-  margin-inline: auto;
-}
-
-/* Expanded study controls take priority over the non-blocking acknowledgement banner. */
-body[data-curiva-study-panel-open="true"] .curiva-disclaimer-position {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-@media (min-width: 640px) and (max-width: 1279px) {
-  .curiva-disclaimer-position {
-    left: 50%;
-    right: auto;
-    width: min(30rem, calc(100vw - 2rem));
-    max-width: 30rem;
-    margin-inline: 0;
-    transform: translateX(-50%);
-  }
-}
-
-@media (min-width: 1280px) {
-  .curiva-disclaimer-position {
-    left: auto;
-    right: max(1.5rem, var(--curiva-floating-safe-right));
-    width: min(28rem, calc(100vw - 2rem));
-    max-width: 28rem;
-    margin-inline: 0;
-    transform: none;
-  }
-}
-
 .curiva-materia-search-position {
   bottom: var(--curiva-study-dock-bottom);
   left: max(1rem, var(--curiva-floating-safe-left));

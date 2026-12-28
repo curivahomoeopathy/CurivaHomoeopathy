@@ -29,7 +29,6 @@ test('desktop timer and quick actions remain on separate rails, with reader cont
   const desktopRules = styles.slice(styles.indexOf('@media (min-width: 1280px) {\n  :root {'));
   assert.match(desktopRules, /--curiva-study-dock-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 1\.5rem\)/);
   assert.match(desktopRules, /--curiva-quick-actions-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 6rem\)/);
-  assert.match(desktopRules, /--curiva-disclaimer-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 10rem\)/);
   assert.match(quickActions, /curiva-quick-actions-position/);
   assert.match(quickActions, /className="flex fixed z-40/);
   assert.doesNotMatch(quickActions, /hidden xl:flex fixed/);
@@ -42,6 +41,7 @@ test('the educational-use notice is in normal document flow, not a floating rail
   assert.match(disclaimer, /Dismiss/);
   assert.doesNotMatch(disclaimer, /fixed|sticky|z-\[/);
   assert.doesNotMatch(styles, /curiva-disclaimer-position|--curiva-disclaimer-bottom/);
+  assert.doesNotMatch(studyDock, /curivaStudyPanelOpen/);
 });
 
 test('desktop timer and quick actions occupy distinct vertical rails', () => {
@@ -69,11 +69,6 @@ test('expanded drawers and dialogs layer above their triggers', () => {
 });
 
 
-test('the acknowledgement banner yields while the study controls panel is expanded', () => {
-  assert.match(studyDock, /dataset\.curivaStudyPanelOpen = 'true'/);
-  assert.match(studyDock, /delete document\.body\.dataset\.curivaStudyPanelOpen/);
-  assert.match(styles, /body\[data-curiva-study-panel-open="true"\] \.curiva-disclaimer-position\s*\{[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/s);
-});
 
 
 test('shared page wrapper clips horizontal overflow without trapping sticky subject navigation', () => {
