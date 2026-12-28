@@ -432,15 +432,15 @@ export default function AnatomyLibrary() {
 
                             <div className="space-y-3">
                               {/* Top Badges row */}
-                              <div className="flex justify-between items-center pr-12">
+                              <div className="flex min-w-0 flex-wrap items-center gap-2 pr-12">
                                 {topic.competency && (
                                   <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/10 text-primary">
                                     {topic.competency}
                                   </span>
                                 )}
                                 
-                                <div className="flex gap-1">
-                                  <span className="text-[9px] font-mono font-bold text-text-tertiary px-1.5 py-0.5 bg-bg-secondary border border-border/50 rounded uppercase">
+                                <div className="flex min-w-0 flex-wrap gap-1">
+                                  <span className="max-w-full break-words text-[9px] font-mono font-bold text-text-tertiary px-1.5 py-0.5 bg-bg-secondary border border-border/50 rounded uppercase">
                                     {topic.region}
                                   </span>
                                 </div>

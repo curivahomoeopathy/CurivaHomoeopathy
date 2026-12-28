@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Navigate, Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import type { Disease } from '../data/diseaseHubTypes';
 import { DISEASE_SYSTEMS } from '../data/diseaseHubSystems';
 import { loadDiseaseSystem } from '../data/diseaseHubAssets';
@@ -69,9 +69,17 @@ const DiseasePage: React.FC = () => {
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4 p-10 text-center" role="alert">
-        <p className="text-sm text-red-600">{loadError}</p>
-        <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white">Retry loading this disease</button>
+      <div className="mx-auto max-w-3xl space-y-4 rounded-2xl border border-border bg-bg-secondary p-6 text-center sm:p-8" role="alert">
+        <h1 className="text-lg font-bold text-text-primary">This disease guide could not be loaded</h1>
+        <p className="text-sm leading-6 text-text-secondary">Check your connection and try again. You can also return to the Disease Hub and open another topic.</p>
+        <details className="mx-auto max-w-2xl text-left">
+          <summary className="cursor-pointer text-xs font-semibold text-text-tertiary">Technical details</summary>
+          <p className="mt-2 break-words text-xs text-text-tertiary">{loadError}</p>
+        </details>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white">Retry loading this guide</button>
+          <Link to="/disease-hub" className="min-h-11 inline-flex items-center rounded-xl border border-border px-4 py-2 text-xs font-bold text-text-primary hover:bg-bg-primary">Return to Disease Hub</Link>
+        </div>
       </div>
     );
   }
@@ -94,8 +102,9 @@ const DiseasePage: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-12 relative">
+        <DiseaseTOC mobileOnly />
         <div className="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <Breadcrumbs />
+          
           <Link 
             to={`/diseases/${systemSlug}`}
             className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-text-secondary hover:text-primary transition-colors group"
@@ -276,7 +285,7 @@ const DiseasePage: React.FC = () => {
 
           {/* Sidebar */}
           <aside className="w-full lg:w-72 space-y-8">
-            <DiseaseTOC />
+            <DiseaseTOC desktopOnly />
             
             {/* Quick Actions */}
             <div className="p-6 bg-white dark:bg-zinc-900 border border-border rounded-2xl space-y-4">

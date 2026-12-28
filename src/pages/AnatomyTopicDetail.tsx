@@ -540,13 +540,13 @@ export default function AnatomyTopicDetail() {
           </div>
 
           <div className="w-full md:w-auto flex flex-row md:flex-col gap-2 shrink-0 self-stretch md:self-center justify-between border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6 text-slate-300">
-            <div className="space-y-0.5 text-left">
+            <div className="min-w-0 space-y-0.5 text-left">
               <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Study Time</span>
               <span className="text-sm font-bold text-white flex items-center gap-1">
                 <Clock className="w-4 h-4 text-primary" /> {topicData.studyTime}
               </span>
             </div>
-            <div className="space-y-0.5 text-left">
+            <div className="min-w-0 space-y-0.5 text-left">
               <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Difficulty</span>
               <span className={`text-xs font-bold px-2 py-0.5 rounded inline-block ${
                 topicData.difficulty === 'Easy' ? 'bg-green-500/20 text-green-300' :
@@ -555,7 +555,7 @@ export default function AnatomyTopicDetail() {
                 {topicData.difficulty}
               </span>
             </div>
-            <div className="space-y-0.5 text-left">
+            <div className="min-w-0 space-y-0.5 text-left">
               <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Exam Focus</span>
               <span className="text-xs font-bold text-amber-300 flex items-center gap-0.5">
                 {topicData.importance}
@@ -1115,7 +1115,7 @@ export default function AnatomyTopicDetail() {
         </div>
 
         {/* Sticky Desktop Right Column: Table of Contents & Study Desk */}
-        <div className="lg:col-span-3 sticky top-6 space-y-6 hidden lg:block">
+        <div className="lg:col-span-3 curiva-sticky-panel space-y-6 hidden min-w-0 lg:block">
           
           {/* Table of Contents card */}
           <div className="bg-white dark:bg-zinc-950 border border-border rounded-[2rem] p-5 shadow-soft space-y-4">

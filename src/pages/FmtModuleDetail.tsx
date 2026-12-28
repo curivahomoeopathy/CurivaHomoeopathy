@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { ArrowLeft, CheckCircle2, Circle, PlayCircle, Clock, BookOpen, ChevronRight, Zap, Target } from 'lucide-react';
 import { FMT_DETAILED_CHAPTERS } from '../data/fmtDetailedChapters';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 
 export default function FmtModuleDetail() {
   const { moduleId } = useParams<{ moduleId: string }>();
@@ -27,7 +27,7 @@ export default function FmtModuleDetail() {
 
       <div className="max-w-4xl mx-auto px-4 pt-10 sm:px-6 lg:px-8 space-y-12">
         <div className="space-y-6">
-          <Breadcrumbs />
+          
           <div className="space-y-4">
             <Link 
               to="/fmt/learn" 
