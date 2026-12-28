@@ -51,9 +51,8 @@ export default function SubjectStudyTools({ subject, chapters }: { subject: stri
         <div>
           <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-primary"><Sparkles size={15}/> Curiva Study Toolkit</div>
           <h4 className="mt-1 text-base font-black text-text-primary">Study this subject actively</h4>
-          <p className="text-[11px] text-text-secondary">Tasks, notes, reading logs and flashcards are linked to {subject}.</p>
+          <p className="text-[11px] text-text-secondary">Tasks, notes, reading logs and flashcards are linked to {subject}. The floating Study Controls stay available as you move around Curiva.</p>
         </div>
-        <Link to="/study-toolkit" className="text-xs font-bold text-primary underline">All 20 tools</Link>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">

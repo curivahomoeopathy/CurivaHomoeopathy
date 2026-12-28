@@ -1022,6 +1022,13 @@ svg.lucide { flex-shrink: 0; }
   right: max(1.5rem, var(--curiva-floating-safe-right));
 }
 
+@media (max-width: 1279px) {
+  .curiva-quick-actions-position {
+    left: max(0.75rem, var(--curiva-floating-safe-left));
+    right: auto;
+  }
+}
+
 .curiva-disclaimer-position {
   bottom: var(--curiva-disclaimer-bottom);
   left: max(0.75rem, var(--curiva-floating-safe-left));

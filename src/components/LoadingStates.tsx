@@ -14,12 +14,14 @@ export default function RouteLoadingScreen({ label = 'Loading page content' }: L
       <div className="overflow-hidden rounded-[2rem] border border-border bg-bg-secondary/70 p-5 shadow-soft sm:p-8">
         <div className="mb-8 flex items-center justify-center gap-3">
           <span className="relative grid h-12 w-12 place-items-center">
+            <span aria-hidden="true" className="absolute -inset-1 rounded-full border-2 border-primary/20 border-t-primary animate-spin motion-reduce:animate-none"/>
             <span aria-hidden="true" className="absolute inset-0 rounded-2xl border border-primary/20 bg-primary/5"/>
             <img src="/app_icon.jpg" alt="" onError={(event) => { event.currentTarget.src = '/curiva_logo.svg'; }} className="relative h-9 w-9 rounded-xl object-cover" aria-hidden="true"/>
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full bg-accent ring-2 ring-bg-secondary animate-pulse motion-reduce:animate-none"/>
           </span>
           <div className="text-left">
             <p className="text-xs font-black uppercase tracking-[.2em] text-primary">Curiva</p>
-            <p className="mt-0.5 text-[11px] font-medium text-text-tertiary">Preparing your learning space</p>
+            <p className="mt-0.5 text-[11px] font-medium text-text-tertiary">Loading the page and its study content</p>
           </div>
         </div>
         <div aria-hidden="true" className="space-y-5">
@@ -41,7 +43,14 @@ export default function RouteLoadingScreen({ label = 'Loading page content' }: L
             ))}
           </div>
         </div>
-        <p className="mt-7 text-center text-[11px] font-medium text-text-tertiary">{label}</p>
+        <div className="mt-7 flex items-center justify-center gap-2 text-center text-[11px] font-semibold text-text-secondary">
+          <span aria-hidden="true" className="flex items-center gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce motion-reduce:animate-none"/>
+            <span className="h-1.5 w-1.5 rounded-full bg-primary/70 animate-bounce [animation-delay:120ms] motion-reduce:animate-none"/>
+            <span className="h-1.5 w-1.5 rounded-full bg-primary/40 animate-bounce [animation-delay:240ms] motion-reduce:animate-none"/>
+          </span>
+          <span>{label}</span>
+        </div>
       </div>
     </section>
   );
