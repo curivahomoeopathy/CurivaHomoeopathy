@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Navigate, Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import type { Disease } from '../data/diseaseHubTypes';
 import { DISEASE_SYSTEMS } from '../data/diseaseHubSystems';
 import { loadDiseaseSystem } from '../data/diseaseHubAssets';
@@ -95,7 +95,7 @@ const DiseasePage: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-12 relative">
         <div className="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <Breadcrumbs />
+          
           <Link 
             to={`/diseases/${systemSlug}`}
             className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-text-secondary hover:text-primary transition-colors group"

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import type { Disease } from '../data/diseaseHubTypes';
 import { DISEASE_SYSTEMS } from '../data/diseaseHubSystems';
 import { loadDiseaseSystem } from '../data/diseaseHubAssets';
@@ -74,7 +74,7 @@ const DiseaseCategoryPage: React.FC = () => {
     <>
       <SEO title={`${system.name} | Clinical Library`} description={`Comprehensive academic and clinical resource for ${system.name.toLowerCase()}.`} />
       <div className="max-w-7xl mx-auto px-4 py-12">
-        <Breadcrumbs />
+        
 
         <div className="mt-12 space-y-16">
           {/* Hero */}

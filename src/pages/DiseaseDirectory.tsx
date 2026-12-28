@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Search, ChevronRight, LayoutGrid, List } from 'lucide-react';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import type { DiseaseSummary } from '../data/diseaseHubTypes';
 import { DISEASE_SYSTEMS } from '../data/diseaseHubSystems';
 import { loadDiseaseHubCatalog } from '../data/diseaseHubAssets';
@@ -66,7 +66,7 @@ const DiseaseDirectory: React.FC = () => {
     <>
       <SEO title="Disease Directory | Curiva Homoeopathy" description="Explore our comprehensive database of medical conditions categorized by clinical system." />
       <div className="max-w-7xl mx-auto px-4 py-12">
-        <Breadcrumbs />
+        
         
         <div className="mt-12 space-y-12">
           {/* Header */}
