@@ -7,9 +7,9 @@
 }
 .native-app-shell .native-brand-mark img { width: 42px; height: 42px; display: block; object-fit: contain; }
 .native-app-shell .native-splash-mark {
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
   width: 92px;
   height: 92px;
 }
