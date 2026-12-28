@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import * as Icons from 'lucide-react';
 import { useRole, UserRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 // Define layout widget interface
 export interface DashboardWidget {
@@ -541,14 +542,20 @@ function ContinueLearningWidget() {
 
 // 3. Study Progress Widget
 function StudyProgressWidget() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [prepProgress, setPrepProgress] = useState(() => {
-    return Number(localStorage.getItem('curiva_study_progress_v1') || '62');
+    return Number(readStudyWorkspaceValue('curiva_study_progress_v1', workspacePartition) || '62');
   });
+
+  useEffect(() => {
+    setPrepProgress(Number(readStudyWorkspaceValue('curiva_study_progress_v1', workspacePartition) || '62'));
+  }, [workspacePartition]);
 
   const handleIncrement = () => {
     const next = Math.min(100, prepProgress + 5);
     setPrepProgress(next);
-    localStorage.setItem('curiva_study_progress_v1', String(next));
+    writeStudyWorkspaceValue('curiva_study_progress_v1', workspacePartition, String(next));
   };
 
   return (
@@ -685,13 +692,19 @@ function ExamCountdownWidget() {
 
 // 6. Student Notes Widget
 function StudentNotesWidget() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [notes, setNotes] = useState(() => {
-    return localStorage.getItem('curiva_student_dashboard_notes_v1') || 'Example: Lachesis is highly aggravated by sleep (sleeps into an aggravation) & cannot tolerate tight collars around the throat.';
+    return readStudyWorkspaceValue('curiva_student_dashboard_notes_v1', workspacePartition) || 'Example: Lachesis is highly aggravated by sleep (sleeps into an aggravation) & cannot tolerate tight collars around the throat.';
   });
+
+  useEffect(() => {
+    setNotes(readStudyWorkspaceValue('curiva_student_dashboard_notes_v1', workspacePartition) || 'Example: Lachesis is highly aggravated by sleep (sleeps into an aggravation) & cannot tolerate tight collars around the throat.');
+  }, [workspacePartition]);
 
   const handleSave = (val: string) => {
     setNotes(val);
-    localStorage.setItem('curiva_student_dashboard_notes_v1', val);
+    writeStudyWorkspaceValue('curiva_student_dashboard_notes_v1', workspacePartition, val);
   };
 
   return (
