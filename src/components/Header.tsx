@@ -8,6 +8,7 @@ import AuthButton from './AuthButton';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 import { navigationGroups, type NavigationGroup } from '../navigation/navigationConfig';
+import { getNavigationItemIcon } from '../constants/curivaIconRegistry';
 
 const navigationIcons: Record<NavigationGroup['label'], React.ComponentType<{ className?: string }>> = {
   Learn: GraduationCap,
@@ -130,6 +131,34 @@ export default function Header() {
     };
   }, [mobileOpen]);
 
+  useEffect(() => {
+    let focusTimer: number | undefined;
+    const handleSearchShortcut = (event: KeyboardEvent) => {
+      const target = event.target;
+      const isEditing = target instanceof HTMLElement && (
+        target.isContentEditable ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+      );
+      if (isEditing) return;
+      const commandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+      const slashSearch = event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey;
+      if (!commandK && !slashSearch) return;
+      event.preventDefault();
+      const desktopInput = document.getElementById('curiva-search') as HTMLInputElement | null;
+      if (desktopInput && desktopInput.getClientRects().length > 0) {
+        desktopInput.focus();
+        return;
+      }
+      setMobileOpen(true);
+      focusTimer = window.setTimeout(() => document.getElementById('curiva-mobile-search')?.focus(), 80);
+    };
+    window.addEventListener('keydown', handleSearchShortcut);
+    return () => {
+      window.removeEventListener('keydown', handleSearchShortcut);
+      if (focusTimer !== undefined) window.clearTimeout(focusTimer);
+    };
+  }, []);
+
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault();
     const cleaned = query.trim();
@@ -181,14 +210,23 @@ export default function Header() {
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    {group.items.map((item) => (
-                      <Link key={item.label} to={item.to} aria-current={location.pathname === item.to ? 'page' : undefined} className="group min-w-0 rounded-xl p-3 transition-colors hover:bg-bg-secondary">
-                        <span className="flex items-center justify-between gap-2 text-sm font-semibold text-text-primary">
-                          <span className="min-w-0 break-words">{item.label}</span><ChevronRight className="h-4 w-4 shrink-0 text-text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
-                        </span>
-                        <span className="mt-1 block text-xs leading-relaxed text-text-secondary">{item.description}</span>
-                      </Link>
-                    ))}
+                    {group.items.map((item) => {
+                      const ItemIcon = getNavigationItemIcon(item.label);
+                      return (
+                        <Link key={item.label} to={item.to} aria-current={location.pathname === item.to ? 'page' : undefined} className="group flex min-w-0 items-start gap-3 rounded-xl p-3 transition-colors hover:bg-bg-secondary">
+                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-bg-primary text-primary">
+                            <ItemIcon className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2 text-sm font-semibold text-text-primary">
+                              <span className="min-w-0 break-words">{item.label}</span>
+                              <ChevronRight className="h-4 w-4 shrink-0 text-text-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                            </span>
+                            <span className="mt-1 block text-xs leading-relaxed text-text-secondary">{item.description}</span>
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </div>
                   <Link to={group.to} aria-current={location.pathname === group.to ? 'page' : undefined} className="mt-4 flex items-center justify-between rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90">
                     Open {group.label} <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -205,11 +243,13 @@ export default function Header() {
             <Search className="h-4 w-4 shrink-0 text-text-tertiary" />
             <input
               id="curiva-search"
+              aria-keyshortcuts="Control+K Meta+K /"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search lessons and articles"
+              placeholder="Search articles"
               className="w-full bg-transparent px-2 py-2 text-sm text-text-primary outline-none placeholder:text-text-tertiary"
             />
+            <kbd className="hidden shrink-0 rounded-md border border-border bg-bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-text-tertiary 2xl:inline">⌘ / Ctrl K</kbd>
           </div>
         </form>
 
@@ -262,7 +302,7 @@ export default function Header() {
                   id="curiva-mobile-search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search lessons and articles"
+                  placeholder="Search articles"
                   className="w-full bg-transparent px-2 py-3 text-base outline-none"
                 />
               </div>
@@ -290,12 +330,20 @@ export default function Header() {
                       </button>
                       <div id={`curiva-mobile-panel-${getGroupId(group.label)}`} hidden={!expanded} className="border-t border-border bg-bg-secondary p-2">
                           <Link to={group.to} aria-current={location.pathname === group.to ? 'page' : undefined} onClick={() => setMobileOpen(false)} className="mb-1 block rounded-xl px-3 py-2 text-sm font-semibold text-primary">Open {group.label}</Link>
-                          {group.items.map((item) => (
-                            <Link key={item.label} to={item.to} aria-current={location.pathname === item.to ? 'page' : undefined} onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-3 hover:bg-bg-primary">
-                              <span className="block text-sm font-semibold text-text-primary">{item.label}</span>
-                              <span className="mt-0.5 block text-xs text-text-secondary">{item.description}</span>
-                            </Link>
-                          ))}
+                          {group.items.map((item) => {
+                            const ItemIcon = getNavigationItemIcon(item.label);
+                            return (
+                              <Link key={item.label} to={item.to} aria-current={location.pathname === item.to ? 'page' : undefined} onClick={() => setMobileOpen(false)} className="flex items-start gap-3 rounded-xl px-3 py-3 hover:bg-bg-primary">
+                                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-bg-primary text-primary">
+                                  <ItemIcon className="h-4 w-4" aria-hidden="true" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-sm font-semibold text-text-primary">{item.label}</span>
+                                  <span className="mt-0.5 block text-xs leading-relaxed text-text-secondary">{item.description}</span>
+                                </span>
+                              </Link>
+                            );
+                          })}
                       </div>
                     </section>
                   );
