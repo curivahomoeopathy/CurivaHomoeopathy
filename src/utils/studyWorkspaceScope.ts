@@ -34,3 +34,35 @@ export function isCloudStudyWorkspace(role: string): boolean {
 export function studyWorkspaceStorageKey(key: string, partition: StudyWorkspacePartition): string {
   return `curiva-workspace:${partition}:${key}`;
 }
+
+/** Read workspace-local data, importing an old unscoped key only for BHMS Student. */
+export function readStudyWorkspaceValue(key: string, partition: StudyWorkspacePartition): string | null {
+  try {
+    const scopedKey = studyWorkspaceStorageKey(key, partition);
+    const scopedValue = localStorage.getItem(scopedKey);
+    if (scopedValue !== null) return scopedValue;
+
+    if (partition === 'bhms-student') {
+      const legacyValue = localStorage.getItem(key);
+      if (legacyValue !== null) {
+        localStorage.setItem(scopedKey, legacyValue);
+        return legacyValue;
+      }
+    }
+  } catch {
+    // Browser storage is optional; callers fall back to their in-memory defaults.
+  }
+  return null;
+}
+
+export function writeStudyWorkspaceValue(
+  key: string,
+  partition: StudyWorkspacePartition,
+  value: string,
+): void {
+  try {
+    localStorage.setItem(studyWorkspaceStorageKey(key, partition), value);
+  } catch {
+    // Study progress remains in memory when browser storage is unavailable.
+  }
+}
