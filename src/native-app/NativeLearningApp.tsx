@@ -148,6 +148,7 @@ interface NativeLearningAppProps {
 export default function NativeLearningApp({ account = null, audience = 'student', onManageAccount, onSignOut, onResetProgress }: NativeLearningAppProps = {}) {
   const activeAudience = account?.audience ?? audience;
   const workspaceAudience = activeAudience === 'practitioner' ? 'doctor' : 'bhms-student';
+  const prefersReducedMotion = useReducedMotion();
   const nativeProgressKey = (key: string) => `curiva-native:${workspaceAudience}:${key}`;
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [screen, setScreen] = useState<Screen>('main');
