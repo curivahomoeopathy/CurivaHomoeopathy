@@ -456,16 +456,16 @@ export default function AnatomyTopicDetail() {
   const tabs = [
     { id: 'overview', label: 'Overview & Facts', icon: Compass },
     { id: 'gross', label: 'Gross Anatomy', icon: Layout },
-    { id: 'clinical', label: 'Applied Clinical', icon: HeartPulse },
-    { id: 'viva', label: 'Vivas & PYQs', icon: FileText },
+    { id: 'clinical', label: 'Applied Anatomy', icon: HeartPulse },
+    { id: 'viva', label: 'Viva & Exam Practice', icon: FileText },
     { id: 'drawing', label: 'Illustration Blueprint', icon: PenTool },
   ] as const;
 
   return (
     <div className="relative pb-24" ref={detailContainerRef}>
       <SEO 
-        title={`${topicData.title} | 1st BHMS Anatomy Master Module`} 
-        description={`Syllabus-oriented notes for ${topicData.title} under NCH CBDC syllabus. Structured anatomical descriptions, applied pathology, mnemonics, and viva questions.`}
+        title={`${topicData.title} | Human Anatomy | Curiva Homoeopathy`} 
+        description={`Study ${topicData.title} with structured anatomical notes, important relations, applied anatomy, revision points and viva questions.`}
       />
 
       {/* Reading Progress Bar */}
@@ -489,7 +489,7 @@ export default function AnatomyTopicDetail() {
         <div className="flex items-center gap-3">
           <ShareButton 
             title={topicData.title} 
-            text={`1st BHMS Anatomy Master Module: ${topicData.title}`} 
+            text={`Human Anatomy: ${topicData.title}`} 
             variant="outline" 
             label="Share" 
           />
@@ -556,7 +556,7 @@ export default function AnatomyTopicDetail() {
               </span>
             </div>
             <div className="space-y-0.5 text-left">
-              <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Exam Rank</span>
+              <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Exam Focus</span>
               <span className="text-xs font-bold text-amber-300 flex items-center gap-0.5">
                 {topicData.importance}
               </span>
@@ -618,7 +618,7 @@ export default function AnatomyTopicDetail() {
                   <div className="bg-white dark:bg-zinc-950 border border-border rounded-[2rem] p-6 shadow-soft space-y-4">
                     <h3 className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
                       <Award className="w-4.5 h-4.5 text-blue-500" />
-                      What You'll Master (Learning Objectives)
+                      Learning Objectives
                     </h3>
                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {topicData.learningObjectives.map((obj, i) => (
@@ -1209,10 +1209,10 @@ export default function AnatomyTopicDetail() {
           <div className="bg-gradient-to-tr from-slate-900 to-indigo-950 text-white rounded-[2rem] p-5 border border-slate-800 shadow-xl space-y-3">
             <h5 className="text-xs font-bold text-blue-300 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              Syllabus Alignment
+              Study Context
             </h5>
             <p className="text-[11px] text-slate-300 leading-relaxed">
-              This module covers the <strong>{topicData.bodyRegion}</strong> subtopics requested in the latest National Commission for Homoeopathy (NCH) CBDC curriculum guide.
+              This module brings together the key structures, anatomical relations and applied points for the <strong>{topicData.bodyRegion}</strong> region.
             </p>
           </div>
         </div>
