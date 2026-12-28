@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Navigate, Link, useLocation } from 'react-router-dom';
+import { useParams, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import SEO from '../components/SEO';
 
@@ -27,6 +27,7 @@ import { trackView } from '../lib/history';
 const DiseasePage: React.FC = () => {
   const { systemSlug, diseaseSlug } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [disease, setDisease] = useState<Disease | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -126,7 +127,10 @@ const DiseasePage: React.FC = () => {
               <p className="text-xs font-bold uppercase tracking-wider text-text-tertiary">Detailed study sections</p>
               <button
                 type="button"
-                onClick={() => setCollapseVersion(value => value + 1)}
+                onClick={() => {
+                  if (location.hash) navigate({ pathname: location.pathname, search: location.search }, { replace: true });
+                  setCollapseVersion(value => value + 1);
+                }}
                 className="curiva-touch-target rounded-xl border border-border px-4 py-2 text-xs font-bold text-text-secondary hover:border-primary/40 hover:text-primary"
               >
                 Collapse all sections
