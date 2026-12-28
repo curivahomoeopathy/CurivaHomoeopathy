@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Baby, 
@@ -33,19 +33,33 @@ import { GynaeSafetyAndReferrals } from '../components/gynaecology/GynaeSafetyAn
 import { GynaeTextbooksAndFaqs } from '../components/gynaecology/GynaeTextbooksAndFaqs';
 
 export default function GynecologyObstetricsSubject() {
-  const [activeTab, setActiveTab] = useState<
-    'overview' | 'syllabus' | 'competencies' | 'therapeutics' | 'examination' | 'safety' | 'textbooks'
-  >('overview');
+  const sectionIds = ['overview', 'syllabus', 'competencies', 'therapeutics', 'examination', 'safety', 'textbooks'] as const;
+  const [activeTab, setActiveTab] = useState<typeof sectionIds[number]>('overview');
 
-  const contentRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sections = sectionIds
+      .map(id => document.getElementById(`subject-section-${id}`))
+      .filter((element): element is HTMLElement => element instanceof HTMLElement);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => Math.abs(a.boundingClientRect.top - 120) - Math.abs(b.boundingClientRect.top - 120));
+      const activeId = visible[0]?.target.id.replace('subject-section-', '') as typeof activeTab;
+      if (activeId) setActiveTab(activeId);
+    }, { rootMargin: '-112px 0px -58% 0px', threshold: [0, 0.15, 0.35, 0.6] });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
-  const handleTabChange = (
-    tab: 'overview' | 'syllabus' | 'competencies' | 'therapeutics' | 'examination' | 'safety' | 'textbooks'
-  ) => {
+  const handleTabChange = (tab: typeof activeTab) => {
     setActiveTab(tab);
-    if (contentRef.current) {
-      contentRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const section = document.getElementById(`subject-section-${tab}`);
+    if (!section) return;
+    section.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
   };
 
   return (
@@ -72,7 +86,7 @@ export default function GynecologyObstetricsSubject() {
       />
 
       {/* 2. STICKY / RESPONSIVE NAVIGATION TABS */}
-      <div ref={contentRef} className="sticky top-20 z-30 bg-bg-primary/95 backdrop-blur-md py-3 border-b border-border">
+      <div className="sticky top-[68px] z-30 -mx-4 border-y border-border/80 bg-bg-primary/95 px-4 py-3 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1">
           {[
             { id: 'overview', label: 'Overview & Outcomes', icon: Building2 },
@@ -106,45 +120,44 @@ export default function GynecologyObstetricsSubject() {
 
       {/* 3. ACTIVE TAB CONTENT VIEW */}
       <div className="min-h-[400px]">
-        {activeTab === 'overview' && (
-          <div className="space-y-10 animate-fadeIn">
+        {true && (
+          <div id="subject-section-overview" className="scroll-mt-36 space-y-10 animate-fadeIn">
             <GynaePreambleOutcomes />
-            <GynaeSafetyAndReferrals />
           </div>
         )}
 
-        {activeTab === 'syllabus' && (
-          <div className="space-y-10 animate-fadeIn">
+        {true && (
+          <div id="subject-section-syllabus" className="scroll-mt-36 space-y-10 animate-fadeIn">
             <GynaeSyllabusViewer />
           </div>
         )}
 
-        {activeTab === 'competencies' && (
-          <div className="space-y-10 animate-fadeIn">
+        {true && (
+          <div id="subject-section-competencies" className="scroll-mt-36 space-y-10 animate-fadeIn">
             <GynaeCompetencyMatrix />
           </div>
         )}
 
-        {activeTab === 'therapeutics' && (
-          <div className="space-y-10 animate-fadeIn">
+        {true && (
+          <div id="subject-section-therapeutics" className="scroll-mt-36 space-y-10 animate-fadeIn">
             <GynaeTherapeuticsGuide />
           </div>
         )}
 
-        {activeTab === 'examination' && (
-          <div className="space-y-10 animate-fadeIn">
+        {true && (
+          <div id="subject-section-examination" className="scroll-mt-36 space-y-10 animate-fadeIn">
             <GynaeExaminationBlueprint />
           </div>
         )}
 
-        {activeTab === 'safety' && (
-          <div className="space-y-10 animate-fadeIn">
+        {true && (
+          <div id="subject-section-safety" className="scroll-mt-36 space-y-10 animate-fadeIn">
             <GynaeSafetyAndReferrals />
           </div>
         )}
 
-        {activeTab === 'textbooks' && (
-          <div className="space-y-10 animate-fadeIn">
+        {true && (
+          <div id="subject-section-textbooks" className="scroll-mt-36 space-y-10 animate-fadeIn">
             <GynaeTextbooksAndFaqs />
           </div>
         )}

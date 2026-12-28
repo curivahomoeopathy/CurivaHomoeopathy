@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   BookOpen, 
@@ -91,6 +91,33 @@ export default function MateriaMedicaSubject() {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'syllabus' | 'polychrests' | 'comparative' | 'references'>('syllabus');
 
+  const sectionIds = ["syllabus","polychrests","comparative","references"] as const;
+  useEffect(() => {
+    const sections = sectionIds
+      .map(id => document.getElementById(`subject-section-${id}`))
+      .filter((element): element is HTMLElement => element instanceof HTMLElement);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => Math.abs(a.boundingClientRect.top - 120) - Math.abs(b.boundingClientRect.top - 120));
+      const activeId = visible[0]?.target.id.replace('subject-section-', '') as typeof activeTab;
+      if (activeId) setActiveTab(activeId);
+    }, { rootMargin: '-112px 0px -58% 0px', threshold: [0, 0.15, 0.35, 0.6] });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToSection = (id: typeof activeTab) => {
+    const section = document.getElementById(`subject-section-${id}`);
+    if (!section) return;
+    setActiveTab(id);
+    section.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  };
+
   const filteredRemedies = keyPolychrests.filter(r => 
     r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     r.key.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -137,7 +164,7 @@ export default function MateriaMedicaSubject() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-3 border-b border-border pb-4 overflow-x-auto">
+      <div className="sticky top-[68px] z-30 -mx-4 mb-8 flex items-center gap-3 overflow-x-auto border-y border-border/80 bg-bg-primary/95 px-4 py-3 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         {[
           { id: 'syllabus', label: 'NCH Syllabus & Modules', icon: FileText },
           { id: 'polychrests', label: 'Key Polychrests Index', icon: Sparkles },
@@ -148,7 +175,7 @@ export default function MateriaMedicaSubject() {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => scrollToSection(tab.id)}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-primary text-white shadow-md'
@@ -163,8 +190,8 @@ export default function MateriaMedicaSubject() {
       </div>
 
       {/* TAB CONTENT 1: SYLLABUS */}
-      {activeTab === 'syllabus' && (
-        <div className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-syllabus" className="scroll-mt-36 space-y-8 animate-fadeIn">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-serif font-bold text-text-primary">Curriculum Structure & Academic Modules</h2>
@@ -194,8 +221,8 @@ export default function MateriaMedicaSubject() {
       )}
 
       {/* TAB CONTENT 2: POLYCHRESTS */}
-      {activeTab === 'polychrests' && (
-        <div className="space-y-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-polychrests" className="scroll-mt-36 space-y-6 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-2xl font-serif font-bold text-text-primary">High-Yield Polychrest Remedy Quick-Cards</h2>
@@ -247,8 +274,8 @@ export default function MateriaMedicaSubject() {
       )}
 
       {/* TAB CONTENT 3: COMPARATIVE */}
-      {activeTab === 'comparative' && (
-        <div className="space-y-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-comparative" className="scroll-mt-36 space-y-6 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-3xl p-8 space-y-6">
             <h2 className="text-2xl font-serif font-bold text-text-primary">Comparative Remedy Study Matrix</h2>
             <p className="text-xs text-text-secondary leading-relaxed max-w-3xl">
@@ -292,8 +319,8 @@ export default function MateriaMedicaSubject() {
       )}
 
       {/* TAB CONTENT 4: REFERENCES & FAQS */}
-      {activeTab === 'references' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-references" className="scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-8 animate-fadeIn">
           {/* Reference Books */}
           <div className="bg-bg-secondary border border-border rounded-2xl p-6 space-y-4">
             <h3 className="text-xl font-serif font-bold text-text-primary flex items-center gap-2">

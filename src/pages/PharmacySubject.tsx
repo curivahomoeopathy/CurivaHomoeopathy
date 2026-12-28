@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   FlaskConical, 
@@ -66,6 +66,33 @@ const potencyComparison = [
 export default function PharmacySubject() {
   const [activeTab, setActiveTab] = useState<'syllabus' | 'potency' | 'abbreviations' | 'faqs'>('syllabus');
 
+  const sectionIds = ["syllabus","potency","abbreviations","faqs"] as const;
+  useEffect(() => {
+    const sections = sectionIds
+      .map(id => document.getElementById(`subject-section-${id}`))
+      .filter((element): element is HTMLElement => element instanceof HTMLElement);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => Math.abs(a.boundingClientRect.top - 120) - Math.abs(b.boundingClientRect.top - 120));
+      const activeId = visible[0]?.target.id.replace('subject-section-', '') as typeof activeTab;
+      if (activeId) setActiveTab(activeId);
+    }, { rootMargin: '-112px 0px -58% 0px', threshold: [0, 0.15, 0.35, 0.6] });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToSection = (id: typeof activeTab) => {
+    const section = document.getElementById(`subject-section-${id}`);
+    if (!section) return;
+    setActiveTab(id);
+    section.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  };
+
   return (
     <div className="min-h-screen bg-bg-primary text-text-primary py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
       <SEO 
@@ -100,7 +127,7 @@ export default function PharmacySubject() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-3 border-b border-border pb-4 overflow-x-auto">
+      <div className="sticky top-[68px] z-30 -mx-4 mb-8 flex items-center gap-3 overflow-x-auto border-y border-border/80 bg-bg-primary/95 px-4 py-3 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         {[
           { id: 'syllabus', label: '1st BHMS Syllabus', icon: FileText },
           { id: 'potency', label: 'Potentisation Scales', icon: Scale },
@@ -111,7 +138,7 @@ export default function PharmacySubject() {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => scrollToSection(tab.id)}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-primary text-white shadow-md'
@@ -126,8 +153,8 @@ export default function PharmacySubject() {
       </div>
 
       {/* TAB 1: SYLLABUS */}
-      {activeTab === 'syllabus' && (
-        <div className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-syllabus" className="scroll-mt-36 space-y-8 animate-fadeIn">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-serif font-bold text-text-primary">Homoeopathic Pharmacy Syllabus Breakdown</h2>
@@ -157,8 +184,8 @@ export default function PharmacySubject() {
       )}
 
       {/* TAB 2: POTENTISATION SCALES */}
-      {activeTab === 'potency' && (
-        <div className="space-y-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-potency" className="scroll-mt-36 space-y-6 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-3xl p-8 space-y-6">
             <h2 className="text-2xl font-serif font-bold text-text-primary">Comparison of Potentisation Scales</h2>
             <div className="overflow-x-auto">
@@ -190,8 +217,8 @@ export default function PharmacySubject() {
       )}
 
       {/* TAB 3: LATIN ABBREVIATIONS */}
-      {activeTab === 'abbreviations' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-abbreviations" className="scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-2xl p-6 space-y-3">
             <h3 className="font-serif font-bold text-lg text-primary">Prescription Latin Terms</h3>
             <ul className="space-y-2 text-xs text-text-secondary">
@@ -216,8 +243,8 @@ export default function PharmacySubject() {
       )}
 
       {/* TAB 4: FAQS */}
-      {activeTab === 'faqs' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-faqs" className="scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-8 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-2xl p-6 space-y-4">
             <h3 className="text-xl font-serif font-bold text-text-primary flex items-center gap-2">
               <BookMarked className="w-5 h-5 text-primary" />
