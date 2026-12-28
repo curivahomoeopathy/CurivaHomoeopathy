@@ -54,3 +54,33 @@ test('CBDC, crash-course and native mastery/streak stores use audience-scoped ke
   assert.match(nativeSync, /if \(uid && audience === 'student'\)/);
   assert.match(nativeSync, /const lockKey = audience === 'student' \? owner/);
 });
+
+
+test('Anatomy, Physiology, FMT and profile dashboard mastery use the active workspace partition', () => {
+  const anatomy = read('../src/pages/AnatomyLibrary.tsx');
+  const anatomyDetail = read('../src/pages/AnatomyTopicDetail.tsx');
+  const physiology = read('../src/pages/PhysiologyLibrary.tsx');
+  const physiologyDetail = read('../src/pages/PhysiologyTopicDetail.tsx');
+  const fmt = read('../src/pages/FmtLibrary.tsx');
+  const fmtDetail = read('../src/pages/FmtTopicDetail.tsx');
+  const dashboard = read('../src/components/ProfileDashboard.tsx');
+
+  for (const source of [anatomy, anatomyDetail]) {
+    assert.match(source, /readStudyWorkspaceValue\('curiva_anatomy_progress', workspacePartition\)/);
+    assert.match(source, /writeStudyWorkspaceValue\('curiva_anatomy_progress', workspacePartition/);
+  }
+  for (const source of [physiology, physiologyDetail]) {
+    assert.match(source, /readStudyWorkspaceValue\('curiva_physiology_progress', workspacePartition\)/);
+    assert.match(source, /writeStudyWorkspaceValue\('curiva_physiology_progress', workspacePartition/);
+  }
+  for (const source of [fmt, fmtDetail]) {
+    assert.match(source, /readStudyWorkspaceValue\('curiva_fmt_completed', workspacePartition\)/);
+    assert.match(source, /writeStudyWorkspaceValue\('curiva_fmt_completed', workspacePartition/);
+    assert.match(source, /readStudyWorkspaceValue\('curiva_fmt_bookmarks', workspacePartition\)/);
+    assert.match(source, /writeStudyWorkspaceValue\('curiva_fmt_bookmarks', workspacePartition/);
+  }
+  assert.match(dashboard, /readStudyWorkspaceValue\('curiva_study_progress_v1', workspacePartition\)/);
+  assert.match(dashboard, /writeStudyWorkspaceValue\('curiva_study_progress_v1', workspacePartition/);
+  assert.match(dashboard, /readStudyWorkspaceValue\('curiva_student_dashboard_notes_v1', workspacePartition\)/);
+  assert.match(dashboard, /writeStudyWorkspaceValue\('curiva_student_dashboard_notes_v1', workspacePartition/);
+});
