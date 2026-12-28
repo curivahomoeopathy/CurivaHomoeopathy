@@ -32,7 +32,9 @@ const Breadcrumbs: React.FC = () => {
   if (
     pathnames.length === 0 || 
     hiddenRoutes.includes(location.pathname) || 
-    location.pathname.startsWith('/stalwarts/')
+    location.pathname.startsWith('/stalwarts/') ||
+    location.pathname.startsWith('/read/') ||
+    location.pathname.startsWith('/physiology/')
   ) {
     return null;
   }
@@ -76,7 +78,7 @@ const Breadcrumbs: React.FC = () => {
   };
 
   return (
-    <nav className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-1 flex items-center flex-wrap gap-1 text-xs font-medium text-text-secondary select-none" aria-label="Breadcrumb">
+    <nav className="curiva-shell-container pt-4 pb-1 flex items-center flex-wrap gap-1 text-xs font-medium text-text-secondary select-none" aria-label="Breadcrumb">
       <Link to="/" className="flex items-center gap-1.5 rounded-md px-2 py-1 text-text-secondary transition-colors hover:bg-bg-secondary hover:text-primary">
         <Home className="w-3.5 h-3.5" />
         <span className="font-sans">Home</span>

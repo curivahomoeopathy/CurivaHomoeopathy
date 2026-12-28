@@ -253,9 +253,9 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      className={`w-full max-w-full min-h-[100dvh] flex flex-col overflow-x-hidden transition-all duration-300 ${readerClasses}`}
+      className={`w-full max-w-full min-h-[100dvh] flex flex-col overflow-x-clip transition-all duration-300 ${readerClasses}`}
     >
-      <div className="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="curiva-shell-container min-w-0 flex-grow">
         {children}
         {contextualSubject && <SubjectStudyTools subject={contextualSubject} chapters={[]} />}
       </div>
@@ -273,11 +273,11 @@ function AppRoutes() {
       <ScrollToTop />
       <FloatingQuickActions />
       <StudyToolkitDock />
-      <MedicalDisclaimerModal />
       <div className="min-h-screen bg-bg-primary text-text-primary font-sans selection:bg-primary/20 selection:text-primary flex flex-col transition-colors duration-300">
         <Header />
+        <MedicalDisclaimerModal />
         <Breadcrumbs />
-        <main className="flex-grow">
+        <main className="min-w-0 flex-grow">
           <AnimatePresence mode="wait">
             <Suspense fallback={<LoadingScreen />}>
               <Routes location={location} key={location.pathname}>
