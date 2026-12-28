@@ -69,6 +69,7 @@
   --shadow-hover-card: 0 20px 40px rgba(21, 154, 114, 0.12);
 }
 
+@layer theme {
 .dark {
   --color-primary: #4EC99A;
   --color-primary-light: #1D3C30;
@@ -85,6 +86,7 @@
   --color-text-tertiary: #9AB3A6;
   --color-border: rgba(215, 234, 223, 0.13);
   --color-secondary-light: #20332C;
+}
 }
 
 @layer theme-overrides {
@@ -155,6 +157,7 @@
   }
 }
 
+@layer base {
 /* Smooth Theme Transitions across components */
 body, header, aside, .card, button, input, select, textarea {
   transition-property: color, background-color, border-color, text-decoration-color, box-shadow;
@@ -209,6 +212,7 @@ body, header, aside, .card, button, input, select, textarea {
 .markdown-body p {
   @apply mb-6;
 }
+}
 
 @layer utilities {
   .text-balance {
@@ -228,6 +232,7 @@ body, header, aside, .card, button, input, select, textarea {
   }
 }
 
+@layer base {
 @media print {
   /* Content pages remain readable; shared controls and chrome are hidden in the
      second-wave print guard stylesheet by explicit print markers. */
@@ -271,6 +276,7 @@ body, header, aside, .card, button, input, select, textarea {
     page-break-inside: avoid;
   }
 }
+}
 
 @layer theme-overrides {
 /* Global Medical Color Mappings for pristine branding consistency */
@@ -296,6 +302,7 @@ body, header, aside, .card, button, input, select, textarea {
 }
 }
 
+@layer components {
 /* Base custom interactive cards and button elevations */
 .card-lift {
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -556,6 +563,7 @@ body, header, aside, .card, button, input, select, textarea {
     transform: rotate(360deg);
   }
 }
+}
 
 @layer theme-overrides {
 /* ==========================================================================
@@ -740,6 +748,7 @@ body, header, aside, .card, button, input, select, textarea {
 }
 }
 
+@layer components {
 /* Premium Brand Logo Subtle Floating Animation */
 @keyframes logoFloat {
   0%, 100% {
@@ -755,6 +764,7 @@ body, header, aside, .card, button, input, select, textarea {
 .animate-float-logo {
   animation: logoFloat 3.5s ease-in-out infinite;
   will-change: transform, filter;
+}
 }
 
 @layer base {
