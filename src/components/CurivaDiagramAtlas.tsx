@@ -41,7 +41,7 @@ function FlowArtwork({ diagram }: { diagram: CurivaDiagram }) {
             <rect x="166" y={y} width={widths[index]} height="32" rx="10" fill={index === items.length - 1 ? "#DFF3EF" : "#FFFFFF"} stroke={index === items.length - 1 ? TEAL : "#B7C4D2"} strokeWidth="1.5" />
             <circle cx="183" cy={y + 16} r="9" fill={index === items.length - 1 ? TEAL : "#64748B"} />
             <SvgText x={183} y={y + 20} size={9} fill="#FFFFFF" weight={800}>{index + 1}</SvgText>
-            <SvgText x="199" y={y + 20} size={9}>{item.length > 34 ? item.slice(0, 33) + "…" : item}</SvgText>
+            <SvgText x={199} y={y + 20} size={9}>{item.length > 34 ? item.slice(0, 33) + "…" : item}</SvgText>
             {index < items.length - 1 && <path d={"M251 " + (y + 32) + " v15"} stroke={TEAL} strokeWidth="2" fill="none" />}
             {index < items.length - 1 && <path d={"M246 " + (y + 42) + " l5 6 5 -6"} stroke={TEAL} strokeWidth="2" fill="none" />}
           </g>
@@ -324,11 +324,11 @@ function Artwork({ diagram }: { diagram: CurivaDiagram }) {
       art = <g>
         {["Scaphoid", "Lunate", "Triquetrum", "Pisiform"].map((v, i) => <g key={v}>
           <rect x={62 + i * 100} y="78" width="72" height="52" rx="18" fill="#E8D8B8" stroke={BONE_EDGE} strokeWidth="2.5" />
-          <SvgText x={98 + i * 100} y="108" size={9} fill={INK}>{["Sca", "Lun", "Triq", "Pis"][i]}</SvgText>
+          <SvgText x={98 + i * 100} y={108} size={9} fill={INK}>{["Sca", "Lun", "Triq", "Pis"][i]}</SvgText>
         </g>)}
         {["Trapezium", "Trapezoid", "Capitate", "Hamate"].map((v, i) => <g key={v}>
           <path d={"M" + (61 + i * 100) + " 168 q5 -18 34 -18 h34 q12 8 10 35 l-9 23 h-58 q-17 -15 -11 -40"} fill="#E8D8B8" stroke={BONE_EDGE} strokeWidth="2.5" />
-          <SvgText x={98 + i * 100} y="183" size={9} fill={INK}>{["Trap", "Trpd", "Cap", "Ham"][i]}</SvgText>
+          <SvgText x={98 + i * 100} y={183} size={9} fill={INK}>{["Trap", "Trpd", "Cap", "Ham"][i]}</SvgText>
         </g>)}
         <path d="M55 55 H466" stroke={TEAL} strokeWidth="2" strokeDasharray="5 4" />
         <SvgText x={62} y={42} fill={TEAL}>Proximal row</SvgText><SvgText x={62} y={230} fill={TEAL}>Distal row</SvgText>
@@ -426,7 +426,7 @@ function Artwork({ diagram }: { diagram: CurivaDiagram }) {
       art = <g>
         {["Skin","Superficial fascia","External oblique","Internal oblique","Transversus abdominis","Transversalis fascia","Extraperitoneal fat","Peritoneum"].map((v,i)=><g key={v}>
           <rect x="78" y={28+i*31} width="360" height="24" rx="7" fill={["#F4D6C7","#F7E7BF","#DFA4A4","#D17F89","#B96873","#A8A1C8","#F7E7BF","#A7D3D0"][i]} stroke="#8B93A1" strokeWidth="1"/>
-          <SvgText x="92" y={44+i*31} size={10}>{v}</SvgText>
+          <SvgText x={92} y={44+i*31} size={10}>{v}</SvgText>
         </g>)}
       </g>;
       break;
@@ -525,7 +525,7 @@ function Artwork({ diagram }: { diagram: CurivaDiagram }) {
       art = <g>
         {["Duodenum","Enterocyte","Transferrin","Bone marrow","Ferritin stores"].map((v,i)=><g key={v}>
           <rect x={25+i*98} y="118" width="82" height="64" rx="12" fill={i===3?"#FCE7E7":"#FFFFFF"} stroke={[TEAL,PURPLE,VEIN,ARTERY,NERVE][i]} strokeWidth="2"/>
-          <SvgText x={66+i*98} y="145" size={9}>{v.split(" ")[0]}</SvgText><SvgText x={66+i*98} y="158" size={9}>{v.split(" ")[1]||""}</SvgText>
+          <SvgText x={66+i*98} y={145} size={9}>{v.split(" ")[0]}</SvgText><SvgText x={66+i*98} y={158} size={9}>{v.split(" ")[1]||""}</SvgText>
           {i<4&&<path d={"M"+(107+i*98)+" 150 h-1 m-1 0 h-1"} stroke={TEAL} strokeWidth="2"/>}
         </g>)}
         <path d="M108 150 H120 M206 150 H218 M304 150 H316 M402 150 H414" stroke={TEAL} strokeWidth="3" fill="none"/>
@@ -587,13 +587,22 @@ function Artwork({ diagram }: { diagram: CurivaDiagram }) {
       break;
     case "blood-groups":
       art = <g>
-        <rect x="52" y="42" width="416" height="218" rx="14" fill="#FFFFFF" stroke="#B8C4D3" strokeWidth="2"/>
-        {[0,1,2].map(i=><path key={"h"+i} d={"M52 "+(96+i*54)+" H468"} stroke="#CBD5E1" strokeWidth="1.5"/>)}
-        {[0,1,2].map(i=><path key={"v"+i} d={"M156 "+(42+i*104)+" V260"} stroke="#CBD5E1" strokeWidth="1.5"/>)}
-        {["Group","RBC antigens","Plasma antibodies","A","A","Anti-B","B","B","Anti-A","AB","A and B","Neither","O","Neither","Anti-A & B"].map((v,i)=>{
-          const row=Math.floor(i/3), col=i%3;
-          return <SvgText key={i} x={104+col*136} y={74+row*54} size={i<3?10:11} weight={i<3?800:600}>{v}</SvgText>;
-        })}
+        <rect x="40" y="34" width="440" height="230" rx="14" fill="#FFFFFF" stroke="#B8C4D3" strokeWidth="2"/>
+        {[82,128,174,220,264].map(y=><path key={y} d={"M40 "+y+" H480"} stroke="#CBD5E1" strokeWidth="1.4"/>)}
+        {[130,295].map(x=><path key={x} d={"M"+x+" 34 V264"} stroke="#CBD5E1" strokeWidth="1.4"/>)}
+        <SvgText x={85} y={65} size={9} weight={800}>Group</SvgText>
+        <SvgText x={212} y={65} size={9} weight={800}>RBC antigens</SvgText>
+        <SvgText x={387} y={65} size={9} weight={800}>Plasma antibodies</SvgText>
+        {[
+          ["A","A","Anti-B"],
+          ["B","B","Anti-A"],
+          ["AB","A and B","Neither"],
+          ["O","Neither","Anti-A and anti-B"]
+        ].map((row,i)=><g key={row[0]}>
+          <SvgText x={85} y={110+i*46} size={11}>{row[0]}</SvgText>
+          <SvgText x={212} y={110+i*46} size={10}>{row[1]}</SvgText>
+          <SvgText x={387} y={110+i*46} size={10}>{row[2]}</SvgText>
+        </g>)}
         <SvgText x={260} y={290} size={10}>Rh D is considered separately</SvgText>
       </g>;
       break;
