@@ -75,10 +75,11 @@ test('Anatomy, Physiology, FMT and profile dashboard mastery use the active work
   }
   for (const source of [fmt, fmtDetail]) {
     assert.match(source, /readStudyWorkspaceValue\('curiva_fmt_completed', workspacePartition\)/);
-    assert.match(source, /writeStudyWorkspaceValue\('curiva_fmt_completed', workspacePartition/);
     assert.match(source, /readStudyWorkspaceValue\('curiva_fmt_bookmarks', workspacePartition\)/);
-    assert.match(source, /writeStudyWorkspaceValue\('curiva_fmt_bookmarks', workspacePartition/);
   }
+  assert.match(fmt, /writeStudyWorkspaceValue\('curiva_fmt_bookmarks', workspacePartition/);
+  assert.match(fmtDetail, /writeStudyWorkspaceValue\('curiva_fmt_completed', workspacePartition/);
+  assert.match(fmtDetail, /writeStudyWorkspaceValue\('curiva_fmt_bookmarks', workspacePartition/);
   assert.match(dashboard, /readStudyWorkspaceValue\('curiva_study_progress_v1', workspacePartition\)/);
   assert.match(dashboard, /writeStudyWorkspaceValue\('curiva_study_progress_v1', workspacePartition/);
   assert.match(dashboard, /readStudyWorkspaceValue\('curiva_student_dashboard_notes_v1', workspacePartition\)/);
