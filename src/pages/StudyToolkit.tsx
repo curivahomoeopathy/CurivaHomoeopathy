@@ -44,10 +44,10 @@ export default function StudyToolkit() {
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
   return (
-    <main className="min-h-screen bg-bg-primary text-text-primary px-4 py-8 sm:px-6 lg:px-8">
+    <main className="curiva-premium-page min-h-screen bg-bg-primary text-text-primary px-4 py-8 sm:px-6 lg:px-8">
       <SEO title="Curiva Study Toolkit | BHMS Learning Workspace" description="Explore Curiva's BHMS study tools and open your personal My Study workspace for saved goals, revision tasks and learning progress."/>
       <div className="mx-auto max-w-7xl space-y-8">
-        <header className="overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 p-6 text-white shadow-xl sm:p-10">
+        <header className="curiva-premium-hero overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-indigo-950 to-slate-900 p-6 text-white shadow-xl sm:p-10">
           <div className="flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-[.2em] text-blue-200"><Brain size={16}/> Curiva Academy • Connected Study Toolkit</div>
           <h1 className="mt-4 max-w-3xl text-3xl font-black tracking-tight sm:text-5xl">Twenty tools. One study workspace.</h1>
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-blue-100 sm:text-base">The Study Toolkit is no longer confined to one page. Use the tools where you study: in your dashboard, inside each BHMS subject, in the flashcard and quiz centres, and from the persistent study controls.</p>

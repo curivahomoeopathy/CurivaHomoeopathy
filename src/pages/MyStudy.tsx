@@ -66,13 +66,13 @@ export default function MyStudy() {
   };
 
   return (
-    <main className="min-h-screen bg-bg-primary px-4 py-8 text-text-primary sm:px-6 lg:px-8">
+    <main className="curiva-premium-page min-h-screen bg-bg-primary px-4 py-8 text-text-primary sm:px-6 lg:px-8">
       <SEO
         title="My Study | Curiva Homoeopathy"
         description="Your personal BHMS learning workspace with spaced flashcard revision, study goals, notes, reading logs and focus history."
       />
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="rounded-3xl border border-border bg-bg-secondary p-5 shadow-soft sm:p-8">
+        <header className="curiva-premium-surface rounded-3xl border border-border bg-bg-secondary p-5 shadow-soft sm:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <p className="text-[11px] font-black uppercase tracking-[.2em] text-primary">Curiva Academy · Personal workspace</p>

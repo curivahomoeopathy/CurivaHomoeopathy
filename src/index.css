@@ -3,6 +3,7 @@
 @layer theme, base, components, utilities, theme-overrides;
 
 @import "./styles/second-wave-guards.css";
+@import "./styles/premium-experience.css";
 
 @theme {
   --font-display: "Newsreader", "Cormorant Garamond", Georgia, serif;

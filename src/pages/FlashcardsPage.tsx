@@ -123,7 +123,7 @@ export default function FlashcardsPage() {
   const currentCard = filteredCards[currentIndex % (filteredCards.length || 1)];
 
   return (
-    <div className="curiva-viewport-fill bg-bg-primary text-text-primary py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div className="curiva-premium-page curiva-viewport-fill bg-bg-primary text-text-primary py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
       <SEO 
         title="100+ Homoeopathic Flashcards & Active Recall Deck | Curiva Homoeopathy"
         description="Interactive 3D flip flashcards for Materia Medica keynotes, Organon aphorisms, Pharmacy rules, and Repertory fundamentals for BHMS & AIAPGET active recall."
@@ -139,7 +139,7 @@ export default function FlashcardsPage() {
           <span className="text-primary font-bold">100+ Active Recall Flashcards</span>
         </div>
 
-        <div className="bg-gradient-to-r from-amber-950 via-yellow-900 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
+        <div className="curiva-premium-hero bg-gradient-to-r from-amber-950 via-yellow-900 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-3xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-200 text-xs font-bold uppercase tracking-wider border border-white/10">

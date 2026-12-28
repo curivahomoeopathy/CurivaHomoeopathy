@@ -165,6 +165,9 @@ jobs:
       - name: Verify second-wave CSS, print, accordion and floating-control guards
         run: node --test tests/second-wave-layout.test.mjs
 
+      - name: Verify premium design system and navigation patterns
+        run: node --test tests/premium-experience.test.mjs
+
       - name: Verify compact initial medical disclaimer banner
         run: node --test tests/medical-disclaimer-banner.test.mjs tests/floating-controls-layout.test.mjs
 
