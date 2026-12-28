@@ -108,10 +108,10 @@ export default function MateriaMedicaSubject() {
     return () => observer.disconnect();
   }, []);
 
-  const scrollToSection = (id: typeof activeTab) => {
+  const scrollToSection = (id: string) => {
     const section = document.getElementById(`subject-section-${id}`);
     if (!section) return;
-    setActiveTab(id);
+    setActiveTab(id as typeof activeTab);
     section.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start'
