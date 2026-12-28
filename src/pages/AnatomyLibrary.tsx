@@ -139,7 +139,7 @@ export default function AnatomyLibrary() {
       return {
         ...t,
         ...(details ? { difficulty: details.difficulty, importance: details.importance, studyTime: details.studyTime } : { difficulty: 'Medium', importance: '⭐ Concept Based', studyTime: 'To be reviewed' }),
-        importanceRaw: details.importance.replace('⭐ ', '')
+        importanceRaw: (details?.importance || '⭐ Concept Based').replace('⭐ ', '')
       };
     });
   }, []);
