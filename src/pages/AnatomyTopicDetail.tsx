@@ -431,8 +431,8 @@ export default function AnatomyTopicDetail() {
     return (
       <div className="py-12 text-center max-w-xl mx-auto space-y-4">
         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-        <h2 className="text-2xl font-bold text-text-primary">Competency Module Not Found</h2>
-        <p className="text-sm text-text-secondary">We couldn't locate the anatomy topic you're searching for. It might be in development or under a different code.</p>
+        <h2 className="text-2xl font-bold text-text-primary">Anatomy Topic Not Found</h2>
+        <p className="text-sm text-text-secondary">This topic is not available in the current library. Return to the Anatomy Library to choose another topic.</p>
         <Link to="/anatomy" className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-strong transition-all">
           <ArrowLeft className="w-4 h-4" /> Back to Anatomy Library
         </Link>
@@ -514,9 +514,11 @@ export default function AnatomyTopicDetail() {
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap gap-2 items-center">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/20 text-blue-300 border border-primary/30">
-                Syllabus Code: {topicData.nchCompetency.split(' - ')[0]}
-              </span>
+              {topicData.nchCompetency && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/20 text-blue-300 border border-primary/30">
+                  {topicData.nchCompetency.split(' - ')[0]}
+                </span>
+              )}
               <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-white/10 text-slate-200">
                 {topicData.bodyRegion}
               </span>
@@ -526,13 +528,15 @@ export default function AnatomyTopicDetail() {
               {topicData.title}
             </h1>
 
-            <p className="text-xs md:text-sm text-slate-300 italic font-serif">
-              "{topicData.introduction}"
+            <p className="text-sm md:text-base text-slate-300 leading-relaxed">
+              {topicData.introduction}
             </p>
 
-            <p className="text-[10px] text-slate-400">
-              <strong>NCH Syllabus Specification:</strong> {topicData.nchCompetency}
-            </p>
+            {topicData.nchCompetency && (
+              <p className="text-[10px] text-slate-400">
+                <strong>Curriculum reference:</strong> {topicData.nchCompetency}
+              </p>
+            )}
           </div>
 
           <div className="w-full md:w-auto flex flex-row md:flex-col gap-2 shrink-0 self-stretch md:self-center justify-between border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6 text-slate-300">
