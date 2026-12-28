@@ -1,11 +1,14 @@
 export type CurivaDiagramMode =
-  | "clavicle" | "bone-long" | "bone-flat" | "carpal-array" | "joint"
+  | "clavicle" | "bone-long" | "humerus-bone" | "radius-bone" | "ulna-bone" | "femur-bone"
+  | "bone-flat" | "carpal-array" | "joint" | "shoulder-joint" | "elbow-joint" | "wrist-joint"
+  | "hip-joint" | "knee-joint" | "carpal-tunnel"
   | "breast-section" | "plexus" | "nerve-course" | "arterial-tree"
-  | "region-triangle" | "chest-muscles" | "fascia" | "abdomen-grid"
-  | "wall-layers" | "inguinal-canal" | "stomach" | "liver" | "kidney"
+  | "region-triangle" | "axilla-space" | "popliteal-diamond" | "chest-muscles" | "rotator-cuff" | "hand-nerve-map"
+  | "fascia" | "abdomen-grid" | "abdomen-quadrants" | "rectus-sheath"
+  | "wall-layers" | "inguinal-canal" | "inguinal-hernia" | "stomach" | "liver" | "portal-triad" | "kidney" | "renal-hilum"
   | "skeleton" | "flow" | "feedback" | "membrane" | "hemoglobin"
   | "iron-path" | "cardiac-cycle" | "pressure-volume" | "nephron"
-  | "filtration" | "erythroid-stages" | "blood-groups" | "baroreflex"
+  | "filtration" | "erythroid-stages" | "blood-groups" | "blood-compatibility" | "baroreflex"
   | "alveolus" | "oxygen-curve" | "synapse";
 
 export interface CurivaDiagram {
@@ -38,7 +41,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Mark the typical transition zone on a simple clavicle outline.", "Draw the superior pull on the medial fragment and inferior pull on the lateral fragment.", "Add a clinical note to assess neurovascular structures."])
   ],
   humerus: [
-    d("humerus-landmarks", "Humerus: proximal and distal landmarks", "bone-long",
+    d("humerus-landmarks", "Humerus: proximal and distal landmarks", "humerus-bone",
       "A labelled long-bone study plate for the head, tubercles, shaft markings and distal articular surfaces.",
       ["Head and anatomical neck", "Greater and lesser tubercles", "Surgical neck", "Intertubercular sulcus", "Deltoid tuberosity", "Radial groove", "Capitulum and trochlea", "Medial and lateral epicondyles"],
       ["Sketch the head, neck and upper shaft first.", "Add the tubercles, bicipital groove and deltoid tuberosity.", "Finish with the distal condylar region, fossae and epicondyles."]),
@@ -58,7 +61,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Draw the scapular body and glenoid margin.", "Shade the supraspinous, infraspinous and subscapular regions separately.", "Place muscle names beside their attachment areas."])
   ],
   radius: [
-    d("radius-landmarks", "Radius: proximal and distal landmarks", "bone-long",
+    d("radius-landmarks", "Radius: proximal and distal landmarks", "radius-bone",
       "A long-bone schematic emphasising the radial head, tuberosity, distal end and styloid process.",
       ["Head of radius", "Neck", "Radial tuberosity", "Shaft and interosseous border", "Dorsal tubercle", "Ulnar notch", "Radial styloid process"],
       ["Draw the disc-shaped head and narrow neck.", "Continue the shaft, showing its gentle lateral bow.", "Broaden the distal end and label the styloid process and ulnar notch."]),
@@ -68,7 +71,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Draw the distal radius and carpal surface in profile.", "Show the distal fragment displaced dorsally.", "Label the deformity and important structures to assess."])
   ],
   ulna: [
-    d("ulna-landmarks", "Ulna: proximal and distal landmarks", "bone-long",
+    d("ulna-landmarks", "Ulna: proximal and distal landmarks", "ulna-bone",
       "A long-bone schematic for the trochlear notch, olecranon, coronoid process and distal head.",
       ["Olecranon", "Trochlear notch", "Coronoid process", "Radial notch", "Ulnar tuberosity", "Head of ulna", "Styloid process"],
       ["Form the large proximal trochlear notch between the olecranon and coronoid process.", "Continue the shaft with its interosseous border.", "Add the distal head and styloid process."]),
@@ -82,7 +85,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       "A palm-view layout of the eight carpal bones, arranged from the thumb side to the little-finger side.",
       ["Proximal row: scaphoid", "Proximal row: lunate", "Proximal row: triquetrum", "Pisiform: anterior to triquetrum", "Distal row: trapezium", "Distal row: trapezoid", "Distal row: capitate", "Distal row: hamate"],
       ["Draw two transverse rows of four bones.", "Label each row from lateral (radial) to medial (ulnar).", "Add the pisiform as a small anterior overlay on the triquetrum."]),
-    d("carpal-tunnel", "Carpal tunnel: boundaries and contents", "joint",
+    d("carpal-tunnel", "Carpal tunnel: boundaries and contents", "carpal-tunnel",
       "A cross-sectional teaching schematic of the flexor retinaculum and structures passing through the carpal tunnel.",
       ["Flexor retinaculum", "Carpal arch", "Median nerve", "Four flexor digitorum superficialis tendons", "Four flexor digitorum profundus tendons", "Flexor pollicis longus tendon"],
       ["Draw the carpal arch as a concave tunnel floor.", "Bridge it with the flexor retinaculum.", "Place the median nerve and flexor tendons within the tunnel."])
@@ -108,17 +111,17 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Highlight the upper and lower trunk levels on the plexus.", "Draw separate arrows from each level to its lesion pattern.", "Keep clinical findings separate from the anatomical pathway."])
   ],
   "shoulder-joint": [
-    d("shoulder-joint-section", "Shoulder joint: coronal section", "joint",
+    d("shoulder-joint-section", "Shoulder joint: coronal section", "shoulder-joint",
       "A conceptual section showing the humeral head, glenoid, capsule and labrum.",
       ["Head of humerus", "Glenoid cavity and labrum", "Fibrous capsule", "Synovial membrane", "Articular cartilage", "Tendon of long head of biceps"],
       ["Draw the shallow glenoid and rounded humeral head.", "Add cartilage, labrum and the capsular envelope.", "Show the long-head biceps tendon within the joint capsule."]),
-    d("rotator-cuff", "Rotator cuff: SITS arrangement", "chest-muscles",
+    d("rotator-cuff", "Rotator cuff: SITS arrangement", "rotator-cuff",
       "A simplified posterior and superior cuff map around the humeral head.",
       ["Supraspinatus", "Infraspinatus", "Teres minor", "Subscapularis", "Greater and lesser tubercles", "Subacromial bursa"],
       ["Place the humeral head centrally and the scapula behind it.", "Position the four cuff tendons around the head.", "Mark their insertions and the subacromial bursa."])
   ],
   "elbow-joint": [
-    d("elbow-joint-section", "Elbow joint: articulations", "joint",
+    d("elbow-joint-section", "Elbow joint: articulations", "elbow-joint",
       "A teaching section of the humeroulnar and humeroradial articulations.",
       ["Humeroulnar articulation", "Humeroradial articulation", "Trochlea and trochlear notch", "Capitulum and radial head", "Joint capsule", "Ulnar collateral ligament"],
       ["Place the distal humerus above the proximal radius and ulna.", "Show the trochlea seated in the trochlear notch.", "Add the radial head and collateral ligament supports."]),
@@ -128,7 +131,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Draw the arm axis as a straight reference line.", "Add the forearm axis diverging laterally.", "Label the carrying angle and standard examination position."])
   ],
   "wrist-joint": [
-    d("wrist-articulation", "Wrist joint: articular surfaces", "joint",
+    d("wrist-articulation", "Wrist joint: articular surfaces", "wrist-joint",
       "A simplified radiocarpal section showing the distal radius, articular disc and proximal carpal row.",
       ["Distal radius", "Articular disc", "Scaphoid", "Lunate", "Triquetrum", "Radiocarpal capsule"],
       ["Draw the distal radius and ulna at the top.", "Place the articular disc on the ulnar side.", "Position the scaphoid and lunate beneath the radius and triquetrum beneath the disc."]),
@@ -138,7 +141,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Draw the neutral hand and forearm axis.", "Add paired arrows for flexion and extension.", "Add side-to-side arrows for radial and ulnar deviation."])
   ],
   axilla: [
-    d("axilla-pyramid", "Axilla: boundaries of the pyramidal space", "region-triangle",
+    d("axilla-pyramid", "Axilla: boundaries of the pyramidal space", "axilla-space",
       "A regional anatomy schematic of the apex, base and four walls of the axilla.",
       ["Apex: cervicoaxillary canal", "Base: skin and axillary fascia", "Anterior wall: pectoral muscles", "Posterior wall: subscapularis, teres major and latissimus dorsi", "Medial wall: thoracic wall and serratus anterior", "Lateral wall: intertubercular sulcus"],
       ["Draw the pyramidal outline from apex to base.", "Assign the anterior, posterior, medial and lateral walls.", "Add the axillary contents within the space."]),
@@ -162,7 +165,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       "A top-to-bottom course map from the arm into the palm, including the carpal tunnel.",
       ["Formed by lateral and medial roots", "Usually no major branch in arm", "Passes between heads of pronator teres", "Enters hand through carpal tunnel", "Recurrent thenar and digital branches"],
       ["Start at the lateral and medial roots near the axillary artery.", "Trace the nerve through the cubital fossa and between pronator teres heads.", "Continue through the carpal tunnel to the palm."]),
-    d("median-nerve-hand", "Median nerve: motor and sensory territories", "nerve-course",
+    d("median-nerve-hand", "Median nerve: motor and sensory territories", "hand-nerve-map",
       "A functional territory guide; sensory borders and motor supply should be checked against the relevant syllabus text.",
       ["Thenar muscles via recurrent branch", "Lateral two lumbricals", "Palmar surface of lateral 3½ digits", "Distal dorsal phalanges of lateral digits", "Carpal tunnel compression"],
       ["Draw a palm outline with the thumb side on the left.", "Shade the lateral digit territory.", "Mark the thenar eminence and the recurrent motor branch."])
@@ -222,7 +225,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       "An exam-revision grid of the nine abdominal regions using two midclavicular and two horizontal planes.",
       ["Right hypochondriac", "Epigastric", "Left hypochondriac", "Right lumbar", "Umbilical", "Left lumbar", "Right iliac", "Hypogastric", "Left iliac"],
       ["Draw a rectangular abdominal outline.", "Add two vertical midclavicular lines and the subcostal and intertubercular planes.", "Label the nine regions from top row to bottom row."]),
-    d("abdomen-quadrants", "Abdomen: four clinical quadrants", "abdomen-grid",
+    d("abdomen-quadrants", "Abdomen: four clinical quadrants", "abdomen-quadrants",
       "A quadrant map with the median and transumbilical planes as clinical orientation references.",
       ["Right upper quadrant", "Left upper quadrant", "Right lower quadrant", "Left lower quadrant", "Median plane", "Transumbilical plane"],
       ["Draw a simple abdominal rectangle.", "Divide it with one vertical median and one horizontal transumbilical line.", "Label the four quadrants."])
@@ -232,7 +235,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       "A superficial-to-deep stack of the abdominal wall, including superficial fascia and peritoneum.",
       ["Skin", "Camper fatty layer", "Scarpa membranous layer", "External, internal oblique and transversus abdominis", "Transversalis fascia", "Extraperitoneal fat", "Parietal peritoneum"],
       ["Draw the wall as stacked superficial-to-deep layers.", "Separate the three flat muscle layers.", "Finish with transversalis fascia, extraperitoneal fat and peritoneum."]),
-    d("rectus-sheath", "Rectus sheath: arrangement above and below arcuate line", "wall-layers",
+    d("rectus-sheath", "Rectus sheath: arrangement above and below arcuate line", "rectus-sheath",
       "A side-by-side schematic contrasting the aponeurotic arrangement above and below the arcuate line.",
       ["Above arcuate line: anterior and posterior sheath", "Below arcuate line: all three aponeuroses anterior", "Rectus abdominis", "Transversalis fascia posteriorly below arcuate line", "Arcuate line"],
       ["Draw two vertical cross-sections side by side.", "Place the rectus muscle centrally in both.", "Compare the posterior sheath above with the transversalis fascia below."])
@@ -242,7 +245,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       "A schematic oblique canal between the deep and superficial inguinal rings.",
       ["Anterior wall: external oblique aponeurosis", "Posterior wall: transversalis fascia", "Roof: arching internal oblique and transversus fibres", "Floor: inguinal ligament", "Deep ring and superficial ring"],
       ["Draw the inguinal ligament as the floor.", "Place the deep ring laterally and superficial ring medially.", "Add anterior, posterior and roof boundaries."]),
-    d("inguinal-hernia", "Inguinal hernia: relation to inferior epigastric vessels", "inguinal-canal",
+    d("inguinal-hernia", "Inguinal hernia: relation to inferior epigastric vessels", "inguinal-hernia",
       "A comparison of indirect and direct inguinal hernia pathways relative to the inferior epigastric vessels.",
       ["Inferior epigastric vessels", "Indirect hernia: lateral to vessels, via deep ring", "Direct hernia: medial to vessels, through Hesselbach triangle", "Hesselbach triangle boundaries"],
       ["Mark the inferior epigastric vessels first.", "Draw the indirect path entering the deep ring lateral to the vessels.", "Draw the direct bulge medial to the vessels through the posterior wall."])
@@ -262,7 +265,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       "A liver silhouette with the right and left lobes and the visceral porta hepatis region.",
       ["Right lobe", "Left lobe", "Falciform ligament", "Bare area", "Porta hepatis", "Caudate and quadrate lobes"],
       ["Draw the diaphragmatic dome and inferior visceral surface.", "Separate right and left lobes using the falciform ligament landmark.", "Mark the porta hepatis and visceral lobes."]),
-    d("liver-portal-triad", "Porta hepatis: portal triad and bile duct", "arterial-tree",
+    d("liver-portal-triad", "Porta hepatis: portal triad and bile duct", "portal-triad",
       "A compact portal triad arrangement and hepatic venous outflow schematic.",
       ["Portal vein", "Proper hepatic artery", "Common hepatic duct / bile duct pathway", "Hepatic veins", "Inferior vena cava"],
       ["Draw the portal triad within a hepatoduodenal ligament outline.", "Keep portal vein, hepatic artery and bile duct distinct.", "Show hepatic veins draining separately towards the IVC."])
@@ -272,7 +275,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       "A kidney section showing cortex, medulla, pyramids, calyces and renal pelvis.",
       ["Renal capsule", "Cortex", "Medullary pyramids", "Renal papillae and minor calyces", "Major calyx and renal pelvis", "Ureter"],
       ["Draw the bean-shaped outline with the hilum medially.", "Add cortex and medullary pyramids.", "Join papillae to calyces, pelvis and ureter."]),
-    d("kidney-hilum", "Kidney hilum and ureteric constrictions", "arterial-tree",
+    d("kidney-hilum", "Kidney hilum and ureteric constrictions", "renal-hilum",
       "A teaching view of the renal hilum arrangement and the three common ureteric narrowing sites.",
       ["Hilum, anterior to posterior: renal vein, renal artery, pelvis", "Ureteropelvic junction", "Crossing of iliac vessels", "Ureterovesical junction"],
       ["Draw the medial renal hilum and label the anterior-to-posterior arrangement.", "Trace the ureter towards the bladder.", "Mark the three commonly described constriction sites."])
@@ -288,7 +291,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Draw the limb as a proximal-to-distal outline.", "Divide thigh and leg into their principal compartments.", "Label gluteal, popliteal and foot regions."])
   ],
   femur: [
-    d("femur-landmarks", "Femur: proximal end, shaft and distal end", "bone-long",
+    d("femur-landmarks", "Femur: proximal end, shaft and distal end", "femur-bone",
       "A long-bone study plate for the head, neck, trochanters, linea aspera and condyles.",
       ["Head and fovea capitis", "Neck", "Greater and lesser trochanters", "Intertrochanteric line and crest", "Linea aspera", "Medial and lateral condyles", "Intercondylar fossa"],
       ["Draw the head and oblique neck at the proximal end.", "Add both trochanters and the linea aspera on the shaft.", "Finish with the distal condyles and intercondylar fossa."]),
@@ -298,7 +301,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Draw the femoral head and neck.", "Trace retinacular vessels ascending along the neck.", "Mark the potential vascular risk in intracapsular fracture."])
   ],
   "hip-joint": [
-    d("hip-joint-section", "Hip joint: bony and capsular arrangement", "joint",
+    d("hip-joint-section", "Hip joint: bony and capsular arrangement", "hip-joint",
       "A section through the acetabulum and femoral head with labrum and capsule.",
       ["Femoral head", "Acetabulum and acetabular labrum", "Articular cartilage", "Fibrous capsule", "Ligament of head of femur", "Acetabular notch and transverse ligament"],
       ["Draw the acetabular socket and femoral head.", "Add labrum and articular cartilage.", "Enclose the joint with the capsule and mark supporting ligaments."]),
@@ -318,7 +321,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Mark the inguinal ligament at the top.", "Place nerve lateral to the femoral sheath, then artery, vein and canal from lateral to medial.", "Outline the sheath around artery, vein and canal only."])
   ],
   "knee-joint": [
-    d("knee-joint-section", "Knee joint: menisci and cruciate ligaments", "joint",
+    d("knee-joint-section", "Knee joint: menisci and cruciate ligaments", "knee-joint",
       "A conceptual superior view of tibial plateau, menisci and cruciate ligament arrangement.",
       ["Medial meniscus", "Lateral meniscus", "Anterior cruciate ligament", "Posterior cruciate ligament", "Medial and lateral tibial condyles", "Patellar ligament anteriorly"],
       ["Draw the tibial plateau and two menisci.", "Place the cruciate ligaments crossing centrally.", "Mark the anterior patellar ligament and collateral supports."]),
@@ -328,7 +331,7 @@ export const ANATOMY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       ["Draw the femur over a fixed tibial plateau.", "Use a curved arrow for terminal rotation during extension.", "Add popliteus as the unlocking muscle before flexion."])
   ],
   "popliteal-fossa": [
-    d("popliteal-boundaries", "Popliteal fossa: boundaries and floor", "region-triangle",
+    d("popliteal-boundaries", "Popliteal fossa: boundaries and floor", "popliteal-diamond",
       "A diamond-shaped regional map of the posterior knee.",
       ["Superolateral: biceps femoris", "Superomedial: semimembranosus and semitendinosus", "Inferolateral: lateral head of gastrocnemius and plantaris", "Inferomedial: medial head of gastrocnemius", "Floor: popliteal surface of femur, capsule and popliteus"],
       ["Draw a diamond outline behind the knee.", "Add the two hamstring boundaries above and gastrocnemius heads below.", "Show the femur, capsule and popliteus as the floor."]),
@@ -395,7 +398,7 @@ export const PHYSIOLOGY_DIAGRAMS: Record<string, CurivaDiagram[]> = {
       "A matrix separating A and B antigens on red cells from the naturally occurring plasma antibodies.",
       ["Group A: A antigen; anti-B antibody", "Group B: B antigen; anti-A antibody", "Group AB: A and B antigens; no anti-A / anti-B", "Group O: neither antigen; anti-A and anti-B", "Rh D antigen determines positive / negative status"],
       ["Create four rows for A, B, AB and O.", "Place red-cell antigens in one column and plasma antibodies in another.", "Add Rh D status as a separate independent antigen system."]),
-    d("abo-compatibility", "ABO red-cell transfusion compatibility", "blood-groups",
+    d("abo-compatibility", "ABO red-cell transfusion compatibility", "blood-compatibility",
       "A simplified packed-red-cell compatibility matrix; crossmatching remains essential before transfusion.",
       ["O red cells: ABO-compatible with O, A, B and AB recipients", "A red cells: A and AB recipients", "B red cells: B and AB recipients", "AB red cells: AB recipients only", "Rh compatibility must also be considered"],
       ["Place donor groups on rows and recipient groups on columns.", "Mark compatible ABO red-cell combinations.", "Add a note that clinical compatibility testing is still mandatory."])
