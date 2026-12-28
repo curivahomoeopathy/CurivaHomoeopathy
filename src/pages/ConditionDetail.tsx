@@ -98,11 +98,20 @@ const ConditionDetail: React.FC = () => {
       />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
-        <div className="grid lg:grid-cols-4 gap-12">
+      <details className="mb-8 rounded-2xl border border-border bg-bg-secondary p-4 lg:hidden">
+        <summary className="cursor-pointer list-none text-sm font-bold text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">On this page</summary>
+        <nav aria-label="On this page" className="mt-3 grid gap-1 border-t border-border pt-3">
+          <a href="#understanding" className="rounded-lg px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-bg-primary">Explanation</a>
+          <a href="#patterns" className="rounded-lg px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-bg-primary">Clinical Patterns</a>
+          <a href="#remedies" className="rounded-lg px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-bg-primary">Related Remedies</a>
+          {condition.relatedBlogPosts && condition.relatedBlogPosts.length > 0 && <a href="#research" className="rounded-lg px-3 py-2 text-sm font-semibold text-text-secondary hover:bg-bg-primary">Research Articles</a>}
+        </nav>
+      </details>
+        <div className="grid min-w-0 lg:grid-cols-4 gap-12">
           
           {/* Sidebar */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-8 space-y-8">
+          <aside className="hidden min-w-0 lg:block">
+            <div className="curiva-sticky-panel space-y-8">
               <div className="p-8 bg-bg-secondary rounded-[2.5rem] border border-border">
                 <div className={`w-16 h-16 ${condition.color} text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-black/5`}>
                   <Icon className="w-8 h-8" />

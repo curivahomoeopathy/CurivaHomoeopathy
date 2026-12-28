@@ -94,6 +94,7 @@ const DiseasePage: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-12 relative">
+        <DiseaseTOC mobileOnly />
         <div className="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
           
           <Link 
@@ -276,7 +277,7 @@ const DiseasePage: React.FC = () => {
 
           {/* Sidebar */}
           <aside className="w-full lg:w-72 space-y-8">
-            <DiseaseTOC />
+            <DiseaseTOC desktopOnly />
             
             {/* Quick Actions */}
             <div className="p-6 bg-white dark:bg-zinc-900 border border-border rounded-2xl space-y-4">

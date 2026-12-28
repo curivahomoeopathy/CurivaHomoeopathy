@@ -1115,7 +1115,7 @@ export default function AnatomyTopicDetail() {
         </div>
 
         {/* Sticky Desktop Right Column: Table of Contents & Study Desk */}
-        <div className="lg:col-span-3 sticky top-6 space-y-6 hidden lg:block">
+        <div className="lg:col-span-3 curiva-sticky-panel space-y-6 hidden min-w-0 lg:block">
           
           {/* Table of Contents card */}
           <div className="bg-white dark:bg-zinc-950 border border-border rounded-[2rem] p-5 shadow-soft space-y-4">

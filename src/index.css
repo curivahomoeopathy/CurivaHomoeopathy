@@ -121,7 +121,7 @@
   }
 
   body {
-    @apply font-sans transition-colors duration-300 overflow-x-hidden w-full;
+    @apply font-sans transition-colors duration-300 overflow-x-clip w-full;
   }
 
   img, video, canvas {
@@ -1160,5 +1160,22 @@ html {
   .curiva-desktop-nav-panel {
     scroll-behavior: auto;
     transition-duration: 0.01ms !important;
+  }
+}
+
+.curiva-sticky-panel {
+  position: sticky;
+  top: calc(var(--curiva-header-height) + 1.5rem);
+  align-self: start;
+  max-height: calc(100dvh - var(--curiva-header-height) - 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 1023px) {
+  .curiva-sticky-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
 }
