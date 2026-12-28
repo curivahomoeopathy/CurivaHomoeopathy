@@ -123,7 +123,8 @@ test('secondary floating prompts and modal overlays are excluded from print and 
 
 test('floating actions do not duplicate back-to-top and mobile FMT dock receives safe-area targets', () => {
   assert.doesNotMatch(floating, /Back To Top Button/);
-  assert.match(floating, /hidden xl:flex fixed/);
+  assert.match(floating, /data-print-hide="" className="flex fixed z-40/);
+  assert.doesNotMatch(floating, /hidden xl:flex fixed/);
   assert.match(scrollTop, /curiva-scroll-to-top/);
   assert.match(fmtBottomNav, /curiva-mobile-bottom-nav/);
   assert.match(fmtBottomNav, /data-print-hide/);
