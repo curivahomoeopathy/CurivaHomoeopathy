@@ -169,8 +169,7 @@ test('browser Back keeps inactive primary navigation branches collapsed', async 
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
 
-  const expandedBranches = await primaryNav.locator('button[aria-expanded="true"]').count();
-  expect(expandedBranches).toBe(0);
+  await expect(primaryNav.locator('button[aria-expanded="true"]')).toHaveCount(0);
 });
 
 test('flashcard flip exposes one face, keeps the hidden face inert, and scrolls long answers', async ({ page }) => {
