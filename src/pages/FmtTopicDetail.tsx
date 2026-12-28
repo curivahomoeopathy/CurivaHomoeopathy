@@ -13,13 +13,17 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import { getFMTChapterDetail, FMT_DETAILED_CHAPTERS, FMTChapterDetail } from '../data/fmtDetailedChapters';
 import KnowledgeDNA from '../components/KnowledgeDNA';
 import { ContentNavigator } from '../components/ContentNavigator';
 import FmtBottomNav from '../components/FmtBottomNav';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 export default function FmtTopicDetail() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const params = useParams<{ moduleId?: string; chapterId?: string; '*': string }>();
   const activeChapterId = params.chapterId || params['*'] || 'legal-procedure';
   const navigate = useNavigate();
@@ -94,13 +98,13 @@ export default function FmtTopicDetail() {
 
     // Load progress
     try {
-      const savedCompleted = localStorage.getItem('curiva_fmt_completed');
+      const savedCompleted = readStudyWorkspaceValue('curiva_fmt_completed', workspacePartition);
       if (savedCompleted) {
         const completedList: string[] = JSON.parse(savedCompleted);
         setIsCompleted(completedList.includes(chapterDetail.id));
       }
 
-      const savedBookmarks = localStorage.getItem('curiva_fmt_bookmarks');
+      const savedBookmarks = readStudyWorkspaceValue('curiva_fmt_bookmarks', workspacePartition);
       if (savedBookmarks) {
         const bookmarkList: string[] = JSON.parse(savedBookmarks);
         setIsBookmarked(bookmarkList.includes(chapterDetail.id));
@@ -108,7 +112,7 @@ export default function FmtTopicDetail() {
     } catch (e) {
       console.error(e);
     }
-  }, [chapterDetail.id]);
+  }, [chapterDetail.id, workspacePartition]);
 
   // Track scroll reading progress
   useEffect(() => {
@@ -125,7 +129,7 @@ export default function FmtTopicDetail() {
 
   const toggleCompletion = () => {
     try {
-      const savedCompleted = localStorage.getItem('curiva_fmt_completed');
+      const savedCompleted = readStudyWorkspaceValue('curiva_fmt_completed', workspacePartition);
       let completedList: string[] = savedCompleted ? JSON.parse(savedCompleted) : [];
 
       if (isCompleted) {
@@ -134,7 +138,7 @@ export default function FmtTopicDetail() {
         completedList.push(chapterDetail.id);
       }
 
-      localStorage.setItem('curiva_fmt_completed', JSON.stringify(completedList));
+      writeStudyWorkspaceValue('curiva_fmt_completed', workspacePartition, JSON.stringify(completedList));
       setIsCompleted(!isCompleted);
     } catch (e) {
       console.error(e);
@@ -143,7 +147,7 @@ export default function FmtTopicDetail() {
 
   const toggleBookmark = () => {
     try {
-      const savedBookmarks = localStorage.getItem('curiva_fmt_bookmarks');
+      const savedBookmarks = readStudyWorkspaceValue('curiva_fmt_bookmarks', workspacePartition);
       let bookmarkList: string[] = savedBookmarks ? JSON.parse(savedBookmarks) : [];
 
       if (isBookmarked) {
@@ -152,7 +156,7 @@ export default function FmtTopicDetail() {
         bookmarkList.push(chapterDetail.id);
       }
 
-      localStorage.setItem('curiva_fmt_bookmarks', JSON.stringify(bookmarkList));
+      writeStudyWorkspaceValue('curiva_fmt_bookmarks', workspacePartition, JSON.stringify(bookmarkList));
       setIsBookmarked(!isBookmarked);
     } catch (e) {
       console.error(e);
@@ -260,7 +264,7 @@ export default function FmtTopicDetail() {
       {/* Hero Header Section */}
       <section className="bg-gradient-to-b from-primary/10 via-primary/5 to-bg-primary border-b border-border/60 py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <Breadcrumbs />
+          
 
           <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">

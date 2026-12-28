@@ -348,13 +348,13 @@ export default function ExamCentre() {
     : 0;
 
   return (
-    <main className="min-h-screen bg-bg-primary px-4 py-8 text-text-primary sm:px-6 lg:px-8">
+    <main className="curiva-premium-page min-h-screen bg-bg-primary px-4 py-8 text-text-primary sm:px-6 lg:px-8">
       <SEO
         title="BHMS Examination Centre | Curiva Homoeopathy"
         description="Build timed BHMS and AIAPGET-style mock exams from Curiva's existing question banks, review performance and revise missed answers."
       />
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-950 p-6 text-white shadow-xl sm:p-9">
+        <header className="curiva-premium-hero relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-950 p-6 text-white shadow-xl sm:p-9">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl" />
           <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">

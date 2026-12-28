@@ -1,5 +1,6 @@
 
 import React, { useMemo, useState } from 'react';
+import { PremiumEmptyState, PremiumPageHeader, PremiumSectionHeading } from '../components/premium/PremiumComponents';
 import { BookOpen, Search, ExternalLink, Library, GraduationCap } from 'lucide-react';
 
 type Book = {
@@ -82,31 +83,25 @@ export default function FreeBookLibrary() {
   });
 
   return (
-    <div className="py-10 space-y-8">
-      <header className="rounded-3xl border border-border bg-bg-secondary p-6 md:p-10">
-        <div className="flex items-center gap-3 text-primary mb-4">
-          <Library size={28} />
-          <span className="text-sm font-bold uppercase tracking-[0.2em]">
-            Curiva Student Library
-          </span>
+    <div className="curiva-premium-page py-10 space-y-8">
+      <PremiumPageHeader
+        eyebrow="Curiva Student Library"
+        title="Free Homoeopathy Books"
+        description="Explore historical homoeopathy texts and educational references. Availability and download options depend on each source."
+        icon={Library}
+      >
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-[#d5e5dc]">
+          <GraduationCap size={16} aria-hidden="true" />
+          For educational and historical reference
         </div>
-
-        <h1 className="text-3xl md:text-5xl font-display font-bold text-text-primary">
-          Free Homoeopathy Books
-        </h1>
-
-        <p className="mt-4 max-w-2xl text-text-secondary leading-relaxed">
-          Explore historical homoeopathy texts and educational references.
-          Availability and download options depend on each source.
-        </p>
-
-        <div className="mt-6 flex items-center gap-2 text-sm text-text-secondary">
-          <GraduationCap size={18} />
-          <span>For educational and historical reference</span>
-        </div>
-      </header>
+      </PremiumPageHeader>
 
       <section className="space-y-5">
+        <PremiumSectionHeading
+          eyebrow="Curated collection"
+          title="Browse the book catalogue"
+          description="Search by title, author or subject, then open the original source."
+        />
         <div className="flex flex-col md:flex-row gap-3">
           <label className="relative flex-1">
             <Search
@@ -137,13 +132,13 @@ export default function FreeBookLibrary() {
         </p>
 
         {filteredBooks.length === 0 ? (
-          <div className="rounded-2xl border border-border p-10 text-center">
-            <BookOpen className="mx-auto mb-3 text-text-secondary" size={32} />
-            <p className="font-semibold">No matching books found</p>
-            <p className="mt-2 text-sm text-text-secondary">
-              Try another title or select a different subject.
-            </p>
-          </div>
+          <PremiumEmptyState
+            icon={BookOpen}
+            title="No matching books found"
+            description="Try another title or select a different subject."
+            actionLabel="Clear search and filters"
+            onAction={() => { setSearch(''); setSubject('All subjects'); }}
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {filteredBooks.map(book => (

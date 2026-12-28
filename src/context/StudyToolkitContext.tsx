@@ -2,11 +2,14 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { auth, onAuthStateChanged } from '../lib/firebase';
 import { clearStudentStudyWorkspace, syncStudentStudyWorkspace } from '../services/studentStudyWorkspaceService';
 import { getStudyTimerTick } from '../utils/studyTimer';
+import { useRole } from './RoleContext';
+import { getStudyWorkspacePartition } from '../utils/studyWorkspaceScope';
 import { normalizeFlashcardReviewMetadata, scheduleNextReview, type SpacedRepetitionRating } from '../utils/spacedRepetition';
 
 export type StudyTask = { id: string; title: string; done: boolean; date: string; updatedAt?: string; subject?: string; chapter?: string };
 export type StudyNote = { id: string; title: string; content: string; subject?: string; chapter?: string; updatedAt: string };
-export type StudyFlashcard = { id: string; front: string; back: string; subject?: string; chapter?: string; createdAt: string; dueAt: string; updatedAt: string; lastReviewedAt: string; repetitions: number; intervalDays: number; easeFactor: number; reviewCount: number };
+export type StudyFlashcardDifficulty = 'unrated' | 'easy' | 'medium' | 'hard';
+export type StudyFlashcard = { id: string; front: string; back: string; remedyOrTopic: string; syllabusCode: string | null; difficulty: StudyFlashcardDifficulty; reviewDueAt: string; subject?: string; chapter?: string; createdAt: string; dueAt: string; updatedAt: string; lastReviewedAt: string; repetitions: number; intervalDays: number; easeFactor: number; reviewCount: number };
 export type StudySession = { id: string; date: string; minutes: number; topic: string; subject?: string };
 export type StudyReadingLog = { id: string; date: string; subject: string; chapter: string; pages?: string; notes?: string };
 export type StudyReflection = { id: string; date: string; learned: string; improve: string };
@@ -78,14 +81,31 @@ function normalizeState(value: unknown): StudyToolkitState {
     }), 40).filter(note => note.content.trim()),
     cards: list(raw.cards, (item, index) => {
       const createdAt = boundedString(item.createdAt, 40, new Date().toISOString());
+      const subject = typeof item.subject === 'string' ? boundedString(item.subject, 120) : '';
+      const reviewMetadata = normalizeFlashcardReviewMetadata({
+        ...item,
+        createdAt,
+        dueAt: typeof item.reviewDueAt === 'string' && Number.isFinite(Date.parse(item.reviewDueAt))
+          ? item.reviewDueAt
+          : item.dueAt,
+      }, Date.parse(createdAt) || Date.now());
+      const difficulty = ['unrated', 'easy', 'medium', 'hard'].includes(item.difficulty)
+        ? item.difficulty as StudyFlashcardDifficulty
+        : 'unrated';
       return {
         id: boundedString(item.id, 100, `card-${index}`),
         front: boundedString(item.front, 300),
         back: boundedString(item.back, 800),
-        ...(typeof item.subject === 'string' ? { subject: boundedString(item.subject, 120) } : {}),
+        remedyOrTopic: boundedString(item.remedyOrTopic, 180, subject || boundedString(item.front, 180)),
+        syllabusCode: typeof item.syllabusCode === 'string' && item.syllabusCode.trim()
+          ? boundedString(item.syllabusCode, 80)
+          : null,
+        difficulty,
+        ...(subject ? { subject } : {}),
         ...(typeof item.chapter === 'string' ? { chapter: boundedString(item.chapter, 180) } : {}),
         createdAt,
-        ...normalizeFlashcardReviewMetadata({ ...item, createdAt }, Date.parse(createdAt) || Date.now()),
+        ...reviewMetadata,
+        reviewDueAt: reviewMetadata.dueAt,
       };
     }, 150).filter(card => card.front.trim() && card.back.trim()),
     sessions: list(raw.sessions, (item, index) => ({
@@ -223,12 +243,31 @@ function loadGuestState(): StudyToolkitState {
   })).filter(task => task.title);
   state.cards = oldCards.map((card, index) => {
     const createdAt = boundedString(card.createdAt, 40, new Date().toISOString());
+    const subject = typeof card.subject === 'string' ? boundedString(card.subject, 120) : '';
+    const schedule = normalizeFlashcardReviewMetadata({
+      ...card,
+      createdAt,
+      dueAt: typeof card.reviewDueAt === 'string' && Number.isFinite(Date.parse(card.reviewDueAt))
+        ? card.reviewDueAt
+        : card.dueAt,
+    }, Date.parse(createdAt) || Date.now());
+    const difficulty: StudyFlashcardDifficulty = ['unrated', 'easy', 'medium', 'hard'].includes(card.difficulty)
+      ? card.difficulty as StudyFlashcardDifficulty
+      : 'unrated';
     return {
       id: boundedString(card.id, 100, 'legacy-card-' + index),
       front: boundedString(card.front, 300),
       back: boundedString(card.back, 800),
+      remedyOrTopic: boundedString(card.remedyOrTopic, 180, subject || boundedString(card.front, 180)),
+      syllabusCode: typeof card.syllabusCode === 'string' && card.syllabusCode.trim()
+        ? boundedString(card.syllabusCode, 80)
+        : null,
+      difficulty,
+      ...(subject ? { subject } : {}),
+      ...(typeof card.chapter === 'string' ? { chapter: boundedString(card.chapter, 180) } : {}),
       createdAt,
-      ...normalizeFlashcardReviewMetadata({ ...card, createdAt }, Date.parse(createdAt) || Date.now()),
+      ...schedule,
+      reviewDueAt: schedule.dueAt,
     };
   }).filter(card => card.front && card.back);
   state.sessions = oldSessions.map((session, index) => ({
@@ -306,6 +345,8 @@ type StudyToolkitContextValue = {
 const StudyToolkitContext = createContext<StudyToolkitContextValue | null>(null);
 
 export function StudyToolkitProvider({ children }: { children: React.ReactNode }) {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [state, setState] = useState<StudyToolkitState>(emptyState);
   const [ready, setReady] = useState(false);
   const [scope, setScope] = useState<string | null>(null);
@@ -348,7 +389,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
 
       const mergedWithCurrentTimer = { ...merged, timer: stateRef.current.timer };
       syncBaseRef.current = merged;
-      writeStoredState(scopedSyncBaseStorageKey(`account:${uid}`), merged);
+      writeStoredState(scopedSyncBaseStorageKey(`account:${uid}:${workspacePartition}`), merged);
       lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(merged);
       setSyncStatus('synced');
       setSyncError(null);
@@ -374,13 +415,14 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
         window.setTimeout(() => void syncNow(uid), 150);
       }
     }
-  }, []);
+  }, [workspacePartition]);
 
   useEffect(() => {
     let active = true;
     const unsubscribe = onAuthStateChanged(auth, user => {
       const requestId = ++authRequest.current;
-      const nextScope = user ? `account:${user.uid}` : 'guest';
+      const nextScope = user ? `account:${user.uid}:${workspacePartition}` : `guest:${workspacePartition}`;
+      const cloudAccountUid = user && workspacePartition === 'bhms-student' ? user.uid : null;
       const initialState = emptyState();
 
       cloudReadyRef.current = false;
@@ -390,26 +432,39 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       setReady(false);
       setScope(nextScope);
       setSignedIn(Boolean(user));
-      setAccountUid(user?.uid || null);
+      setAccountUid(cloudAccountUid);
       setSyncError(null);
       setLastSyncedAt(null);
-      setSyncStatus(user ? 'loading' : 'local');
+      setSyncStatus(cloudAccountUid ? 'loading' : 'local');
       stateRef.current = initialState;
       setState(initialState);
 
-      if (!user) {
-        const guestState = loadGuestState();
+      if (!user || !cloudAccountUid) {
+        // Patient-support and doctor progress stay in isolated local partitions.
+        // Only BHMS Student uses the existing studentStudyWorkspaces cloud path.
+        const localState = !user && workspacePartition === 'patient-support'
+          ? loadGuestState()
+          : loadScopedState(nextScope);
         if (!active || requestId !== authRequest.current) return;
-        stateRef.current = guestState;
-        setState(guestState);
+        stateRef.current = localState;
+        setState(localState);
         setReady(true);
         return;
       }
 
-      // Signed-in records are loaded from this account's tab cache first, then
-      // reconciled with the owner's private Firestore workspace before editing.
-      const localState = loadScopedState(nextScope);
-      const savedSyncBase = readStoredState(scopedSyncBaseStorageKey(nextScope)) || initialState;
+      // The BHMS Student partition uses the existing owner-only cloud workspace.
+      // Migrate only the previous account-wide session cache into this student
+      // partition; never import it into Patient support or Doctor workspaces.
+      const previousStudentScope = `account:${user.uid}`;
+      const currentStudentState = readStoredState(scopedStorageKey(nextScope));
+      const legacyStudentState = currentStudentState
+        ? null
+        : readStoredState(scopedStorageKey(previousStudentScope)) || readLegacyPersistentState(previousStudentScope);
+      const localState = currentStudentState || legacyStudentState || loadScopedState(nextScope);
+      if (legacyStudentState) writeStoredState(scopedStorageKey(nextScope), legacyStudentState);
+      const savedSyncBase = readStoredState(scopedSyncBaseStorageKey(nextScope))
+        || readStoredState(scopedSyncBaseStorageKey(previousStudentScope))
+        || initialState;
       stateRef.current = localState;
       setState(localState);
 
@@ -447,7 +502,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       if (syncTimeoutRef.current !== null) window.clearTimeout(syncTimeoutRef.current);
       unsubscribe();
     };
-  }, []);
+  }, [workspacePartition]);
 
   // Browser session storage remains the immediate local cache and guest fallback.
   useEffect(() => {
@@ -514,7 +569,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
     const cleared = emptyState();
     syncQueuedRef.current = false;
     syncBaseRef.current = cleared;
-    if (accountUid) writeStoredState(scopedSyncBaseStorageKey(`account:${accountUid}`), cleared);
+    if (accountUid) writeStoredState(scopedSyncBaseStorageKey(`account:${accountUid}:${workspacePartition}`), cleared);
     lastSyncPayloadKeyRef.current = studyWorkspaceSyncKey(cleared);
     stateRef.current = cleared;
     setState(cleared);
@@ -608,27 +663,44 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   }, []);
   const deleteNote = useCallback((noteId: string) => setState(current => ({ ...current, notes: current.notes.filter(note => note.id !== noteId) })), []);
   const addCard = useCallback((front: string, back: string, subject?: string, chapter?: string) => {
-    if (!front.trim() || !back.trim()) return;
+    const safeFront = front.trim().slice(0, 300);
+    const safeBack = back.trim().slice(0, 800);
+    if (!safeFront || !safeBack) return;
     const safeSubject = subject?.trim().slice(0, 120);
     const safeChapter = chapter?.trim().slice(0, 180);
     const createdAt = new Date().toISOString();
+    const schedule = normalizeFlashcardReviewMetadata({ createdAt }, Date.parse(createdAt));
+    const difficulty: StudyFlashcardDifficulty = 'unrated';
     setState(current => ({
       ...current,
       cards: [{
-        id: id(), front: front.trim().slice(0, 300), back: back.trim().slice(0, 800),
+        id: id(),
+        front: safeFront,
+        back: safeBack,
+        remedyOrTopic: safeSubject || safeFront.slice(0, 180),
+        syllabusCode: null,
+        difficulty,
         ...(safeSubject ? { subject: safeSubject } : {}),
         ...(safeChapter ? { chapter: safeChapter } : {}),
-        createdAt, dueAt: createdAt, updatedAt: createdAt, lastReviewedAt: '',
-        repetitions: 0, intervalDays: 0, easeFactor: 2.5, reviewCount: 0,
+        createdAt,
+        ...schedule,
+        reviewDueAt: schedule.dueAt,
       }, ...current.cards].slice(0, 150),
     }));
   }, []);
   const reviewCard = useCallback((cardId: string, rating: SpacedRepetitionRating) => {
+    const difficulty: StudyFlashcardDifficulty = rating === 'easy'
+      ? 'easy'
+      : rating === 'good'
+        ? 'medium'
+        : 'hard';
     setState(current => ({
       ...current,
-      cards: current.cards.map(card => card.id === cardId
-        ? { ...card, ...scheduleNextReview(card, rating) }
-        : card),
+      cards: current.cards.map(card => {
+        if (card.id !== cardId) return card;
+        const schedule = scheduleNextReview(card, rating);
+        return { ...card, ...schedule, reviewDueAt: schedule.dueAt, difficulty };
+      }),
     }));
   }, []);
   const addSession = useCallback((minutes: number, topic: string, subject?: string) => {

@@ -138,7 +138,7 @@ export default function KnowledgeDNA({
           <div className="space-y-2.5 text-xs">
             {/* Psora */}
             <div className="space-y-1">
-              <div className="flex justify-between font-mono text-[10.5px]">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 font-mono text-[10.5px]">
                 <span className="text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider">Psora</span>
                 <span className="font-bold">{miasmaWeights.psora}%</span>
               </div>
@@ -155,7 +155,7 @@ export default function KnowledgeDNA({
 
             {/* Sycosis */}
             <div className="space-y-1">
-              <div className="flex justify-between font-mono text-[10.5px]">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 font-mono text-[10.5px]">
                 <span className="text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider">Sycosis</span>
                 <span className="font-bold">{miasmaWeights.sycosis}%</span>
               </div>
@@ -172,7 +172,7 @@ export default function KnowledgeDNA({
 
             {/* Syphilis */}
             <div className="space-y-1">
-              <div className="flex justify-between font-mono text-[10.5px]">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 font-mono text-[10.5px]">
                 <span className="text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-wider">Syphilis</span>
                 <span className="font-bold">{miasmaWeights.syphilis}%</span>
               </div>

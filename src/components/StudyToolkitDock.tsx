@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Brain, Check, Clock3, FileText, Pause, Play, RotateCcw, Target, X, Zap } from 'lucide-react';
 import { useStudyToolkit } from '../context/StudyToolkitContext';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, isCloudStudyWorkspace } from '../utils/studyWorkspaceScope';
 
 function formatTime(seconds: number) {
   const value = Math.max(0, seconds);
@@ -10,6 +12,13 @@ function formatTime(seconds: number) {
 
 export default function StudyToolkitDock() {
   const { state, signedIn, syncStatus, startTimer, pauseTimer, resetTimer, saveNote, setFocusMode } = useStudyToolkit();
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
+  const cloudWorkspaceEnabled = isCloudStudyWorkspace(currentRole);
+  const workspaceName = workspacePartition === 'patient-support' ? 'Patient support' : workspacePartition === 'doctor' ? 'Doctor' : currentRole;
+  const workspaceStorageNote = cloudWorkspaceEnabled && signedIn
+    ? 'BHMS Student notes sync to your private account when cloud sync is available.'
+    : `${workspaceName} study notes stay in this browser tab and are not cloud-synced.`;
   const [open, setOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
 
@@ -26,9 +35,11 @@ export default function StudyToolkitDock() {
   const [noteContent, setNoteContent] = useState('');
   const [topic, setTopic] = useState(state.timer.topic);
   const timer = state.timer;
-  const syncLabel = !signedIn
-    ? 'Guest workspace · this browser tab only'
-    : syncStatus === 'synced'
+  const syncLabel = !cloudWorkspaceEnabled
+    ? `${workspaceName} workspace · this browser tab only; not cloud-synced`
+    : !signedIn
+      ? `${workspaceName} workspace · this browser tab only`
+      : syncStatus === 'synced'
       ? 'Saved to your private Curiva account'
       : syncStatus === 'syncing' || syncStatus === 'loading'
         ? 'Syncing your private study workspace'
@@ -48,13 +59,13 @@ export default function StudyToolkitDock() {
 
   return (
     <>
-      <div className="fixed z-[80] print:hidden curiva-study-dock-position">
+      <div data-print-hide="" className="fixed z-[80] print:hidden curiva-study-dock-position">
         {open && (
           <div className="mb-3 w-[min(19rem,calc(100vw-1.5rem))] rounded-2xl border border-border bg-bg-secondary p-4 shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-widest text-primary">Curiva Study Controls</p>
-                <p className="text-xs text-text-secondary">{signedIn ? "Quick notes are saved to your account when cloud sync is available." : "Guest quick notes stay in this browser tab. Sign in to sync your study workspace across devices."}</p>
+                <p className="text-xs text-text-secondary">{workspaceStorageNote}</p>
                 <p className="mt-1 text-[10px] font-semibold text-text-tertiary" role="status" aria-live="polite">{syncLabel}</p>
                 <p className="text-[10px] leading-relaxed text-amber-700 dark:text-amber-300">Academic material only. Never enter patient names, identifiable case notes, reports, or health records.</p>
               </div>
@@ -99,7 +110,7 @@ export default function StudyToolkitDock() {
             </div>
           </div>
         )}
-        <button type="button" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-label="Open Curiva study controls" className="ml-auto flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-black text-white shadow-xl shadow-primary/20 hover:brightness-110">
+        <button type="button" onClick={() => setOpen(value => !value)} aria-expanded={open} aria-label="Open Curiva study controls" className="ml-auto flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-black text-white shadow-xl shadow-primary/20 hover:brightness-110">
           <Clock3 size={17}/> {formatTime(remaining)} <span className="text-[10px] uppercase tracking-wide">{timer.running ? 'Live' : isComplete ? 'Done' : 'Study'}</span>
         </button>
       </div>
@@ -126,7 +137,7 @@ export default function StudyToolkitDock() {
       )}
 
       {state.focusMode && (
-        <div className="fixed inset-0 z-[110] flex min-h-[100dvh] flex-col items-center justify-center bg-slate-950 px-5 py-10 text-white">
+        <div data-print-hide="" className="curiva-fullscreen-pane fixed inset-0 z-[110] flex min-h-[100svh] min-h-[100dvh] flex-col items-center justify-center bg-slate-950 px-5 py-10 text-white">
           <div className="mb-8 text-center">
             <p className="text-xs font-black uppercase tracking-[.25em] text-teal-300">Curiva • Focus mode</p>
             <h2 className="mt-3 text-3xl sm:text-5xl font-black">One task at a time.</h2>
@@ -138,7 +149,7 @@ export default function StudyToolkitDock() {
             <button type="button" onClick={() => timer.running ? pauseTimer() : startTimer()} className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-slate-950">{timer.running ? <Pause size={17}/> : <Play size={17}/>} {timer.running ? 'Pause timer' : 'Resume timer'}</button>
             <button type="button" onClick={() => setFocusMode(false)} className="rounded-xl border border-white/30 px-5 py-3 font-bold text-white">Exit focus mode</button>
           </div>
-          <p className="mt-10 text-xs text-slate-400">{signedIn ? "Academic records sync to your private account when online. The active timer stays on this device." : "Guest study records stay in this browser tab and are not uploaded. Sign in to sync across devices."} Never enter identifiable patient information.</p>
+          <p className="mt-10 text-xs text-slate-400">{workspaceStorageNote} The active timer stays on this device. Never enter identifiable patient information.</p>
         </div>
       )}
     </>

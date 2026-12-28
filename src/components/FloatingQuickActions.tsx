@@ -168,6 +168,7 @@ export default function FloatingQuickActions() {
           )}
         </AnimatePresence>
 
+      <div data-print-hide="" className="hidden xl:flex fixed z-40 max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2.5 curiva-quick-actions-position">
         {/* Master Trigger Panel */}
         <motion.button
           initial={{ opacity: 0, scale: 0.8 }}
@@ -197,7 +198,7 @@ export default function FloatingQuickActions() {
               animate={{ opacity: 0.3 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 z-[115] bg-black cursor-pointer"
+              data-print-hide="" className="fixed inset-0 z-[115] bg-black cursor-pointer"
               id="fab-backdrop"
             />
 
@@ -207,7 +208,7 @@ export default function FloatingQuickActions() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 26, stiffness: 210 }}
-              className="fixed inset-y-0 right-0 z-[120] flex h-[100dvh] w-[min(100vw,24rem)] flex-col border-l border-border bg-white shadow-2xl dark:bg-gray-950 sm:w-100"
+              data-print-hide="" className="curiva-mobile-drawer fixed inset-y-0 right-0 z-[120] flex h-[100dvh] min-h-[100svh] w-[min(100vw,24rem)] flex-col border-l border-border bg-white shadow-2xl dark:bg-gray-950 sm:w-100"
               id="fab-drawer-panel"
             >
               {/* Header */}

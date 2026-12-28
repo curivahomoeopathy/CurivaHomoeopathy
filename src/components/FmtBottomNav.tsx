@@ -63,13 +63,13 @@ export default function FmtBottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-[60] flex h-16 items-center justify-around border-t border-border/60 bg-white/95 px-2 backdrop-blur-xl dark:bg-zinc-950/95 md:hidden" aria-label="FMT mobile navigation">
+      <nav data-print-hide="" className="curiva-mobile-bottom-nav fixed bottom-0 left-0 right-0 z-[60] flex h-16 items-center justify-around border-t border-border/60 bg-white/95 px-2 backdrop-blur-xl dark:bg-zinc-950/95 md:hidden" aria-label="FMT mobile navigation">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             end={item.to === '/fmt'}
-            className={({ isActive }) => `flex min-w-0 flex-col items-center gap-1 rounded-xl px-3 py-1 transition-all ${
+            className={({ isActive }) => `flex min-h-11 min-w-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-3 py-1 transition-all ${
               isActive ? 'scale-105 text-primary' : 'text-text-tertiary hover:text-text-secondary'
             }`}
           >
@@ -77,14 +77,14 @@ export default function FmtBottomNav() {
             <span className="text-[10px] font-black uppercase tracking-tighter">{item.label}</span>
           </NavLink>
         ))}
-        <button ref={moreButtonRef} type="button" onClick={() => setMoreOpen(true)} className="flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-text-tertiary transition-all hover:text-text-secondary" aria-label="Open more FMT options">
+        <button ref={moreButtonRef} type="button" onClick={() => setMoreOpen(true)} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-3 py-1 text-text-tertiary transition-all hover:text-text-secondary" aria-label="Open more FMT options">
           <Menu className="h-5 w-5" />
           <span className="text-[10px] font-black uppercase tracking-tighter">More</span>
         </button>
       </nav>
 
       {moreOpen && (
-        <div ref={moreDialogRef} className="fixed inset-0 z-[80] flex items-end bg-black/40 md:hidden" role="dialog" aria-modal="true" aria-label="More FMT options" onClick={() => setMoreOpen(false)}>
+        <div data-print-hide="" ref={moreDialogRef} className="fixed inset-0 z-[80] flex items-end bg-black/40 md:hidden" role="dialog" aria-modal="true" aria-label="More FMT options" onClick={() => setMoreOpen(false)}>
           <div className="w-full rounded-t-3xl bg-bg-primary p-5 pb-8 shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <div>

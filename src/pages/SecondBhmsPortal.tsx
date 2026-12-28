@@ -15,7 +15,7 @@ import {
   BookMarked
 } from 'lucide-react';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 
 export default function SecondBhmsPortal() {
   const secondYearSubjects = [
@@ -204,16 +204,16 @@ export default function SecondBhmsPortal() {
   ];
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
+    <div className="curiva-premium-page min-h-screen bg-bg-primary text-text-primary py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
       <SEO 
         title="2nd BHMS Academic Portal | Curiva Homoeopathy"
         description="Dedicated academic portal for 2nd BHMS students based on NCH CBDC syllabus. Pathology & Microbiology, FMT, Materia Medica, Organon, Repertory, Practice of Medicine, Surgery, and ObGyn."
       />
 
-      <Breadcrumbs />
+      
 
       {/* Hero Banner */}
-      <div className="bg-gradient-to-r from-red-950 via-rose-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
+      <div className="curiva-premium-hero bg-gradient-to-r from-red-950 via-rose-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 max-w-4xl space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-red-200 text-xs font-bold uppercase tracking-wider border border-white/10">
@@ -288,13 +288,13 @@ export default function SecondBhmsPortal() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 items-stretch md:grid-cols-2 gap-6">
           {secondYearSubjects.map((sub, idx) => {
             const Icon = sub.icon;
             return (
               <div 
                 key={idx} 
-                className="bg-bg-secondary border border-border rounded-3xl p-6 shadow-sm hover:shadow-md transition-all space-y-5 flex flex-col justify-between"
+                className="bg-bg-secondary border border-border rounded-3xl p-6 shadow-sm hover:shadow-md transition-all space-y-5 flex h-full min-w-0 flex-col"
               >
                 <div className="space-y-4">
                   {/* Header */}
@@ -352,13 +352,13 @@ export default function SecondBhmsPortal() {
                 </div>
 
                 {/* Footer Action Link */}
-                <div className="pt-4 border-t border-border/60 flex items-center justify-between">
+                <div className="mt-auto pt-4 border-t border-border/60 flex items-center justify-between">
                   <span className="text-[11px] text-text-tertiary font-medium">
                     {sub.marks}
                   </span>
                   <Link 
                     to={sub.link} 
-                    className="inline-flex items-center gap-1.5 text-primary font-bold text-xs hover:underline bg-primary/5 hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-primary font-bold text-xs hover:underline bg-primary/5 hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"
                   >
                     Open Subject Hub <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

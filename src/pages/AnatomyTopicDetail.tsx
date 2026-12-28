@@ -12,6 +12,8 @@ import { getAnatomyModule } from '../data/anatomyModulesData';
 import { ANATOMY_TOPICS, ALL_TOPICS } from './AnatomyLibrary';
 import KnowledgeDNA from '../components/KnowledgeDNA';
 import { ContentNavigator } from '../components/ContentNavigator';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 const CLINICAL_CONCEPTS_MAP: Record<string, {
   title: string;
@@ -364,6 +366,8 @@ const CLINICAL_CONCEPTS_MAP: Record<string, {
 };
 
 export default function AnatomyTopicDetail() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const { topicId } = useParams<{ topicId: string }>();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'overview' | 'gross' | 'clinical' | 'viva' | 'drawing'>('overview');
@@ -382,7 +386,7 @@ export default function AnatomyTopicDetail() {
   // Track completion on load
   useEffect(() => {
     if (topicId) {
-      const saved = localStorage.getItem('curiva_anatomy_progress');
+      const saved = readStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition);
       if (saved) {
         try {
           const list = JSON.parse(saved);
@@ -392,12 +396,12 @@ export default function AnatomyTopicDetail() {
         }
       }
     }
-  }, [topicId]);
+  }, [topicId, workspacePartition]);
 
   // Handle completion toggle
   const toggleCompleted = () => {
     if (!topicId) return;
-    const saved = localStorage.getItem('curiva_anatomy_progress');
+    const saved = readStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition);
     let list: string[] = [];
     if (saved) {
       try { list = JSON.parse(saved); } catch (e) {}
@@ -411,7 +415,7 @@ export default function AnatomyTopicDetail() {
       updated = [...list, topicId];
       setIsCompleted(true);
     }
-    localStorage.setItem('curiva_anatomy_progress', JSON.stringify(updated));
+    writeStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition, JSON.stringify(updated));
   };
 
   // Scroll Progress tracker
@@ -567,13 +571,13 @@ export default function AnatomyTopicDetail() {
           </div>
 
           <div className="w-full md:w-auto flex flex-row md:flex-col gap-2 shrink-0 self-stretch md:self-center justify-between border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6 text-slate-300">
-            <div className="space-y-0.5 text-left">
+            <div className="min-w-0 space-y-0.5 text-left">
               <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Study Time</span>
               <span className="text-sm font-bold text-white flex items-center gap-1">
                 <Clock className="w-4 h-4 text-primary" /> {topicData.studyTime}
               </span>
             </div>
-            <div className="space-y-0.5 text-left">
+            <div className="min-w-0 space-y-0.5 text-left">
               <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Difficulty</span>
               <span className={`text-xs font-bold px-2 py-0.5 rounded inline-block ${
                 topicData.difficulty === 'Easy' ? 'bg-green-500/20 text-green-300' :
@@ -582,7 +586,7 @@ export default function AnatomyTopicDetail() {
                 {topicData.difficulty}
               </span>
             </div>
-            <div className="space-y-0.5 text-left">
+            <div className="min-w-0 space-y-0.5 text-left">
               <span className="text-[9px] uppercase tracking-wider text-slate-400 block">Exam Focus</span>
               <span className="text-xs font-bold text-amber-300 flex items-center gap-0.5">
                 {topicData.importance}
@@ -622,6 +626,25 @@ export default function AnatomyTopicDetail() {
             })}
           </nav>
         </div>
+      {/* Tabs Navigation */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 p-1.5 bg-bg-secondary border border-border rounded-2xl mb-8">
+        {tabs.map((t) => {
+          const IconComp = t.icon;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setActiveTab(t.id)}
+              className={`flex min-h-11 min-w-0 w-full flex-wrap items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-bold leading-tight transition-all ${
+                activeTab === t.id 
+                  ? "bg-white dark:bg-zinc-950 text-primary shadow-sm border border-border" 
+                  : "text-text-secondary hover:bg-bg-primary hover:text-text-primary"
+              }`}
+            >
+              <IconComp className="w-4 h-4" />
+              {t.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab Panels */}
@@ -1149,7 +1172,7 @@ export default function AnatomyTopicDetail() {
         </div>
 
         {/* Sticky Desktop Right Column: Table of Contents & Study Desk */}
-        <div className="lg:col-span-3 sticky top-6 space-y-6 hidden lg:block">
+        <div className="lg:col-span-3 curiva-sticky-panel space-y-6 hidden min-w-0 lg:block">
           
           {/* Table of Contents card */}
           <div className="bg-white dark:bg-zinc-950 border border-border rounded-[2rem] p-5 shadow-soft space-y-4">

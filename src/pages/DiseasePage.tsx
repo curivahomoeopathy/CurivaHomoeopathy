@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Navigate, Link, useLocation } from 'react-router-dom';
+import { useParams, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import type { Disease } from '../data/diseaseHubTypes';
 import { DISEASE_SYSTEMS } from '../data/diseaseHubSystems';
 import { loadDiseaseSystem } from '../data/diseaseHubAssets';
@@ -27,10 +27,12 @@ import { trackView } from '../lib/history';
 const DiseasePage: React.FC = () => {
   const { systemSlug, diseaseSlug } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [disease, setDisease] = useState<Disease | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [collapseVersion, setCollapseVersion] = useState(0);
   const system = DISEASE_SYSTEMS.find((item) => item.id === systemSlug);
 
   useEffect(() => {
@@ -69,9 +71,17 @@ const DiseasePage: React.FC = () => {
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl space-y-4 p-10 text-center" role="alert">
-        <p className="text-sm text-red-600">{loadError}</p>
-        <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white">Retry loading this disease</button>
+      <div className="mx-auto max-w-3xl space-y-4 rounded-2xl border border-border bg-bg-secondary p-6 text-center sm:p-8" role="alert">
+        <h1 className="text-lg font-bold text-text-primary">This disease guide could not be loaded</h1>
+        <p className="text-sm leading-6 text-text-secondary">Check your connection and try again. You can also return to the Disease Hub and open another topic.</p>
+        <details className="mx-auto max-w-2xl text-left">
+          <summary className="cursor-pointer text-xs font-semibold text-text-tertiary">Technical details</summary>
+          <p className="mt-2 break-words text-xs text-text-tertiary">{loadError}</p>
+        </details>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white">Retry loading this guide</button>
+          <Link to="/disease-hub" className="min-h-11 inline-flex items-center rounded-xl border border-border px-4 py-2 text-xs font-bold text-text-primary hover:bg-bg-primary">Return to Disease Hub</Link>
+        </div>
       </div>
     );
   }
@@ -94,8 +104,9 @@ const DiseasePage: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-12 relative">
+        <DiseaseTOC mobileOnly />
         <div className="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <Breadcrumbs />
+          
           <Link 
             to={`/diseases/${systemSlug}`}
             className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-text-secondary hover:text-primary transition-colors group"
@@ -112,8 +123,21 @@ const DiseasePage: React.FC = () => {
             
             <AtAGlance disease={disease} />
 
-            <div className="mt-16 space-y-0">
-              <AccordionSection title="Definition" number="02" defaultOpen={true}>
+            <div className="mt-16 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-text-tertiary">Detailed study sections</p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (location.hash) navigate({ pathname: location.pathname, search: location.search }, { replace: true });
+                  setCollapseVersion(value => value + 1);
+                }}
+                className="curiva-touch-target rounded-xl border border-border px-4 py-2 text-xs font-bold text-text-secondary hover:border-primary/40 hover:text-primary"
+              >
+                Collapse all sections
+              </button>
+            </div>
+            <div key={collapseVersion} className="space-y-0">
+              <AccordionSection title="Definition" number="02" id="definition">
                 <SectionDefinition disease={disease} />
               </AccordionSection>
 
@@ -153,12 +177,12 @@ const DiseasePage: React.FC = () => {
                     <h4 className="text-[10px] font-black uppercase tracking-widest text-primary mb-4">{disease.classification.type}</h4>
                     
                     {disease.classification.table ? (
-                      <div className="mt-6 overflow-x-auto">
-                        <table className="w-full text-left border-collapse border border-border rounded-xl overflow-hidden">
+                      <div className="curiva-table-container mt-6 overflow-x-auto">
+                        <table className="w-full table-fixed text-left border-collapse border border-border rounded-xl overflow-hidden">
                           <thead>
                             <tr className="bg-zinc-50 dark:bg-zinc-800/50">
                               {disease.classification.table.headers.map((header, i) => (
-                                <th key={i} className="p-4 text-[10px] font-black uppercase tracking-widest text-text-secondary border border-border">{header}</th>
+                                <th key={i} className="p-4 break-words whitespace-normal text-[10px] font-black uppercase tracking-widest text-text-secondary border border-border">{header}</th>
                               ))}
                             </tr>
                           </thead>
@@ -166,7 +190,7 @@ const DiseasePage: React.FC = () => {
                             {disease.classification.table.rows.map((row, i) => (
                               <tr key={i} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition-colors">
                                 {row.map((cell, j) => (
-                                  <td key={j} className="p-4 text-sm font-bold text-text-primary border border-border">{cell}</td>
+                                  <td key={j} className="p-4 break-words whitespace-normal text-sm font-bold text-text-primary border border-border">{cell}</td>
                                 ))}
                               </tr>
                             ))}
@@ -276,7 +300,7 @@ const DiseasePage: React.FC = () => {
 
           {/* Sidebar */}
           <aside className="w-full lg:w-72 space-y-8">
-            <DiseaseTOC />
+            <DiseaseTOC desktopOnly />
             
             {/* Quick Actions */}
             <div className="p-6 bg-white dark:bg-zinc-900 border border-border rounded-2xl space-y-4">

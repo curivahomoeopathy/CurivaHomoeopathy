@@ -11,7 +11,9 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, studyWorkspaceStorageKey, type StudyWorkspacePartition } from '../utils/studyWorkspaceScope';
+
 import { CBDC_TOPIC_STUDY_DATABASE, TopicStudyDetail } from '../data/cbdc_topics_study_data';
 import { COMPLETE_SUBJECT_CURRICULUM_DATA, SUBJECT_ROUTE_MAPPINGS } from '../data/cbdc_subject_curriculum_data';
 import { materiaMedicaData } from '../data/materiaMedica';
@@ -1394,60 +1396,64 @@ export default function CbdcSyllabus() {
   // Copy Feedback State
   const [copiedText, setCopiedText] = useState<boolean>(false);
 
-  // Completed Remedies State (stored in LocalStorage)
-  const [completedRemedies, setCompletedRemedies] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = localStorage.getItem('curiva_completed_remedies');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  // Completed Topics State
-  const [completedTopics, setCompletedTopics] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = localStorage.getItem('cbdc_completed_topics');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  // Bookmarked Topics State
-  const [bookmarkedTopics, setBookmarkedTopics] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved = localStorage.getItem('cbdc_bookmarked_topics');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  // Save to LocalStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('curiva_completed_remedies', JSON.stringify(completedRemedies));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [completedRemedies]);
+  // Academic progress is partitioned by the active profile workspace.
+  // Existing unscoped records are migrated into the BHMS Student partition only.
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
+  const [progressScope, setProgressScope] = useState<StudyWorkspacePartition | null>(null);
+  const [completedRemedies, setCompletedRemedies] = useState<Record<string, boolean>>({});
+  const [completedTopics, setCompletedTopics] = useState<Record<string, boolean>>({});
+  const [bookmarkedTopics, setBookmarkedTopics] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     try {
-      localStorage.setItem('cbdc_completed_topics', JSON.stringify(completedTopics));
-    } catch (e) {
-      console.error(e);
+      const readProgress = (legacyKey: string) => {
+        const scopedKey = studyWorkspaceStorageKey(legacyKey, workspacePartition);
+        const scoped = localStorage.getItem(scopedKey);
+        if (scoped !== null) return scoped;
+        if (workspacePartition === 'bhms-student') return localStorage.getItem(legacyKey);
+        return null;
+      };
+      const remedies = readProgress('curiva_completed_remedies');
+      const topics = readProgress('cbdc_completed_topics');
+      const bookmarks = readProgress('cbdc_bookmarked_topics');
+      setCompletedRemedies(remedies ? JSON.parse(remedies) : {});
+      setCompletedTopics(topics ? JSON.parse(topics) : {});
+      setBookmarkedTopics(bookmarks ? JSON.parse(bookmarks) : {});
+    } catch {
+      setCompletedRemedies({});
+      setCompletedTopics({});
+      setBookmarkedTopics({});
     }
-  }, [completedTopics]);
+    setProgressScope(workspacePartition);
+  }, [workspacePartition]);
 
   useEffect(() => {
+    if (progressScope !== workspacePartition) return;
     try {
-      localStorage.setItem('cbdc_bookmarked_topics', JSON.stringify(bookmarkedTopics));
-    } catch (e) {
-      console.error(e);
+      localStorage.setItem(studyWorkspaceStorageKey('curiva_completed_remedies', workspacePartition), JSON.stringify(completedRemedies));
+    } catch (error) {
+      console.error(error);
     }
-  }, [bookmarkedTopics]);
+  }, [completedRemedies, progressScope, workspacePartition]);
+
+  useEffect(() => {
+    if (progressScope !== workspacePartition) return;
+    try {
+      localStorage.setItem(studyWorkspaceStorageKey('cbdc_completed_topics', workspacePartition), JSON.stringify(completedTopics));
+    } catch (error) {
+      console.error(error);
+    }
+  }, [completedTopics, progressScope, workspacePartition]);
+
+  useEffect(() => {
+    if (progressScope !== workspacePartition) return;
+    try {
+      localStorage.setItem(studyWorkspaceStorageKey('cbdc_bookmarked_topics', workspacePartition), JSON.stringify(bookmarkedTopics));
+    } catch (error) {
+      console.error(error);
+    }
+  }, [bookmarkedTopics, progressScope, workspacePartition]);
 
   // Global Real-time Search Engine across all 4 BHMS years (remedies, units, chapters, topics)
   const globalSearchResults = useMemo(() => {
@@ -1685,10 +1691,6 @@ export default function CbdcSyllabus() {
         description="Official NCH Competency-Based Dynamic Curriculum for BHMS 1st, 2nd, 3rd, and 4th Year Homoeopathic Materia Medica. Complete 251 remedies, teaching hours, dual paper structure, and exam blueprints."
         keywords="BHMS Syllabus, NCH Curriculum, Homoeopathic Materia Medica Syllabus, 1st BHMS remedies, 4th BHMS dual papers, NCH AYUSH guidelines, Materia Medica curriculum"
       />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
-        <Breadcrumbs />
-      </div>
 
       {/* ----------------------------------------------------
           1. HERO HEADER SECTION
@@ -2846,7 +2848,7 @@ export default function CbdcSyllabus() {
          ==================================================== */}
       <AnimatePresence>
         {activeStudyTopic && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div data-print-hide="" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -3098,7 +3100,7 @@ export default function CbdcSyllabus() {
          ==================================================== */}
       <AnimatePresence>
         {activeStudyRemedy && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div data-print-hide="" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}

@@ -9,6 +9,8 @@ import {
 import SEO from '../components/SEO';
 import { getAnatomyModule } from '../data/anatomyModulesData';
 import LearningSidebar from '../components/LearningSidebar';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 export const ANATOMY_TOPICS = {
   upperLimb: [
@@ -99,6 +101,8 @@ const GRAPH_LINKS: GraphLink[] = [
 ];
 
 export default function AnatomyLibrary() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeGraphNodeId, setActiveGraphNodeId] = useState<string>('brachial');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -109,7 +113,7 @@ export default function AnatomyLibrary() {
   const [completedTopics, setCompletedTopics] = useState<string[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('curiva_anatomy_progress');
+    const saved = readStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition);
     if (saved) {
       try {
         setCompletedTopics(JSON.parse(saved));
@@ -117,7 +121,7 @@ export default function AnatomyLibrary() {
         console.error(e);
       }
     }
-  }, []);
+  }, [workspacePartition]);
 
   const toggleComplete = (topicId: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -129,7 +133,7 @@ export default function AnatomyLibrary() {
       updated = [...completedTopics, topicId];
     }
     setCompletedTopics(updated);
-    localStorage.setItem('curiva_anatomy_progress', JSON.stringify(updated));
+    writeStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition, JSON.stringify(updated));
   };
 
   // Get module details dynamically to support filter logic
@@ -174,14 +178,14 @@ export default function AnatomyLibrary() {
   }, [completedTopics]);
 
   return (
-    <div className="space-y-10 py-6">
+    <div className="curiva-premium-page space-y-10 py-6">
       <SEO 
         title="Human Anatomy | Curiva Homoeopathy" 
         description="Structured human anatomy notes, regional topics, clinical correlations, diagrams and practical revision resources for BHMS students."
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-[2.5rem] p-8 md:p-12 shadow-xl border border-slate-800">
+      <section className="curiva-premium-hero relative overflow-hidden bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-[2.5rem] p-8 md:p-12 shadow-xl border border-slate-800">
         <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-3xl -mr-20 -mt-10 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-accent/10 rounded-full blur-3xl -ml-20 -mb-10 pointer-events-none" />
         
@@ -432,15 +436,15 @@ export default function AnatomyLibrary() {
 
                             <div className="space-y-3">
                               {/* Top Badges row */}
-                              <div className="flex justify-between items-center pr-12">
+                              <div className="flex min-w-0 flex-wrap items-center gap-2 pr-12">
                                 {topic.competency && (
                                   <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/10 text-primary">
                                     {topic.competency}
                                   </span>
                                 )}
                                 
-                                <div className="flex gap-1">
-                                  <span className="text-[9px] font-mono font-bold text-text-tertiary px-1.5 py-0.5 bg-bg-secondary border border-border/50 rounded uppercase">
+                                <div className="flex min-w-0 flex-wrap gap-1">
+                                  <span className="max-w-full break-words text-[9px] font-mono font-bold text-text-tertiary px-1.5 py-0.5 bg-bg-secondary border border-border/50 rounded uppercase">
                                     {topic.region}
                                   </span>
                                 </div>

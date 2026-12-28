@@ -145,11 +145,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       {/* Dropdown menu fallback when navigator.share is absent or user opens dropdown */}
       {showDropdown && (
         <>
-          <div
+          <div data-print-hide=""
             className="fixed inset-0 z-40"
             onClick={() => setShowDropdown(false)}
           />
-          <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-gray-900 border border-border shadow-xl p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+          <div data-print-hide="" className="absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-gray-900 border border-border shadow-xl p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
             <div className="px-3 py-2 border-b border-border text-[10px] font-black uppercase tracking-wider text-text-tertiary">
               Share Article
             </div>

@@ -103,8 +103,8 @@ const SummaryCard = ({ icon: Icon, title, content, color, bg }: any) => (
 );
 
 const RevisionItem = ({ label, value }: { label: string, value: string }) => (
-  <div>
-    <span className="block text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-1">{label}</span>
-    <span className="block text-sm font-black text-zinc-100">{value}</span>
-  </div>
+  <dl className="min-w-0 space-y-1">
+    <dt className="break-words text-[10px] font-black uppercase tracking-widest text-zinc-500">{label}</dt>
+    <dd className="break-words text-sm font-black text-zinc-100">{value}</dd>
+  </dl>
 );

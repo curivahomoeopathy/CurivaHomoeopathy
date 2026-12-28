@@ -104,14 +104,14 @@ export default function RepertorySubject() {
   );
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
+    <div className="curiva-premium-page min-h-screen bg-bg-primary text-text-primary py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
       <SEO 
         title="Repertory Study Center | Curiva Homoeopathy"
         description="Master Homoeopathic Repertory for BHMS & competitive exams. Kent Repertory, TPB, BBCR, rubric searching, and computer repertorization."
       />
 
       {/* Hero Banner */}
-      <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
+      <div className="curiva-premium-hero bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-bold uppercase tracking-wider border border-white/10">
@@ -250,8 +250,8 @@ export default function RepertorySubject() {
         <div id="subject-section-comparison" className="scroll-mt-36 space-y-6 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-3xl p-8 space-y-6">
             <h2 className="text-2xl font-serif font-bold text-text-primary">Comparative Analysis: Kent vs TPB vs BBCR</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="curiva-table-container overflow-x-auto">
+              <table className="w-full table-fixed text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-border text-primary font-bold uppercase tracking-wider">
                     <th className="py-3 px-4">Feature</th>

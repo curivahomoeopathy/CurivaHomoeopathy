@@ -1422,7 +1422,7 @@ export default function HairFallGuide() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setIsSidebarOpen(false)}
-                className="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 transition-opacity"
+                data-print-hide="" className="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 transition-opacity"
               />
 
               {/* Sidebar card container */}
@@ -1485,7 +1485,7 @@ export default function HairFallGuide() {
         {/* Search overlays modal */}
         <AnimatePresence>
           {isSearchOpen && (
-            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-start pt-20 px-4">
+            <div data-print-hide="" className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-start pt-20 px-4">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -1555,7 +1555,7 @@ export default function HairFallGuide() {
               initial={{ y: 50, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 50, opacity: 0 }}
-              className="fixed bottom-6 right-6 bg-primary dark:bg-primary-dark text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 z-50 text-xs font-bold"
+              data-print-hide="" className="fixed bottom-6 right-6 bg-primary dark:bg-primary-dark text-white px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 z-50 text-xs font-bold curiva-safe-bottom-floating"
             >
               <Info className="w-4 h-4 text-primary-light" />
               <span>{toastMessage}</span>

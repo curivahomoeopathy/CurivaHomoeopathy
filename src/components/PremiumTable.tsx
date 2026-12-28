@@ -9,8 +9,8 @@ interface PremiumTableProps {
 
 export default function PremiumTable({ headers, data, className = '', headerAligns }: PremiumTableProps) {
   return (
-    <div className={`overflow-x-auto w-full my-6 rounded-2xl border border-border bg-white shadow-soft ${className}`}>
-      <table className="w-full border-collapse text-sm">
+    <div className={`curiva-table-container overflow-x-auto w-full my-6 rounded-2xl border border-border bg-white shadow-soft ${className}`}>
+      <table className="w-full table-fixed border-collapse text-sm">
         <thead>
           <tr className="bg-bg-secondary border-b border-border">
             {headers.map((header, idx) => {
@@ -19,7 +19,7 @@ export default function PremiumTable({ headers, data, className = '', headerAlig
               return (
                 <th
                   key={idx}
-                  className={`p-4 font-display font-semibold text-text-primary text-xs uppercase tracking-wider ${alignClass}`}
+                  className={`p-4 font-display font-semibold text-text-primary text-xs uppercase tracking-wider break-words whitespace-normal ${alignClass}`}
                 >
                   {header}
                 </th>
@@ -41,7 +41,7 @@ export default function PremiumTable({ headers, data, className = '', headerAlig
                 return (
                   <td
                     key={cellIdx}
-                    className={`p-4 text-text-secondary ${alignClass}`}
+                    className={`p-4 text-text-secondary break-words whitespace-normal ${alignClass}`}
                   >
                     {cell}
                   </td>

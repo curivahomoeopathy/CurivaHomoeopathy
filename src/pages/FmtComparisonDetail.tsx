@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { ArrowLeft, Layers, Scale, Info, CheckCircle2 } from 'lucide-react';
 import { FMT_COMPARISONS } from '../data/fmtComparisons';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 
 export default function FmtComparisonDetail() {
   const { comparisonSlug } = useParams<{ comparisonSlug: string }>();
@@ -33,7 +33,7 @@ export default function FmtComparisonDetail() {
 
       <div className="max-w-7xl mx-auto px-4 pt-10 sm:px-6 lg:px-8 space-y-10">
         <div className="space-y-6">
-          <Breadcrumbs />
+          
           <div className="space-y-4">
             <Link 
               to="/fmt/compare" 
@@ -63,8 +63,8 @@ export default function FmtComparisonDetail() {
           animate={{ opacity: 1, y: 0 }}
           className="bg-white dark:bg-zinc-900 border border-border/70 rounded-3xl overflow-hidden shadow-soft"
         >
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="curiva-table-container overflow-x-auto">
+            <table className="w-full table-fixed text-sm">
               <thead>
                 <tr className="bg-bg-secondary border-b border-border/60">
                   {comparison.headers.map((header, idx) => (

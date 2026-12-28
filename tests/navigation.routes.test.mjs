@@ -36,26 +36,31 @@ test('all shared navigation destinations resolve to an App route', () => {
 
 test('desktop header and mobile drawer use separate responsive layouts', () => {
   assert.match(header, /hidden items-center gap-1 lg:flex/);
-  assert.match(header, /fixed inset-0 z-\[90\].*lg:hidden/s);
+  assert.match(header, /fixed inset-0 z-\[var\(--curiva-z-backdrop\)\].*lg:hidden/s);
   assert.match(header, /aria-expanded=\{mobileOpen\}/);
-  assert.match(header, /role="dialog" aria-modal="true"/);
+  assert.match(header, /role="dialog"/);
+  assert.match(header, /aria-modal=\{mobileOpen\}/);
+  assert.match(header, /aria-controls="curiva-mobile-navigation"/);
   assert.doesNotMatch(header, /width:\s*'1200px'|width:\s*'1000px'|width:\s*'0px'/);
 });
 
-test('desktop navigation menus label their region and use link cards', () => {
-  const desktopMenuStart = header.indexOf('navigation.map((group) => {');
+test('desktop navigation is a click-controlled accessible disclosure with responsive link cards', () => {
+  const desktopMenuStart = header.indexOf('navigationGroups.map((group) => {');
   const desktopMenuEnd = header.indexOf('</nav>', desktopMenuStart);
   const desktopMenu = header.slice(desktopMenuStart, desktopMenuEnd);
-  assert.match(desktopMenu, /role="region"/);
-  assert.match(desktopMenu, /aria-label=.*group\.label.*menu/);
-  assert.match(desktopMenu, /w-\[560px\]/);
+  assert.match(desktopMenu, /role="region" aria-labelledby=\{triggerId\}/);
+  assert.match(desktopMenu, /curiva-desktop-nav-panel/);
+  assert.match(desktopMenu, /aria-controls=\{panelId\}/);
+  assert.match(desktopMenu, /onClick=\{\(\) => setOpenMenu\(expanded \? null : group\.label\)\}/);
+  assert.match(desktopMenu, /hidden=\{!expanded\}/);
   assert.match(desktopMenu, /grid grid-cols-2 gap-2/);
   assert.match(desktopMenu, /group\.items\.map/);
+  assert.doesNotMatch(desktopMenu, /onMouseEnter=|onMouseLeave=/);
 });
 
 test('mobile drawer traps focus, closes on Escape and restores focus', () => {
   assert.match(header, /role="dialog"/);
-  assert.match(header, /aria-modal="true"/);
+  assert.match(header, /aria-modal=\{mobileOpen\}/);
   assert.match(header, /event\.key === 'Escape'/);
   assert.match(header, /querySelectorAll<HTMLElement>/);
   assert.match(header, /event\.key !== 'Tab'/);
@@ -72,11 +77,13 @@ test('desktop and mobile search forms share the same navigation action', () => {
   assert.match(header, /navigate\('\/articles\?search='/);
 });
 
-test('mobile navigation drawer exposes the current learning sections', () => {
+test('mobile navigation drawer exposes the current learning sections from shared config', () => {
   for (const label of ['Learn', 'Practice', 'Library', 'Guidance']) {
-    assert.ok(header.includes("label: '" + label + "'"), 'missing mobile section: ' + label);
+    assert.ok(navigation.includes("label: '" + label + "'"), 'missing mobile section: ' + label);
   }
   assert.match(header, /aria-label="Navigation menu"/);
+  assert.match(header, /aria-controls=\{`curiva-mobile-panel-/);
+  assert.match(header, /hidden=\{!expanded\}/);
 });
 
 test('FMT bottom navigation exposes its five current destinations', () => {
@@ -211,8 +218,8 @@ test('Examination Centre is discoverable from the primary practice and study-too
   assert.ok(routePaths.has('/exams'), 'short Exam Centre alias must redirect');
   assert.match(app, /const ExamCentre = lazyLoad\(\(\) => import\('\.\/pages\/ExamCentre'\)\)/);
   assert.match(app, /<Route path="\/exam-centre" element=\{<PageWrapper><ExamCentre \/><\/PageWrapper>\} \/>/);
-  assert.match(header, /label: 'Exam Centre'/);
-  assert.match(header, /to: '\/exam-centre'/);
+  assert.match(navigation, /label: 'Exam Centre'/);
+  assert.match(navigation, /to: '\/exam-centre'/);
   assert.match(navigation, /to: '\/exam-centre'/);
   assert.match(studyToolkitPage, /to="\/exam-centre"/);
   assert.match(footer, /to: '\/exam-centre'/);
@@ -222,7 +229,7 @@ test('My Study is a declared page and is placed in desktop, mobile and account n
   assert.ok(routePaths.has('/my-study'), 'My Study route must be declared');
   assert.match(app, /const MyStudy = lazyLoad\(\(\) => import\('\.\/pages\/MyStudy'\)\)/);
   assert.match(app, /<Route path="\/my-study" element=\{<PageWrapper><MyStudy \/><\/PageWrapper>\} \/>/);
-  assert.match(header, /label: 'My Study'/);
+  assert.match(navigation, /label: 'My Study'/);
   assert.match(header, /to="\/my-study"/);
   assert.match(authButton, /to="\/my-study"/);
   assert.match(studyToolkitPage, /to="\/my-study"/);

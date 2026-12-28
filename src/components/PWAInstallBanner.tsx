@@ -93,7 +93,7 @@ export default function PWAInstallBanner() {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className="fixed bottom-6 right-6 left-6 md:left-auto md:w-96 z-50 p-6 bg-white dark:bg-zinc-900 border border-emerald-500/20 dark:border-emerald-500/10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(16,185,129,0.15)] backdrop-blur-2xl"
+        data-print-hide="" className="curiva-floating-widget curiva-safe-bottom-floating fixed bottom-6 right-6 left-6 md:left-auto md:w-96 z-50 p-6 bg-white dark:bg-zinc-900 border border-emerald-500/20 dark:border-emerald-500/10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(16,185,129,0.15)] backdrop-blur-2xl"
       >
         <div className="absolute top-4 right-4">
           <button 

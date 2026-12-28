@@ -13,9 +13,10 @@ function localDateKey() {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 }
 
-function readPlan(dateKey: string) {
+function readPlan(dateKey: string, storageKey: string, legacyKey?: string) {
   try {
-    const saved = JSON.parse(localStorage.getItem('curiva-native-study-plan') || 'null') as { date?: string; goal?: number; completed?: string[] } | null;
+    const raw = localStorage.getItem(storageKey) ?? (legacyKey ? localStorage.getItem(legacyKey) : null);
+    const saved = JSON.parse(raw || 'null') as { date?: string; goal?: number; completed?: string[] } | null;
     if (saved && saved.date === dateKey) {
       return { goal: [15, 30, 45, 60].includes(saved.goal || 0) ? saved.goal as number : 30, completed: Array.isArray(saved.completed) ? saved.completed.filter(id => tasks.some(task => task.id === id)) : [] };
     }
@@ -23,27 +24,30 @@ function readPlan(dateKey: string) {
   return { goal: 30, completed: [] as string[] };
 }
 
-export default function NativeStudyPlanner() {
+export default function NativeStudyPlanner({ audience, cloudSyncEnabled = false }: { audience: 'student' | 'practitioner'; cloudSyncEnabled?: boolean }) {
   const dateKey = localDateKey();
-  const [plan, setPlan] = useState(() => readPlan(dateKey));
+  const workspaceName = audience === 'practitioner' ? 'doctor' : 'bhms-student';
+  const storageKey = `curiva-native:${workspaceName}:study-plan`;
+  const legacyKey = audience === 'student' ? 'curiva-native-study-plan' : undefined;
+  const [plan, setPlan] = useState(() => readPlan(dateKey, storageKey, legacyKey));
   const doneCount = plan.completed.length;
   const progress = Math.round(doneCount / tasks.length * 100);
 
   useEffect(() => {
     try {
-      localStorage.setItem('curiva-native-study-plan', JSON.stringify({ date: dateKey, goal: plan.goal, completed: plan.completed }));
+      localStorage.setItem(storageKey, JSON.stringify({ date: dateKey, goal: plan.goal, completed: plan.completed }));
       window.dispatchEvent(new Event('curiva-native-progress-updated'));
     } catch { /* The planner remains usable for this session. */ }
-  }, [dateKey, plan]);
+  }, [dateKey, plan, storageKey]);
 
   useEffect(() => {
     const restore = () => setPlan(current => {
-      const next = readPlan(dateKey);
+      const next = readPlan(dateKey, storageKey, legacyKey);
       return JSON.stringify(current) === JSON.stringify(next) ? current : next;
     });
     window.addEventListener('curiva-native-progress-restored', restore);
     return () => window.removeEventListener('curiva-native-progress-restored', restore);
-  }, [dateKey]);
+  }, [dateKey, storageKey, legacyKey]);
 
   const toggleTask = (id: string) => {
     setPlan(current => ({
@@ -76,7 +80,7 @@ export default function NativeStudyPlanner() {
           </button>;
         })}
       </div>
-      <div className="native-plan-foot"><Clock3 size={13} /><span>{plan.goal} minutes is your chosen daily target. Your checklist is saved on this device and synced to your Curiva account when you are signed in.</span></div>
+      <div className="native-plan-foot"><Clock3 size={13} /><span>{plan.goal} minutes is your chosen daily target. {cloudSyncEnabled ? 'Your BHMS Student checklist is saved on this device and synced to your Curiva account when online.' : 'Your checklist stays in this browser or device workspace and is not cloud-synced.'}</span></div>
     </section>
   );
 }

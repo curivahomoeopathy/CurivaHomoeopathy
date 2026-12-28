@@ -109,6 +109,9 @@ jobs:
       - name: Build website and self-hosted app update bundle
         run: npm run build
 
+      - name: Report disease guide author and reviewer metadata gaps
+        run: node scripts/audit-guide-editorial-metadata.mjs
+
       - name: Ensure server-only Node bundle stays outside the public site
         run: |
           test -s .server-build/server.cjs
@@ -154,7 +157,16 @@ jobs:
           npx esbuild src/server/clinicCalendar.ts --bundle --platform=node --format=esm --packages=external --outfile=.netlify-build/server/clinicCalendar.mjs
 
       - name: Verify navigation, private downloads, and Netlify API
-        run: node --test tests/navigation.routes.test.mjs tests/netlify-api.test.mjs tests/private-downloads.test.mjs tests/clinic-calendar.test.mjs tests/native-branding.test.mjs
+        run: node --test tests/navigation.routes.test.mjs tests/netlify-api.test.mjs tests/private-downloads.test.mjs tests/clinic-calendar.test.mjs tests/native-branding.test.mjs tests/layout-navigation-shell.test.mjs tests/route-manifest.test.mjs
+
+      - name: Validate normalized flashcards and workspace isolation
+        run: npx tsx --test tests/flashcards-data.test.ts tests/study-workspace-scope.test.ts
+
+      - name: Verify second-wave CSS, print, accordion and floating-control guards
+        run: node --test tests/second-wave-layout.test.mjs
+
+      - name: Verify premium design system and navigation patterns
+        run: node --test tests/premium-experience.test.mjs
 
       - name: Verify compact initial medical disclaimer banner
         run: node --test tests/medical-disclaimer-banner.test.mjs tests/floating-controls-layout.test.mjs

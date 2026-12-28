@@ -7,13 +7,17 @@ import {
   ChevronRight, Activity, Zap, Brain, CheckSquare, RefreshCw, HeartPulse
 } from 'lucide-react';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import { FMT_DETAILED_CHAPTERS, FMTChapterDetail } from '../data/fmtDetailedChapters';
 import { searchFMTTopics } from '../utils/fmtSearch';
 
 import FmtBottomNav from '../components/FmtBottomNav';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 export default function FmtLibrary() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSection, setActiveSection] = useState<'all' | 'section-a' | 'section-b'>('all');
   const [completedChapters, setCompletedChapters] = useState<string[]>([]);
@@ -22,15 +26,15 @@ export default function FmtLibrary() {
   // Load progress from localStorage
   useEffect(() => {
     try {
-      const savedCompleted = localStorage.getItem('curiva_fmt_completed');
+      const savedCompleted = readStudyWorkspaceValue('curiva_fmt_completed', workspacePartition);
       if (savedCompleted) setCompletedChapters(JSON.parse(savedCompleted));
 
-      const savedBookmarks = localStorage.getItem('curiva_fmt_bookmarks');
+      const savedBookmarks = readStudyWorkspaceValue('curiva_fmt_bookmarks', workspacePartition);
       if (savedBookmarks) setBookmarkedChapters(JSON.parse(savedBookmarks));
     } catch (e) {
       console.error(e);
     }
-  }, []);
+  }, [workspacePartition]);
 
   const toggleBookmark = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -42,7 +46,7 @@ export default function FmtLibrary() {
       updated = [...bookmarkedChapters, id];
     }
     setBookmarkedChapters(updated);
-    localStorage.setItem('curiva_fmt_bookmarks', JSON.stringify(updated));
+    writeStudyWorkspaceValue('curiva_fmt_bookmarks', workspacePartition, JSON.stringify(updated));
   };
 
   const modules = [
@@ -92,7 +96,7 @@ export default function FmtLibrary() {
 
       <div className="max-w-5xl mx-auto px-4 pt-10 sm:px-6 lg:px-8 space-y-12">
         <div className="space-y-6">
-          <Breadcrumbs />
+          
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
               <h1 className="text-3xl md:text-5xl font-display font-black text-text-primary tracking-tight">
