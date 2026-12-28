@@ -1422,7 +1422,7 @@ export default function HairFallGuide() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setIsSidebarOpen(false)}
-                className="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 transition-opacity"
+                data-print-hide="" className="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 transition-opacity"
               />
 
               {/* Sidebar card container */}
@@ -1485,7 +1485,7 @@ export default function HairFallGuide() {
         {/* Search overlays modal */}
         <AnimatePresence>
           {isSearchOpen && (
-            <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-start pt-20 px-4">
+            <div data-print-hide="" className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-start pt-20 px-4">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
