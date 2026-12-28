@@ -13,6 +13,14 @@ const flashcards = read('../src/pages/FlashcardsPage.tsx');
 const floating = read('../src/components/FloatingQuickActions.tsx');
 const scrollTop = read('../src/components/ScrollToTop.tsx');
 const fmtBottomNav = read('../src/components/FmtBottomNav.tsx');
+const pwaBanner = read('../src/components/PWAInstallBanner.tsx');
+const postDetail = read('../src/components/PostDetail.tsx');
+const roleModal = read('../src/components/RoleOnboardingModal.tsx');
+const remedyDetail = read('../src/pages/RemedyDetail.tsx');
+const hairFallGuide = read('../src/pages/HairFallGuide.tsx');
+const shareButton = read('../src/components/ShareButton.tsx');
+const quickReference = read('../src/components/StudyQuickReferenceModal.tsx');
+const materiaSearch = read('../src/components/MateriaMedicaSearch.tsx');
 
 test('legacy global sizing resets no longer constrain nav, root, media or tables', () => {
   assert.doesNotMatch(rootCss, /section,\s*main,\s*article,\s*aside,\s*nav,\s*footer\s*\{[^}]*?(?<!-)width:\s*100%/s);
@@ -60,6 +68,22 @@ test('flashcards use an accessible flip button and hide inactive faces from focu
   assert.match(guards, /-webkit-backface-visibility:\s*hidden/);
   assert.match(guards, /overflow-y:\s*auto/);
   assert.match(guards, /prefers-reduced-motion:\s*reduce/);
+});
+
+test('secondary floating prompts and modal overlays are excluded from print and use safe-area offsets', () => {
+  assert.match(pwaBanner, /data-print-hide/);
+  assert.match(pwaBanner, /curiva-safe-bottom-floating/);
+  assert.match(postDetail, /data-print-hide/);
+  assert.match(postDetail, /curiva-safe-bottom-floating/);
+  assert.match(roleModal, /data-print-hide/);
+  assert.match(remedyDetail, /curiva-safe-bottom-floating/);
+  assert.match(remedyDetail, /data-print-hide/);
+  assert.match(hairFallGuide, /curiva-safe-bottom-floating/);
+  assert.match(hairFallGuide, /data-print-hide/);
+  for (const source of [shareButton, quickReference, materiaSearch]) {
+    assert.match(source, /data-print-hide/);
+  }
+  assert.match(guards, /\.curiva-safe-bottom-floating\s*\{\s*bottom:\s*var\(--curiva-bottom-clearance\)/);
 });
 
 test('floating actions do not duplicate back-to-top and mobile FMT dock receives safe-area targets', () => {
