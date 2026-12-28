@@ -50,7 +50,21 @@ export default function Header() {
     setOpenMenu(null);
     setMobileOpen(false);
     setMobileGroup(null);
-  }, [location.pathname]);
+  }, [location.key, location.pathname, location.hash]);
+
+  useEffect(() => {
+    const closeAllNavigation = () => {
+      setOpenMenu(null);
+      setMobileOpen(false);
+      setMobileGroup(null);
+    };
+    window.addEventListener('popstate', closeAllNavigation);
+    window.addEventListener('hashchange', closeAllNavigation);
+    return () => {
+      window.removeEventListener('popstate', closeAllNavigation);
+      window.removeEventListener('hashchange', closeAllNavigation);
+    };
+  }, []);
 
   // Desktop disclosure menus close on outside pointer/focus, Escape, or route changes.
   useEffect(() => {
@@ -228,7 +242,7 @@ export default function Header() {
           ref={mobileDialogRef}
           id="curiva-mobile-navigation"
           tabIndex={-1}
-          className={mobileOpen ? "fixed inset-y-0 right-0 z-[var(--curiva-z-drawer)] flex h-[100dvh] w-[min(100vw,26rem)] flex-col border-l border-border bg-bg-primary shadow-2xl lg:hidden" : "hidden"}
+          className={mobileOpen ? "curiva-mobile-drawer fixed inset-y-0 right-0 z-[var(--curiva-z-drawer)] flex h-[100dvh] w-[min(100vw,26rem)] flex-col border-l border-border bg-bg-primary shadow-2xl lg:hidden" : "hidden"}
           role="dialog"
           aria-modal={mobileOpen}
           aria-label="Navigation menu"

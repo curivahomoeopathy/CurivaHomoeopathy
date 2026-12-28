@@ -33,7 +33,7 @@ export default function ScrollToTop() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.5 }}
           onClick={scrollToTop}
-          className="fixed bottom-8 right-8 p-3 bg-primary text-white rounded-full shadow-lg z-50 hover:bg-primary/90 transition-colors"
+          data-print-hide="" className="hidden xl:flex fixed p-3 bg-primary text-white rounded-full shadow-lg z-50 hover:bg-primary/90 transition-colors curiva-scroll-to-top"
           aria-label="Scroll to top"
         >
           <ChevronUp className="w-6 h-6" />

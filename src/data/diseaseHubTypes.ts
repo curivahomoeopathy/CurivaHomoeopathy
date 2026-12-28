@@ -27,6 +27,13 @@ export interface InvestigationItem {
   importance: string;
 }
 
+export interface GuideEditorialMetadata {
+  author: string;
+  reviewer: string;
+  reviewedAt: string;
+  updatedAt: string;
+}
+
 export interface Disease {
   id: string;
   name: string;
@@ -36,6 +43,7 @@ export interface Disease {
   definition: string;
   simpleExplanation: string;
   examKeywords?: string[];
+  editorialMetadata?: GuideEditorialMetadata;
   
   epidemiology: {
     ageDistribution: string;

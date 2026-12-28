@@ -7,6 +7,8 @@ import {
   GraduationCap, AlertCircle, Bookmark, CheckSquare, ListTodo, FileText, Heart, Activity
 } from 'lucide-react';
 import SEO from '../components/SEO';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 import { getAllPhysiologyModules } from '../data/physiologyModulesData';
 
 interface GraphNode {
@@ -52,6 +54,8 @@ const GRAPH_LINKS: GraphLink[] = [
 ];
 
 export default function PhysiologyLibrary() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeGraphNodeId, setActiveGraphNodeId] = useState<string>('homeostasis');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -62,7 +66,7 @@ export default function PhysiologyLibrary() {
   const [completedTopics, setCompletedTopics] = useState<string[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('curiva_physiology_progress');
+    const saved = readStudyWorkspaceValue('curiva_physiology_progress', workspacePartition);
     if (saved) {
       try {
         setCompletedTopics(JSON.parse(saved));
@@ -70,7 +74,7 @@ export default function PhysiologyLibrary() {
         console.error(e);
       }
     }
-  }, []);
+  }, [workspacePartition]);
 
   const toggleTopicMastered = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -79,7 +83,7 @@ export default function PhysiologyLibrary() {
       const updated = prev.includes(id) 
         ? prev.filter(t => t !== id)
         : [...prev, id];
-      localStorage.setItem('curiva_physiology_progress', JSON.stringify(updated));
+      writeStudyWorkspaceValue('curiva_physiology_progress', workspacePartition, JSON.stringify(updated));
       return updated;
     });
   };

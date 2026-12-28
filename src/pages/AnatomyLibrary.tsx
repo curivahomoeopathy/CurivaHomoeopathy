@@ -9,6 +9,8 @@ import {
 import SEO from '../components/SEO';
 import { getAnatomyModule } from '../data/anatomyModulesData';
 import LearningSidebar from '../components/LearningSidebar';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 export const ANATOMY_TOPICS = {
   upperLimb: [
@@ -99,6 +101,8 @@ const GRAPH_LINKS: GraphLink[] = [
 ];
 
 export default function AnatomyLibrary() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeGraphNodeId, setActiveGraphNodeId] = useState<string>('brachial');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -109,7 +113,7 @@ export default function AnatomyLibrary() {
   const [completedTopics, setCompletedTopics] = useState<string[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('curiva_anatomy_progress');
+    const saved = readStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition);
     if (saved) {
       try {
         setCompletedTopics(JSON.parse(saved));
@@ -117,7 +121,7 @@ export default function AnatomyLibrary() {
         console.error(e);
       }
     }
-  }, []);
+  }, [workspacePartition]);
 
   const toggleComplete = (topicId: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -129,7 +133,7 @@ export default function AnatomyLibrary() {
       updated = [...completedTopics, topicId];
     }
     setCompletedTopics(updated);
-    localStorage.setItem('curiva_anatomy_progress', JSON.stringify(updated));
+    writeStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition, JSON.stringify(updated));
   };
 
   // Get module details dynamically to support filter logic

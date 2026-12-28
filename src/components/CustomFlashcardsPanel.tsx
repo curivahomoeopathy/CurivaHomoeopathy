@@ -53,11 +53,12 @@ export default function CustomFlashcardsPanel() {
       </div>
       {active ? <div className="rounded-2xl border border-border bg-bg-primary p-4 sm:p-6">
         <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-text-tertiary"><span>{active.subject || 'General study'} {active.chapter ? `• ${active.chapter}` : ''}</span><span>{index + 1} / {cards.length}</span></div>
-        <button type="button" onClick={() => setFlipped(value => !value)} className="mt-3 flex min-h-36 w-full flex-col items-center justify-center rounded-xl bg-bg-secondary p-5 text-center" aria-label="Flip custom flashcard">
+        <button type="button" onClick={() => setFlipped(value => !value)} aria-pressed={flipped} className="mt-3 flex min-h-36 w-full flex-col items-center justify-center rounded-xl bg-bg-secondary p-5 text-center" aria-label={flipped ? "Show custom flashcard question" : "Reveal custom flashcard answer"}>
           <span className="text-[10px] font-bold uppercase tracking-wider text-primary">{flipped ? 'Answer' : 'Question'}</span>
-          <span className="mt-3 whitespace-pre-wrap text-base font-semibold text-text-primary">{flipped ? active.back : active.front}</span>
-          <span className="mt-4 inline-flex items-center gap-1 text-[10px] text-text-tertiary"><RotateCw size={12}/> Tap to flip</span>
+          <span className="mt-3 whitespace-pre-wrap break-words text-base font-semibold text-text-primary">{flipped ? active.back : active.front}</span>
+          <span className="mt-4 inline-flex min-h-11 items-center gap-1 text-[10px] text-text-tertiary"><RotateCw size={12}/> Tap to flip</span>
         </button>
+        <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">Card {index + 1} of {cards.length}</span>
         <div className="mt-3 flex items-center justify-between gap-2">
           <button type="button" onClick={() => { setIndex(value => (value - 1 + cards.length) % cards.length); setFlipped(false); }} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-bold"><ChevronLeft size={14}/> Previous</button>
           <button type="button" onClick={shuffle} className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-bold"><Shuffle size={14}/> Shuffle</button>

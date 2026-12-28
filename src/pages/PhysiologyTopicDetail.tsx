@@ -11,8 +11,12 @@ import ShareButton from '../components/ShareButton';
 import { getPhysiologyModule, physiologyModules } from '../data/physiologyModulesData';
 import KnowledgeDNA from '../components/KnowledgeDNA';
 import { ContentNavigator } from '../components/ContentNavigator';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 export default function PhysiologyTopicDetail() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const params = useParams<{ topicId?: string; '*': string }>();
   const activeTopicId = params.topicId || params['*'] || '';
   const navigate = useNavigate();
@@ -31,7 +35,7 @@ export default function PhysiologyTopicDetail() {
     if (!currentModule) return;
     
     // Load completion state
-    const saved = localStorage.getItem('curiva_physiology_progress');
+    const saved = readStudyWorkspaceValue('curiva_physiology_progress', workspacePartition);
     if (saved) {
       try {
         const completed: string[] = JSON.parse(saved);
@@ -45,7 +49,7 @@ export default function PhysiologyTopicDetail() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setRevealedVivas({});
     setActiveTab('core');
-  }, [currentModule]);
+  }, [currentModule, workspacePartition]);
 
   // Track reading scroll progress
   useEffect(() => {
@@ -76,7 +80,7 @@ export default function PhysiologyTopicDetail() {
   }
 
   const toggleMastered = () => {
-    const saved = localStorage.getItem('curiva_physiology_progress');
+    const saved = readStudyWorkspaceValue('curiva_physiology_progress', workspacePartition);
     let completedList: string[] = [];
     if (saved) {
       try {
@@ -95,7 +99,7 @@ export default function PhysiologyTopicDetail() {
       setIsCompleted(true);
     }
 
-    localStorage.setItem('curiva_physiology_progress', JSON.stringify(updated));
+    writeStudyWorkspaceValue('curiva_physiology_progress', workspacePartition, JSON.stringify(updated));
   };
 
   // Find adjacent topics for navigation

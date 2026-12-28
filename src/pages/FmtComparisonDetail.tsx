@@ -63,8 +63,8 @@ export default function FmtComparisonDetail() {
           animate={{ opacity: 1, y: 0 }}
           className="bg-white dark:bg-zinc-900 border border-border/70 rounded-3xl overflow-hidden shadow-soft"
         >
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="curiva-table-container overflow-x-auto">
+            <table className="w-full table-fixed text-sm">
               <thead>
                 <tr className="bg-bg-secondary border-b border-border/60">
                   {comparison.headers.map((header, idx) => (

@@ -288,13 +288,13 @@ export default function SecondBhmsPortal() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 items-stretch md:grid-cols-2 gap-6">
           {secondYearSubjects.map((sub, idx) => {
             const Icon = sub.icon;
             return (
               <div 
                 key={idx} 
-                className="bg-bg-secondary border border-border rounded-3xl p-6 shadow-sm hover:shadow-md transition-all space-y-5 flex flex-col justify-between"
+                className="bg-bg-secondary border border-border rounded-3xl p-6 shadow-sm hover:shadow-md transition-all space-y-5 flex h-full min-w-0 flex-col"
               >
                 <div className="space-y-4">
                   {/* Header */}
@@ -352,13 +352,13 @@ export default function SecondBhmsPortal() {
                 </div>
 
                 {/* Footer Action Link */}
-                <div className="pt-4 border-t border-border/60 flex items-center justify-between">
+                <div className="mt-auto pt-4 border-t border-border/60 flex items-center justify-between">
                   <span className="text-[11px] text-text-tertiary font-medium">
                     {sub.marks}
                   </span>
                   <Link 
                     to={sub.link} 
-                    className="inline-flex items-center gap-1.5 text-primary font-bold text-xs hover:underline bg-primary/5 hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-primary font-bold text-xs hover:underline bg-primary/5 hover:bg-primary/10 px-4 py-2 rounded-xl transition-all"
                   >
                     Open Subject Hub <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

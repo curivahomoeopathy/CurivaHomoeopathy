@@ -15,8 +15,13 @@ interface NativeProgressSnapshot {
   studyPlan: StoredStudyPlan | null;
 }
 
-const OWNER_KEY = 'curiva-native-progress-owner-uid';
+const LEGACY_OWNER_KEY = 'curiva-native-progress-owner-uid';
 const CACHE_PREFIX = 'curiva-native-account-cache:';
+type NativeAudience = 'student' | 'practitioner';
+const workspaceName = (audience: NativeAudience) => audience === 'practitioner' ? 'doctor' : 'bhms-student';
+const progressStorageKey = (audience: NativeAudience, key: string) => `curiva-native:${workspaceName(audience)}:${key}`;
+const ownerStorageKey = (audience: NativeAudience) => `curiva-native-progress-owner:${workspaceName(audience)}`;
+const accountCacheKey = (owner: string, audience: NativeAudience) => `${CACHE_PREFIX}${workspaceName(audience)}:${owner}`;
 const EMPTY_PROGRESS: NativeProgressSnapshot = {
   completedLessons: [], quizHistory: [], knownFlashcards: [], studyDays: [],
   lastLesson: null, studyPlan: null
@@ -75,14 +80,27 @@ function safeLastLesson(value: unknown): StoredLesson | null {
   };
 }
 
-function readLocalProgress(): NativeProgressSnapshot {
+function readProgressValue<T>(audience: NativeAudience, key: string, legacyKey: string, fallback: T): T {
+  const scopedKey = progressStorageKey(audience, key);
+  try {
+    if (localStorage.getItem(scopedKey) !== null) return parseStored(scopedKey, fallback);
+    if (audience === 'student' && localStorage.getItem(legacyKey) !== null) {
+      return parseStored(legacyKey, fallback);
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+function readLocalProgress(audience: NativeAudience = 'student'): NativeProgressSnapshot {
   return {
-    completedLessons: safeStrings(parseStored('curiva-native-completed-lessons', []), 3000),
-    quizHistory: safeQuizHistory(parseStored('curiva-native-quiz-history', [])),
-    knownFlashcards: safeStrings(parseStored('curiva-native-known-flashcards', []), 5000),
-    studyDays: safeStrings(parseStored('curiva-native-study-days', []), 800),
-    lastLesson: safeLastLesson(parseStored('curiva-native-last-lesson', null)),
-    studyPlan: safeStudyPlan(parseStored('curiva-native-study-plan', null))
+    completedLessons: safeStrings(readProgressValue(audience, 'completed-lessons', 'curiva-native-completed-lessons', []), 3000),
+    quizHistory: safeQuizHistory(readProgressValue(audience, 'quiz-history', 'curiva-native-quiz-history', [])),
+    knownFlashcards: safeStrings(readProgressValue(audience, 'known-flashcards', 'curiva-native-known-flashcards', []), 5000),
+    studyDays: safeStrings(readProgressValue(audience, 'study-days', 'curiva-native-study-days', []), 800),
+    lastLesson: safeLastLesson(readProgressValue(audience, 'last-lesson', 'curiva-native-last-lesson', null)),
+    studyPlan: safeStudyPlan(readProgressValue(audience, 'study-plan', 'curiva-native-study-plan', null))
   };
 }
 
@@ -115,18 +133,29 @@ function mergeProgress(local: NativeProgressSnapshot, remote: NativeProgressSnap
   };
 }
 
-function writeLocalProgress(progress: NativeProgressSnapshot) {
-  localStorage.setItem('curiva-native-completed-lessons', JSON.stringify(progress.completedLessons));
-  localStorage.setItem('curiva-native-quiz-history', JSON.stringify(progress.quizHistory));
-  localStorage.setItem('curiva-native-known-flashcards', JSON.stringify(progress.knownFlashcards));
-  localStorage.setItem('curiva-native-study-days', JSON.stringify(progress.studyDays));
-  localStorage.setItem('curiva-native-last-lesson', JSON.stringify(progress.lastLesson));
-  localStorage.setItem('curiva-native-study-plan', JSON.stringify(progress.studyPlan));
+function writeLocalProgress(progress: NativeProgressSnapshot, audience: NativeAudience = 'student') {
+  localStorage.setItem(progressStorageKey(audience, 'completed-lessons'), JSON.stringify(progress.completedLessons));
+  localStorage.setItem(progressStorageKey(audience, 'quiz-history'), JSON.stringify(progress.quizHistory));
+  localStorage.setItem(progressStorageKey(audience, 'known-flashcards'), JSON.stringify(progress.knownFlashcards));
+  localStorage.setItem(progressStorageKey(audience, 'study-days'), JSON.stringify(progress.studyDays));
+  localStorage.setItem(progressStorageKey(audience, 'last-lesson'), JSON.stringify(progress.lastLesson));
+  localStorage.setItem(progressStorageKey(audience, 'study-plan'), JSON.stringify(progress.studyPlan));
   window.dispatchEvent(new Event('curiva-native-progress-restored'));
 }
 
-function readLocalAccountCache(owner: string): { progress: NativeProgressSnapshot; bookmarks: string[] } {
-  const cache = parseStored<{ progress?: unknown; bookmarks?: unknown }>(CACHE_PREFIX + owner, {});
+function readLocalBookmarks(audience: NativeAudience): string[] {
+  const key = progressStorageKey(audience, 'bookmarks');
+  if (audience === 'student' && localStorage.getItem(key) === null) {
+    return safeStrings(parseStored('curiva-native-bookmarks', []), 5000);
+  }
+  return safeStrings(parseStored(key, []), 5000);
+}
+
+function readLocalAccountCache(owner: string, audience: NativeAudience): { progress: NativeProgressSnapshot; bookmarks: string[] } {
+  const cache = parseStored<{ progress?: unknown; bookmarks?: unknown }>(
+    accountCacheKey(owner, audience),
+    audience === 'student' ? parseStored(CACHE_PREFIX + owner, {}) : {},
+  );
   const p = (cache.progress || {}) as Partial<NativeProgressSnapshot>;
   return {
     progress: {
@@ -141,41 +170,52 @@ function readLocalAccountCache(owner: string): { progress: NativeProgressSnapsho
   };
 }
 
-function writeLocalBookmarks(bookmarks: string[]) {
-  localStorage.setItem('curiva-native-bookmarks', JSON.stringify(bookmarks));
+function writeLocalBookmarks(bookmarks: string[], audience: NativeAudience = 'student') {
+  localStorage.setItem(progressStorageKey(audience, 'bookmarks'), JSON.stringify(bookmarks));
 }
 
-function prepareLocalOwner(owner: string) {
-  const previousOwner = localStorage.getItem(OWNER_KEY);
-  if (previousOwner === owner) return;
+function prepareLocalOwner(owner: string, audience: NativeAudience = 'student') {
+  const ownerKey = ownerStorageKey(audience);
+  const previousOwner = localStorage.getItem(ownerKey)
+    ?? (audience === 'student' ? localStorage.getItem(LEGACY_OWNER_KEY) : null);
+  if (previousOwner === owner) {
+    localStorage.setItem(ownerKey, owner);
+    // This write also migrates any old, unscoped student keys into the student namespace.
+    writeLocalProgress(readLocalProgress(audience), audience);
+    writeLocalBookmarks(readLocalBookmarks(audience), audience);
+    return;
+  }
   if (previousOwner) {
     const previousCache = {
-      progress: readLocalProgress(),
-      bookmarks: safeStrings(parseStored('curiva-native-bookmarks', []), 5000)
+      progress: readLocalProgress(audience),
+      bookmarks: readLocalBookmarks(audience)
     };
-    localStorage.setItem(CACHE_PREFIX + previousOwner, JSON.stringify(previousCache));
-    const nextCache = readLocalAccountCache(owner);
-    writeLocalProgress(nextCache.progress);
-    writeLocalBookmarks(nextCache.bookmarks);
+    localStorage.setItem(accountCacheKey(previousOwner, audience), JSON.stringify(previousCache));
+    const nextCache = readLocalAccountCache(owner, audience);
+    writeLocalProgress(nextCache.progress, audience);
+    writeLocalBookmarks(nextCache.bookmarks, audience);
+    localStorage.setItem(accountCacheKey(owner, audience), JSON.stringify(nextCache));
+  } else {
+    // Preserve legacy global progress only for the first BHMS Student migration.
+    writeLocalProgress(readLocalProgress(audience), audience);
+    writeLocalBookmarks(readLocalBookmarks(audience), audience);
   }
-  // When no owner is recorded, preserve the pre-account/legacy local progress for
-  // the first account or guest session instead of silently discarding it.
-  localStorage.setItem(OWNER_KEY, owner);
+  localStorage.setItem(ownerKey, owner);
   window.dispatchEvent(new Event('curiva-native-progress-restored'));
 }
 
-export function prepareNativeGuestProgress() {
-  prepareLocalOwner('guest');
+export function prepareNativeGuestProgress(audience: NativeAudience = 'student') {
+  prepareLocalOwner('guest', audience);
 }
 
 export function prepareNativeAccountProgress(uid: string) {
-  prepareLocalOwner(uid);
+  prepareLocalOwner(uid, 'student');
 }
 
 async function syncOnce(uid: string): Promise<void> {
   await withAccountLock(uid, async () => {
-    prepareLocalOwner(uid);
-    const local = readLocalProgress();
+    prepareLocalOwner(uid, 'student');
+    const local = readLocalProgress('student');
     const progressRef = doc(db, 'nativeLearningProgress', uid);
     const snapshot = await getDoc(progressRef);
     const remote = snapshot.exists() ? snapshot.data() as Partial<NativeProgressSnapshot> : EMPTY_PROGRESS;
@@ -188,8 +228,8 @@ async function syncOnce(uid: string): Promise<void> {
       studyPlan: safeStudyPlan(remote.studyPlan)
     });
     await setDoc(progressRef, { uid, version: 1, ...merged, updatedAt: serverTimestamp() });
-    writeLocalProgress(merged);
-    localStorage.setItem(OWNER_KEY, uid);
+    writeLocalProgress(merged, 'student');
+    localStorage.setItem(ownerStorageKey('student'), uid);
   });
 }
 
@@ -199,11 +239,14 @@ async function syncOnce(uid: string): Promise<void> {
  * but all study fields are replaced with empty values. Bookmarks are deliberately
  * not included in the progress schema and remain on this device.
  */
-export async function clearNativeProgress(uid: string | null): Promise<void> {
+export async function clearNativeProgress(uid: string | null, audience: NativeAudience = 'student'): Promise<void> {
   const owner = uid || 'guest';
-  await withAccountLock(owner, async () => {
-    prepareLocalOwner(owner);
-    if (uid) {
+  // Student sync and reset must share the same per-UID lock; otherwise a
+  // pending sync could finish after reset and restore the just-cleared progress.
+  const lockKey = audience === 'student' ? owner : `${workspaceName(audience)}:${owner}`;
+  await withAccountLock(lockKey, async () => {
+    prepareLocalOwner(owner, audience);
+    if (uid && audience === 'student') {
       const progressRef = doc(db, 'nativeLearningProgress', uid);
       await setDoc(progressRef, {
         uid,
@@ -212,9 +255,10 @@ export async function clearNativeProgress(uid: string | null): Promise<void> {
         updatedAt: serverTimestamp(),
       });
     }
-    writeLocalProgress(EMPTY_PROGRESS);
-    localStorage.removeItem(CACHE_PREFIX + owner);
-    localStorage.setItem(OWNER_KEY, owner);
+    writeLocalProgress(EMPTY_PROGRESS, audience);
+    localStorage.removeItem(accountCacheKey(owner, audience));
+    if (audience === 'student') localStorage.removeItem(CACHE_PREFIX + owner);
+    localStorage.setItem(ownerStorageKey(audience), owner);
     window.dispatchEvent(new Event('curiva-native-progress-restored'));
   });
 }
@@ -255,7 +299,7 @@ export function startNativeProgressSync(uid: string, onStatus: (status: NativePr
   };
   const onProgressChanged = () => schedule();
   const onOnline = () => { void sync(); };
-  prepareLocalOwner(uid);
+  prepareLocalOwner(uid, 'student');
   window.addEventListener('curiva-native-progress-updated', onProgressChanged);
   window.addEventListener('online', onOnline);
   void sync();

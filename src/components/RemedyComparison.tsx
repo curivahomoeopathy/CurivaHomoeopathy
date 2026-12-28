@@ -331,8 +331,8 @@ export default function RemedyComparison({ remedies, preSelectedId, preSelectedI
             >
               {/* Desktop View (md and up) */}
               <div className="hidden md:block bg-bg-primary border border-border shadow-2xl rounded-[2.5rem] overflow-hidden">
-                <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-primary/20">
-                  <table className="w-full border-collapse font-sans">
+                <div className="curiva-table-container overflow-x-auto scrollbar-thin scrollbar-thumb-primary/20">
+                  <table className="w-full table-fixed border-collapse font-sans">
                     <thead>
                       <tr>
                         <th className="p-8 bg-bg-secondary text-left border-r border-b border-border min-w-[200px] sticky left-0 z-20 shadow-[2px_0_10px_rgba(0,0,0,0.02)]">

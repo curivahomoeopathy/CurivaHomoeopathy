@@ -78,7 +78,7 @@ export default function FlashcardsPage() {
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLButtonElement || (e.target instanceof HTMLElement && e.target.isContentEditable)) return;
       if (e.code === 'Space') {
         e.preventDefault();
         setIsFlipped(f => !f);
@@ -123,7 +123,7 @@ export default function FlashcardsPage() {
   const currentCard = filteredCards[currentIndex % (filteredCards.length || 1)];
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+    <div className="curiva-viewport-fill bg-bg-primary text-text-primary py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
       <SEO 
         title="100+ Homoeopathic Flashcards & Active Recall Deck | Curiva Homoeopathy"
         description="Interactive 3D flip flashcards for Materia Medica keynotes, Organon aphorisms, Pharmacy rules, and Repertory fundamentals for BHMS & AIAPGET active recall."
@@ -243,10 +243,13 @@ export default function FlashcardsPage() {
 
       {/* --- SINGLE CARD VIEW MODE --- */}
       {viewMode === 'card' && filteredCards.length > 0 && (
-        <div className="max-w-2xl mx-auto space-y-6">
+        <div className="curiva-flashcard-controls max-w-2xl mx-auto space-y-6">
           {/* Card Counter & Bookmark */}
           <div className="flex items-center justify-between text-xs text-text-tertiary">
             <span className="font-mono font-bold bg-bg-secondary px-3 py-1 rounded-full border border-border">
+              Card {currentIndex + 1} of {filteredCards.length}
+            </span>
+            <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
               Card {currentIndex + 1} of {filteredCards.length}
             </span>
             <div className="flex items-center gap-3">
@@ -255,7 +258,7 @@ export default function FlashcardsPage() {
               </span>
               <button
                 onClick={() => toggleBookmark(currentCard.term)}
-                className={`p-1.5 rounded-lg border transition-all ${
+                className={`curiva-touch-target inline-flex min-w-11 items-center justify-center p-1.5 rounded-lg border transition-all ${
                   bookmarkedTerms.has(currentCard.term)
                     ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-300'
                     : 'bg-bg-secondary text-text-tertiary border-border hover:text-text-primary'
@@ -268,60 +271,79 @@ export default function FlashcardsPage() {
           </div>
 
           {/* Interactive 3D Flip Flashcard */}
-          <div
-            onClick={() => setIsFlipped(!isFlipped)}
-            className="w-full min-h-[340px] sm:min-h-[380px] bg-bg-secondary border-2 border-border hover:border-primary/50 rounded-3xl p-6 sm:p-10 shadow-lg cursor-pointer flex flex-col justify-between transition-all duration-300 transform active:scale-[0.99] select-none relative overflow-hidden group"
-          >
-            {/* Top Badge */}
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                {currentCard.subType}
-              </span>
-              <span className="text-xs font-bold text-text-tertiary flex items-center gap-1">
-                <RotateCw className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
-                <span>{isFlipped ? 'Definition' : 'Click to Flip'}</span>
-              </span>
-            </div>
-
-            {/* Front vs Back Content */}
-            <div className="my-auto py-6 text-center space-y-4">
-              {!isFlipped ? (
-                <div className="space-y-3 animate-fadeIn">
-                  <span className="text-xs font-bold uppercase tracking-widest text-text-tertiary">
+          <div className="curiva-flashcard-stage w-full">
+            <button
+              type="button"
+              data-testid="flashcard-flip"
+              data-flipped={isFlipped ? 'true' : 'false'}
+              aria-pressed={isFlipped}
+              aria-label={isFlipped ? 'Show flashcard front' : 'Reveal flashcard answer'}
+              onClick={() => setIsFlipped(value => !value)}
+              className="curiva-flashcard-inner group w-full rounded-3xl border-2 border-border bg-bg-secondary p-0 text-left shadow-lg hover:border-primary/50 active:scale-[0.99]"
+            >
+              <span
+                className="curiva-flashcard-face curiva-flashcard-front"
+                aria-hidden={isFlipped}
+                inert={isFlipped}
+                data-testid="flashcard-front"
+              >
+                <span className="flex items-center justify-between gap-3">
+                  <span className="max-w-full break-words rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-primary">
+                    {currentCard.subType}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-text-tertiary">
+                    <RotateCw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" />
+                    <span>Click to Flip</span>
+                  </span>
+                </span>
+                <span className="my-auto block space-y-3 py-6 text-center">
+                  <span className="block text-xs font-bold uppercase tracking-widest text-text-tertiary">
                     Homoeopathic Concept / Term
                   </span>
-                  <h2 className="text-2xl sm:text-4xl font-serif font-bold text-text-primary leading-tight">
+                  <span role="heading" aria-level={2} className="block break-words text-2xl font-serif font-bold leading-tight text-text-primary sm:text-4xl">
                     {currentCard.term}
-                  </h2>
-                </div>
-              ) : (
-                <div className="space-y-4 animate-fadeIn text-left">
-                  <div className="space-y-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-text-tertiary block">
-                      Core Definition:
-                    </span>
-                    <p className="text-sm sm:text-base text-text-primary leading-relaxed">
+                  </span>
+                </span>
+                <span className="block border-t border-border/60 pt-3 text-center text-[11px] text-text-tertiary">
+                  Press Enter or Space to reveal the answer
+                </span>
+              </span>
+
+              <span
+                className="curiva-flashcard-face curiva-flashcard-back"
+                aria-hidden={!isFlipped}
+                inert={!isFlipped}
+                data-testid="flashcard-back"
+              >
+                <span className="flex items-center justify-between gap-3">
+                  <span className="max-w-full break-words rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-mono font-bold uppercase tracking-wider text-primary">
+                    {currentCard.subType}
+                  </span>
+                  <span className="text-xs font-bold text-text-tertiary">Definition</span>
+                </span>
+                <span className="my-auto flex flex-col gap-4 py-6 text-left">
+                  <span className="block space-y-2">
+                    <span className="block text-xs font-bold uppercase tracking-widest text-primary">Core Definition</span>
+                    <span className="block break-words text-sm leading-relaxed text-text-primary sm:text-base">
                       {currentCard.definition}
-                    </p>
-                  </div>
+                    </span>
+                  </span>
                   {currentCard.clinicalSignificance && (
-                    <div className="bg-bg-primary p-4 rounded-2xl border border-border/80 space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
+                    <span className="block space-y-1 rounded-2xl border border-border/80 bg-bg-primary p-4">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-primary">
                         Clinical Significance &amp; Application:
                       </span>
-                      <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                      <span className="block break-words text-xs leading-relaxed text-text-secondary sm:text-sm">
                         {currentCard.clinicalSignificance}
-                      </p>
-                    </div>
+                      </span>
+                    </span>
                   )}
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Footer hint */}
-            <div className="text-center text-[11px] text-text-tertiary border-t border-border/60 pt-3">
-              {isFlipped ? 'Click again to return to term' : 'Click anywhere on card or press Spacebar to reveal answer'}
-            </div>
+                </span>
+                <span className="block border-t border-border/60 pt-3 text-center text-[11px] text-text-tertiary">
+                  Press Enter or Space to return to the term
+                </span>
+              </span>
+            </button>
           </div>
 
           {/* Navigation Controls */}

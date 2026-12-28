@@ -1748,7 +1748,7 @@ export const PostDetail: React.FC<PostDetailProps> = ({ post, onBack, onTagClick
       </main>
 
       {/* Floating Mobile Share Button */}
-      <div className="md:hidden fixed bottom-6 right-6 z-50">
+      <div data-print-hide="" className="md:hidden fixed bottom-6 right-6 z-50 curiva-safe-bottom-floating">
         <ShareButton
           title={post.title}
           text={post.excerpt}

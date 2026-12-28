@@ -130,7 +130,7 @@ function FooterLinkSection({ group }: { group: FooterLinkGroup }) {
 
 const Footer: React.FC = () => {
   return (
-    <footer className="relative overflow-hidden border-t border-border bg-bg-primary pt-16 pb-12 transition-colors duration-300 sm:pt-20" id="curiva-footer">
+    <footer className="curiva-mobile-bottom-clearance relative overflow-hidden border-t border-border bg-bg-primary pt-16 pb-12 transition-colors duration-300 sm:pt-20" id="curiva-footer">
       <div className="pointer-events-none absolute top-0 right-0 h-full w-1/3 bg-gradient-radial from-primary/[0.03] to-transparent opacity-50" />
       <div className="relative z-10 curiva-shell-container">
         <div className="mb-12 sm:mb-16">

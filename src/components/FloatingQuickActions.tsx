@@ -148,26 +148,7 @@ export default function FloatingQuickActions() {
   return (
     <>
       {/* PERSISTENT FLOATING ACTIONS TRIGGERS */}
-      <div className="hidden xl:flex fixed z-40 max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2.5 curiva-quick-actions-position">
-        {/* Back To Top Button */}
-        <AnimatePresence>
-          {showScrollTop && (
-            <motion.button
-              initial={{ opacity: 0, y: 10, scale: 0.8 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.8 }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="p-3 bg-white dark:bg-gray-900 hover:bg-bg-secondary text-text-secondary dark:text-text-primary border border-border rounded-full shadow-lg cursor-pointer transition-all flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary/40"
-              title="Scroll back to top"
-              id="fab-scroll-top"
-            >
-              <ArrowUp className="w-4 h-4" />
-            </motion.button>
-          )}
-        </AnimatePresence>
-
+      <div data-print-hide="" className="hidden xl:flex fixed z-40 max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2.5 curiva-quick-actions-position">
         {/* Master Trigger Panel */}
         <motion.button
           initial={{ opacity: 0, scale: 0.8 }}
@@ -197,7 +178,7 @@ export default function FloatingQuickActions() {
               animate={{ opacity: 0.3 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 z-[115] bg-black cursor-pointer"
+              data-print-hide="" className="fixed inset-0 z-[115] bg-black cursor-pointer"
               id="fab-backdrop"
             />
 
@@ -207,7 +188,7 @@ export default function FloatingQuickActions() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 26, stiffness: 210 }}
-              className="fixed inset-y-0 right-0 z-[120] flex h-[100dvh] w-[min(100vw,24rem)] flex-col border-l border-border bg-white shadow-2xl dark:bg-gray-950 sm:w-100"
+              data-print-hide="" className="curiva-mobile-drawer fixed inset-y-0 right-0 z-[120] flex h-[100dvh] min-h-[100svh] w-[min(100vw,24rem)] flex-col border-l border-border bg-white shadow-2xl dark:bg-gray-950 sm:w-100"
               id="fab-drawer-panel"
             >
               {/* Header */}

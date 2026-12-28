@@ -43,8 +43,8 @@ export default function FourthBhmsPortal() {
       </section>
 
       {/* Subjects Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
+      <div className="grid grid-cols-1 items-stretch md:grid-cols-3 gap-6">
+        <div className="flex h-full min-w-0 flex-col bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
           <div className="p-3 bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 w-fit rounded-2xl">
             <Stethoscope className="w-6 h-6" />
           </div>
@@ -52,12 +52,12 @@ export default function FourthBhmsPortal() {
           <p className="text-xs text-text-secondary leading-relaxed">
             Internal medicine, systemic diagnosis, tropical fevers, and clinical therapeutics.
           </p>
-          <Link to="/subject/practice-of-medicine" className="inline-flex items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
+          <Link to="/subject/practice-of-medicine" className="mt-auto inline-flex min-h-11 items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
             View Medicine Module <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
+        <div className="flex h-full min-w-0 flex-col bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
           <div className="p-3 bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 w-fit rounded-2xl">
             <Compass className="w-6 h-6" />
           </div>
@@ -65,12 +65,12 @@ export default function FourthBhmsPortal() {
           <p className="text-xs text-text-secondary leading-relaxed">
             Boenninghausen TPB, Boger BBCR, computer software, and case analysis.
           </p>
-          <Link to="/subject/repertory" className="inline-flex items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
+          <Link to="/subject/repertory" className="mt-auto inline-flex min-h-11 items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
             View Repertory Module <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
+        <div className="flex h-full min-w-0 flex-col bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
           <div className="p-3 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 w-fit rounded-2xl">
             <BookOpen className="w-6 h-6" />
           </div>
@@ -78,7 +78,7 @@ export default function FourthBhmsPortal() {
           <p className="text-xs text-text-secondary leading-relaxed">
             Comparative Materia Medica, clinical keynotes, and organon philosophy.
           </p>
-          <Link to="/subject/materia-medica" className="inline-flex items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
+          <Link to="/subject/materia-medica" className="mt-auto inline-flex min-h-11 items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
             View Materia Medica Module <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

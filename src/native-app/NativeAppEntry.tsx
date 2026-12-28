@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { auth, onAuthStateChanged, signOut } from '../lib/firebase';
 import NativeLearningApp, { type NativeAccountInfo, type NativeAudience } from './NativeLearningApp';
@@ -36,11 +36,24 @@ export default function NativeAppEntry() {
   const [offlineMode, setOfflineMode] = useState(readOfflineMode);
   const [showAuth, setShowAuth] = useState(!readOfflineMode());
   const [audience, setAudience] = useState<NativeAudience>(readAudience);
+  const [audienceReady, setAudienceReady] = useState(false);
+  const initialAuthResolution = useRef(true);
   const [progressSyncStatus, setProgressSyncStatus] = useState<NativeProgressSyncStatus>('idle');
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      if (nextUser) prepareNativeAccountProgress(nextUser.uid);
+      if (initialAuthResolution.current) {
+        initialAuthResolution.current = false;
+        const persistedAudience = readAudience();
+        setAudience(persistedAudience);
+        // A user already signed in on page load resumes the last resolved
+        // audience. A new login remains gated until NativeAuthScreen resolves
+        // the profile profession and calls onAuthenticated.
+        if (nextUser && persistedAudience === 'student') prepareNativeAccountProgress(nextUser.uid);
+        setAudienceReady(Boolean(nextUser));
+      } else {
+        setAudienceReady(false);
+      }
       setUser(nextUser);
       setAuthReady(true);
 
@@ -63,22 +76,23 @@ export default function NativeAppEntry() {
   }, []);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !audienceReady || audience !== 'student') {
       setProgressSyncStatus('idle');
       return;
     }
 
     return startNativeProgressSync(user.uid, setProgressSyncStatus);
-  }, [user?.uid]);
+  }, [user?.uid, audience, audienceReady]);
 
   const handleContinueOffline = () => {
-    prepareNativeGuestProgress();
+    prepareNativeGuestProgress(audience);
     try {
       localStorage.setItem('curiva-native-access-mode', 'offline');
     } catch {
       // Offline mode remains available for this session.
     }
     setOfflineMode(true);
+    setAudienceReady(true);
     setShowAuth(false);
   };
 
@@ -89,7 +103,9 @@ export default function NativeAppEntry() {
     } catch {
       // Session state remains valid without local preferences.
     }
+    if (selectedAudience === 'student' && auth.currentUser) prepareNativeAccountProgress(auth.currentUser.uid);
     setAudience(selectedAudience);
+    setAudienceReady(true);
     setOfflineMode(false);
     setUser(auth.currentUser);
     setShowAuth(false);
@@ -103,6 +119,7 @@ export default function NativeAppEntry() {
       // Sign-out is complete even if optional local cleanup fails.
     }
     setUser(null);
+    setAudienceReady(false);
     setOfflineMode(false);
     setShowAuth(true);
   };
@@ -110,10 +127,10 @@ export default function NativeAppEntry() {
   const handleResetProgress = async () => {
     // Signed-in users clear the Firestore snapshot as well as their device cache.
     // Guest/offline users clear only the guest namespace on this device.
-    await clearNativeProgress(user?.uid || null);
+    await clearNativeProgress(user?.uid || null, audience);
   };
 
-  if (!authReady) {
+  if (!authReady || (user && !audienceReady)) {
     return (
       <div className="native-entry-loading">
         <img src="/curiva-native-mark.svg" alt="" />
@@ -134,7 +151,7 @@ export default function NativeAppEntry() {
   }
 
   if (offlineMode && !showAuth) {
-    return <NativeLearningApp onManageAccount={() => setShowAuth(true)} onResetProgress={handleResetProgress} />;
+    return <NativeLearningApp audience={audience} onManageAccount={() => setShowAuth(true)} onResetProgress={handleResetProgress} />;
   }
 
   return (

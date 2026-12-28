@@ -696,7 +696,7 @@ Date: ${new Date().toLocaleDateString()}
                                 initial={{ opacity: 0, y: 15 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.25, delay: Math.min(idx * 0.02, 0.4) }}
-                                className="bg-white dark:bg-zinc-900 border border-border/85 hover:border-primary/40 p-6 rounded-[2rem] shadow-sm hover:shadow-xl transition-all group duration-300 flex flex-col justify-between"
+                                className="bg-white dark:bg-zinc-900 border border-border/85 hover:border-primary/40 p-6 rounded-[2rem] shadow-sm hover:shadow-xl transition-all group duration-300 flex h-full min-w-0 flex-col"
                               >
                                 <div className="space-y-4">
                                   <div className="flex items-start justify-between">
@@ -749,7 +749,7 @@ Date: ${new Date().toLocaleDateString()}
                                   </div>
                                 </div>
 
-                                <div className="pt-6 mt-6 border-t border-border/60 flex flex-col sm:flex-row gap-2 items-center justify-between">
+                                <div className="mt-auto pt-6 border-t border-border/60 flex flex-col sm:flex-row gap-2 items-center justify-between">
                                   {!remedy.sourceSlug && (
                                     <button
                                       onClick={() => setSelectedRemedy(remedy)}
@@ -1170,9 +1170,9 @@ Date: ${new Date().toLocaleDateString()}
                           <div className="space-y-3">
                             {/* Psora */}
                             <div>
-                              <div className="flex justify-between text-xs font-bold mb-1">
+                              <div className="curiva-tabular-metadata text-xs font-bold mb-1">
                                 <span className="text-amber-600 dark:text-amber-400">Psora (Sensory Hyper-reactivity)</span>
-                                <span>{profile.psora}%</span>
+                                <span className="shrink-0 whitespace-nowrap tabular-nums">{profile.psora}%</span>
                               </div>
                               <div className="h-3.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-lg overflow-hidden border border-slate-200 dark:border-zinc-700">
                                 <div className="h-full bg-gradient-to-r from-amber-400 to-amber-600 rounded-lg transition-all duration-1000" style={{ width: `${profile.psora}%` }} />
@@ -1183,7 +1183,7 @@ Date: ${new Date().toLocaleDateString()}
                             <div>
                               <div className="flex justify-between text-xs font-bold mb-1">
                                 <span className="text-emerald-600 dark:text-emerald-400">Sycosis (Excessive/Overgrowth)</span>
-                                <span>{profile.sycosis}%</span>
+                                <span className="shrink-0 whitespace-nowrap tabular-nums">{profile.sycosis}%</span>
                               </div>
                               <div className="h-3.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-lg overflow-hidden border border-slate-200 dark:border-zinc-700">
                                 <div className="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-lg transition-all duration-1000" style={{ width: `${profile.sycosis}%` }} />
@@ -1194,7 +1194,7 @@ Date: ${new Date().toLocaleDateString()}
                             <div>
                               <div className="flex justify-between text-xs font-bold mb-1">
                                 <span className="text-indigo-600 dark:text-indigo-400">Syphilis (Destruction/Decay)</span>
-                                <span>{profile.syphilis}%</span>
+                                <span className="shrink-0 whitespace-nowrap tabular-nums">{profile.syphilis}%</span>
                               </div>
                               <div className="h-3.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-lg overflow-hidden border border-slate-200 dark:border-zinc-700">
                                 <div className="h-full bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-lg transition-all duration-1000" style={{ width: `${profile.syphilis}%` }} />

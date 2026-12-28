@@ -1,19 +1,19 @@
 /* Curiva native V2: identity, access and daily-study components. */
-.native-brand-mark {
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+ .native-app-shell .native-brand-mark {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
   overflow: visible;
 }
-.native-brand-mark img { width: 42px; height: 42px; display: block; object-fit: contain; }
-.native-splash-mark {
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  width: 92px !important;
-  height: 92px !important;
+.native-app-shell .native-brand-mark img { width: 42px; height: 42px; display: block; object-fit: contain; }
+.native-app-shell .native-splash-mark {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  width: 92px;
+  height: 92px;
 }
-.native-splash-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.native-app-shell .native-splash-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .native-account-card {
   display: flex; align-items: center; gap: 12px; padding: 14px; margin: 0 0 20px;
   border: 1px solid var(--na-line); border-radius: 19px; background: #fff;

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import * as Icons from 'lucide-react';
 import { useRole, UserRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 // Define layout widget interface
 export interface DashboardWidget {
@@ -541,14 +542,20 @@ function ContinueLearningWidget() {
 
 // 3. Study Progress Widget
 function StudyProgressWidget() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const [prepProgress, setPrepProgress] = useState(() => {
-    return Number(localStorage.getItem('curiva_study_progress_v1') || '62');
+    return Number(readStudyWorkspaceValue('curiva_study_progress_v1', workspacePartition) || '62');
   });
+
+  useEffect(() => {
+    setPrepProgress(Number(readStudyWorkspaceValue('curiva_study_progress_v1', workspacePartition) || '62'));
+  }, [workspacePartition]);
 
   const handleIncrement = () => {
     const next = Math.min(100, prepProgress + 5);
     setPrepProgress(next);
-    localStorage.setItem('curiva_study_progress_v1', String(next));
+    writeStudyWorkspaceValue('curiva_study_progress_v1', workspacePartition, String(next));
   };
 
   return (
@@ -685,26 +692,43 @@ function ExamCountdownWidget() {
 
 // 6. Student Notes Widget
 function StudentNotesWidget() {
-  const [notes, setNotes] = useState(() => {
-    return localStorage.getItem('curiva_student_dashboard_notes_v1') || 'Example: Lachesis is highly aggravated by sleep (sleeps into an aggravation) & cannot tolerate tight collars around the throat.';
-  });
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
+  const defaultNote = 'Example: Lachesis is highly aggravated by sleep (sleeps into an aggravation) & cannot tolerate tight collars around the throat.';
+  const [notes, setNotes] = useState(defaultNote);
 
-  const handleSave = (val: string) => {
-    setNotes(val);
-    localStorage.setItem('curiva_student_dashboard_notes_v1', val);
-  };
+  // Free-text notes may contain personal or clinical information. Keep them
+  // transient; remove any legacy plaintext copies created by earlier versions.
+  useEffect(() => {
+    setNotes(defaultNote);
+    try {
+      const noteKey = 'curiva_student_dashboard_notes_v1';
+      for (const key of Object.keys(localStorage)) {
+        if (key === noteKey || key.endsWith(`:${noteKey}`)) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // The note remains usable in memory when browser storage is disabled.
+    }
+  }, [workspacePartition]);
+
+  const handleSave = (value: string) => setNotes(value);
 
   return (
     <div className="space-y-3">
+      <p className="text-[10px] leading-relaxed text-text-tertiary">
+        Temporary notes stay in this open dashboard view only. Do not enter patient identifiers, case records, or other sensitive personal information.
+      </p>
       <textarea
         value={notes}
-        onChange={(e) => handleSave(e.target.value)}
+        onChange={(event) => handleSave(event.target.value)}
         className="w-full h-24 text-xs p-3 bg-bg-secondary rounded-xl border border-border focus:outline-none focus:border-primary text-text-primary leading-relaxed font-sans"
-        placeholder="Type clinical tips or study reminders here..."
+        placeholder="Type a temporary study reminder..."
       />
       <div className="flex items-center justify-between text-[10px] text-text-tertiary">
-        <span>Saves automatically.</span>
-        <button onClick={() => handleSave('')} className="hover:text-red-500 font-bold">
+        <span>Not saved to this device or cloud.</span>
+        <button type="button" onClick={() => handleSave('')} className="hover:text-red-500 font-bold">
           Clear Notes
         </button>
       </div>

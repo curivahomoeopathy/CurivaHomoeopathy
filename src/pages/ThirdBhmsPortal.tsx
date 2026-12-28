@@ -43,8 +43,8 @@ export default function ThirdBhmsPortal() {
       </section>
 
       {/* Subjects Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
+      <div className="grid grid-cols-1 items-stretch md:grid-cols-3 gap-6">
+        <div className="flex h-full min-w-0 flex-col bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
           <div className="p-3 bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 w-fit rounded-2xl">
             <Scissors className="w-6 h-6" />
           </div>
@@ -52,12 +52,12 @@ export default function ThirdBhmsPortal() {
           <p className="text-xs text-text-secondary leading-relaxed">
             General surgery, GI surgery, ENT, Ophthalmology, Orthopaedics, and pre/post-op remedies.
           </p>
-          <Link to="/subject/surgery" className="inline-flex items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
+          <Link to="/subject/surgery" className="mt-auto inline-flex min-h-11 items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
             View Surgery Module <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
+        <div className="flex h-full min-w-0 flex-col bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
           <div className="p-3 bg-pink-100 text-pink-800 dark:bg-pink-900/40 dark:text-pink-300 w-fit rounded-2xl">
             <Baby className="w-6 h-6" />
           </div>
@@ -65,12 +65,12 @@ export default function ThirdBhmsPortal() {
           <p className="text-xs text-text-secondary leading-relaxed">
             Antenatal care, labor mechanisms, menstrual disorders, PCOS, and OBG therapeutics.
           </p>
-          <Link to="/subject/gynecology-obstetrics" className="inline-flex items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
+          <Link to="/subject/gynecology-obstetrics" className="mt-auto inline-flex min-h-11 items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
             View OBG Module <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
+        <div className="flex h-full min-w-0 flex-col bg-bg-secondary border border-border rounded-3xl p-6 space-y-4 shadow-sm hover:shadow-md transition-all">
           <div className="p-3 bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300 w-fit rounded-2xl">
             <Compass className="w-6 h-6" />
           </div>
@@ -78,7 +78,7 @@ export default function ThirdBhmsPortal() {
           <p className="text-xs text-text-secondary leading-relaxed">
             Kent Repertory 37 chapters, case taking methods, and chronic disease management.
           </p>
-          <Link to="/subject/repertory" className="inline-flex items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
+          <Link to="/subject/repertory" className="mt-auto inline-flex min-h-11 items-center gap-2 text-primary font-bold text-xs hover:underline pt-2">
             View Repertory Module <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

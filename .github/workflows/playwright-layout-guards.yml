@@ -1,0 +1,62 @@
+name: Playwright layout and interaction guards
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: Optional deployed preview URL. Leave blank to build and preview this branch.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-layout-guards-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layout-guards:
+    name: Chromium viewport, print, history and flashcard guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PLAYWRIGHT_BASE_URL: ${{ inputs.target_url }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: Install locked application dependencies
+        run: npm ci
+
+      - name: Install Playwright test runner without changing application lockfiles
+        run: npm install --no-save --no-package-lock @playwright/test
+
+      - name: Install Chromium and operating-system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Build website for local preview
+        if: ${{ !inputs.target_url }}
+        run: npm run build
+
+      - name: Run Playwright layout guards
+        run: npx playwright test tests/layout-guards.spec.ts
+
+      - name: Upload Playwright report and failure artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-layout-guards-${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

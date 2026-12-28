@@ -12,6 +12,8 @@ import { getAnatomyModule } from '../data/anatomyModulesData';
 import { ANATOMY_TOPICS, ALL_TOPICS } from './AnatomyLibrary';
 import KnowledgeDNA from '../components/KnowledgeDNA';
 import { ContentNavigator } from '../components/ContentNavigator';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 const CLINICAL_CONCEPTS_MAP: Record<string, {
   title: string;
@@ -364,6 +366,8 @@ const CLINICAL_CONCEPTS_MAP: Record<string, {
 };
 
 export default function AnatomyTopicDetail() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const { topicId } = useParams<{ topicId: string }>();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'overview' | 'gross' | 'clinical' | 'viva' | 'drawing'>('overview');
@@ -382,7 +386,7 @@ export default function AnatomyTopicDetail() {
   // Track completion on load
   useEffect(() => {
     if (topicId) {
-      const saved = localStorage.getItem('curiva_anatomy_progress');
+      const saved = readStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition);
       if (saved) {
         try {
           const list = JSON.parse(saved);
@@ -392,12 +396,12 @@ export default function AnatomyTopicDetail() {
         }
       }
     }
-  }, [topicId]);
+  }, [topicId, workspacePartition]);
 
   // Handle completion toggle
   const toggleCompleted = () => {
     if (!topicId) return;
-    const saved = localStorage.getItem('curiva_anatomy_progress');
+    const saved = readStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition);
     let list: string[] = [];
     if (saved) {
       try { list = JSON.parse(saved); } catch (e) {}
@@ -411,7 +415,7 @@ export default function AnatomyTopicDetail() {
       updated = [...list, topicId];
       setIsCompleted(true);
     }
-    localStorage.setItem('curiva_anatomy_progress', JSON.stringify(updated));
+    writeStudyWorkspaceValue('curiva_anatomy_progress', workspacePartition, JSON.stringify(updated));
   };
 
   // Scroll Progress tracker
@@ -566,14 +570,14 @@ export default function AnatomyTopicDetail() {
       </section>
 
       {/* Tabs Navigation */}
-      <div className="flex overflow-x-auto gap-2 p-1.5 bg-bg-secondary border border-border rounded-2xl mb-8 no-scrollbar scroll-smooth">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 p-1.5 bg-bg-secondary border border-border rounded-2xl mb-8">
         {tabs.map((t) => {
           const IconComp = t.icon;
           return (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap transition-all shrink-0 ${
+              className={`flex min-h-11 min-w-0 w-full flex-wrap items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-bold leading-tight transition-all ${
                 activeTab === t.id 
                   ? "bg-white dark:bg-zinc-950 text-primary shadow-sm border border-border" 
                   : "text-text-secondary hover:bg-bg-primary hover:text-text-primary"

@@ -255,8 +255,8 @@ export default function MateriaMedicaSubject() {
               In Homoeopathy, differentiating closely related remedies (sister remedies or thermal opposites) is essential for accurate prescribing. Below are classic comparative parameters commonly asked in viva and competitive exams.
             </p>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="curiva-table-container overflow-x-auto">
+              <table className="w-full table-fixed text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-border text-primary font-bold uppercase tracking-wider">
                     <th className="py-3 px-4">Condition / State</th>
