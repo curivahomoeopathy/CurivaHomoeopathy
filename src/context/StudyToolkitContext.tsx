@@ -243,12 +243,31 @@ function loadGuestState(): StudyToolkitState {
   })).filter(task => task.title);
   state.cards = oldCards.map((card, index) => {
     const createdAt = boundedString(card.createdAt, 40, new Date().toISOString());
+    const subject = typeof card.subject === 'string' ? boundedString(card.subject, 120) : '';
+    const schedule = normalizeFlashcardReviewMetadata({
+      ...card,
+      createdAt,
+      dueAt: typeof card.reviewDueAt === 'string' && Number.isFinite(Date.parse(card.reviewDueAt))
+        ? card.reviewDueAt
+        : card.dueAt,
+    }, Date.parse(createdAt) || Date.now());
+    const difficulty: StudyFlashcardDifficulty = ['unrated', 'easy', 'medium', 'hard'].includes(card.difficulty)
+      ? card.difficulty as StudyFlashcardDifficulty
+      : 'unrated';
     return {
       id: boundedString(card.id, 100, 'legacy-card-' + index),
       front: boundedString(card.front, 300),
       back: boundedString(card.back, 800),
+      remedyOrTopic: boundedString(card.remedyOrTopic, 180, subject || boundedString(card.front, 180)),
+      syllabusCode: typeof card.syllabusCode === 'string' && card.syllabusCode.trim()
+        ? boundedString(card.syllabusCode, 80)
+        : null,
+      difficulty,
+      ...(subject ? { subject } : {}),
+      ...(typeof card.chapter === 'string' ? { chapter: boundedString(card.chapter, 180) } : {}),
       createdAt,
-      ...normalizeFlashcardReviewMetadata({ ...card, createdAt }, Date.parse(createdAt) || Date.now()),
+      ...schedule,
+      reviewDueAt: schedule.dueAt,
     };
   }).filter(card => card.front && card.back);
   state.sessions = oldSessions.map((session, index) => ({
@@ -651,6 +670,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
     const safeChapter = chapter?.trim().slice(0, 180);
     const createdAt = new Date().toISOString();
     const schedule = normalizeFlashcardReviewMetadata({ createdAt }, Date.parse(createdAt));
+    const difficulty: StudyFlashcardDifficulty = 'unrated';
     setState(current => ({
       ...current,
       cards: [{
@@ -659,7 +679,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
         back: safeBack,
         remedyOrTopic: safeSubject || safeFront.slice(0, 180),
         syllabusCode: null,
-        difficulty: 'unrated',
+        difficulty,
         ...(safeSubject ? { subject: safeSubject } : {}),
         ...(safeChapter ? { chapter: safeChapter } : {}),
         createdAt,
