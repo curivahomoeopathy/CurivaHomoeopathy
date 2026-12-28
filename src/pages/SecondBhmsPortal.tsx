@@ -15,7 +15,7 @@ import {
   BookMarked
 } from 'lucide-react';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 
 export default function SecondBhmsPortal() {
   const secondYearSubjects = [
@@ -210,7 +210,7 @@ export default function SecondBhmsPortal() {
         description="Dedicated academic portal for 2nd BHMS students based on NCH CBDC syllabus. Pathology & Microbiology, FMT, Materia Medica, Organon, Repertory, Practice of Medicine, Surgery, and ObGyn."
       />
 
-      <Breadcrumbs />
+      
 
       {/* Hero Banner */}
       <div className="bg-gradient-to-r from-red-950 via-rose-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import { getFMTChapterDetail, FMT_DETAILED_CHAPTERS, FMTChapterDetail } from '../data/fmtDetailedChapters';
 import KnowledgeDNA from '../components/KnowledgeDNA';
 import { ContentNavigator } from '../components/ContentNavigator';
@@ -260,7 +260,7 @@ export default function FmtTopicDetail() {
       {/* Hero Header Section */}
       <section className="bg-gradient-to-b from-primary/10 via-primary/5 to-bg-primary border-b border-border/60 py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <Breadcrumbs />
+          
 
           <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
