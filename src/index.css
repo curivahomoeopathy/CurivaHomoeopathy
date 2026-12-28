@@ -833,7 +833,6 @@ body, header, aside, .card, button, input, select, textarea {
   table {
     width: 100%;
     min-width: 0;
-    table-layout: fixed;
   }
 
   th, td {
