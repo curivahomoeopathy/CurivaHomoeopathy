@@ -8,7 +8,8 @@ import { normalizeFlashcardReviewMetadata, scheduleNextReview, type SpacedRepeti
 
 export type StudyTask = { id: string; title: string; done: boolean; date: string; updatedAt?: string; subject?: string; chapter?: string };
 export type StudyNote = { id: string; title: string; content: string; subject?: string; chapter?: string; updatedAt: string };
-export type StudyFlashcard = { id: string; front: string; back: string; subject?: string; chapter?: string; createdAt: string; dueAt: string; updatedAt: string; lastReviewedAt: string; repetitions: number; intervalDays: number; easeFactor: number; reviewCount: number };
+export type StudyFlashcardDifficulty = 'unrated' | 'easy' | 'medium' | 'hard';
+export type StudyFlashcard = { id: string; front: string; back: string; remedyOrTopic: string; syllabusCode: string | null; difficulty: StudyFlashcardDifficulty; reviewDueAt: string; subject?: string; chapter?: string; createdAt: string; dueAt: string; updatedAt: string; lastReviewedAt: string; repetitions: number; intervalDays: number; easeFactor: number; reviewCount: number };
 export type StudySession = { id: string; date: string; minutes: number; topic: string; subject?: string };
 export type StudyReadingLog = { id: string; date: string; subject: string; chapter: string; pages?: string; notes?: string };
 export type StudyReflection = { id: string; date: string; learned: string; improve: string };
@@ -80,14 +81,31 @@ function normalizeState(value: unknown): StudyToolkitState {
     }), 40).filter(note => note.content.trim()),
     cards: list(raw.cards, (item, index) => {
       const createdAt = boundedString(item.createdAt, 40, new Date().toISOString());
+      const subject = typeof item.subject === 'string' ? boundedString(item.subject, 120) : '';
+      const reviewMetadata = normalizeFlashcardReviewMetadata({
+        ...item,
+        createdAt,
+        dueAt: typeof item.reviewDueAt === 'string' && Number.isFinite(Date.parse(item.reviewDueAt))
+          ? item.reviewDueAt
+          : item.dueAt,
+      }, Date.parse(createdAt) || Date.now());
+      const difficulty = ['unrated', 'easy', 'medium', 'hard'].includes(item.difficulty)
+        ? item.difficulty as StudyFlashcardDifficulty
+        : 'unrated';
       return {
         id: boundedString(item.id, 100, `card-${index}`),
         front: boundedString(item.front, 300),
         back: boundedString(item.back, 800),
-        ...(typeof item.subject === 'string' ? { subject: boundedString(item.subject, 120) } : {}),
+        remedyOrTopic: boundedString(item.remedyOrTopic, 180, subject || boundedString(item.front, 180)),
+        syllabusCode: typeof item.syllabusCode === 'string' && item.syllabusCode.trim()
+          ? boundedString(item.syllabusCode, 80)
+          : null,
+        difficulty,
+        ...(subject ? { subject } : {}),
         ...(typeof item.chapter === 'string' ? { chapter: boundedString(item.chapter, 180) } : {}),
         createdAt,
-        ...normalizeFlashcardReviewMetadata({ ...item, createdAt }, Date.parse(createdAt) || Date.now()),
+        ...reviewMetadata,
+        reviewDueAt: reviewMetadata.dueAt,
       };
     }, 150).filter(card => card.front.trim() && card.back.trim()),
     sessions: list(raw.sessions, (item, index) => ({
@@ -626,27 +644,43 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
   }, []);
   const deleteNote = useCallback((noteId: string) => setState(current => ({ ...current, notes: current.notes.filter(note => note.id !== noteId) })), []);
   const addCard = useCallback((front: string, back: string, subject?: string, chapter?: string) => {
-    if (!front.trim() || !back.trim()) return;
+    const safeFront = front.trim().slice(0, 300);
+    const safeBack = back.trim().slice(0, 800);
+    if (!safeFront || !safeBack) return;
     const safeSubject = subject?.trim().slice(0, 120);
     const safeChapter = chapter?.trim().slice(0, 180);
     const createdAt = new Date().toISOString();
+    const schedule = normalizeFlashcardReviewMetadata({ createdAt }, Date.parse(createdAt));
     setState(current => ({
       ...current,
       cards: [{
-        id: id(), front: front.trim().slice(0, 300), back: back.trim().slice(0, 800),
+        id: id(),
+        front: safeFront,
+        back: safeBack,
+        remedyOrTopic: safeSubject || safeFront.slice(0, 180),
+        syllabusCode: null,
+        difficulty: 'unrated',
         ...(safeSubject ? { subject: safeSubject } : {}),
         ...(safeChapter ? { chapter: safeChapter } : {}),
-        createdAt, dueAt: createdAt, updatedAt: createdAt, lastReviewedAt: '',
-        repetitions: 0, intervalDays: 0, easeFactor: 2.5, reviewCount: 0,
+        createdAt,
+        ...schedule,
+        reviewDueAt: schedule.dueAt,
       }, ...current.cards].slice(0, 150),
     }));
   }, []);
   const reviewCard = useCallback((cardId: string, rating: SpacedRepetitionRating) => {
+    const difficulty: StudyFlashcardDifficulty = rating === 'easy'
+      ? 'easy'
+      : rating === 'good'
+        ? 'medium'
+        : 'hard';
     setState(current => ({
       ...current,
-      cards: current.cards.map(card => card.id === cardId
-        ? { ...card, ...scheduleNextReview(card, rating) }
-        : card),
+      cards: current.cards.map(card => {
+        if (card.id !== cardId) return card;
+        const schedule = scheduleNextReview(card, rating);
+        return { ...card, ...schedule, reviewDueAt: schedule.dueAt, difficulty };
+      }),
     }));
   }, []);
   const addSession = useCallback((minutes: number, topic: string, subject?: string) => {
