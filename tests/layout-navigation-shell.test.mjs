@@ -115,3 +115,11 @@ test('metadata labels, badges and values have wrapping behaviour on narrow layou
   assert.match(anatomy, /flex min-w-0 flex-wrap items-center gap-2 pr-12/);
   assert.match(anatomy, /max-w-full break-words/);
 });
+
+test('desktop dropdown navigation keeps its natural width and readable menu spacing', () => {
+  assert.match(header, /className="curiva-primary-nav ml-3 hidden items-center gap-1 lg:flex"/);
+  assert.match(header, /<span className="min-w-0 break-words">\{item\.label\}<\/span>/);
+  assert.match(styles, /\.curiva-primary-nav\s*\{[^}]*width:\s*auto;[^}]*flex:\s*0 0 auto;/s);
+  assert.match(styles, /\.curiva-desktop-nav-panel\s*\{[^}]*width:\s*min\(36rem, calc\(100vw - 2rem\)\)[^}]*min-width:\s*min\(28rem, calc\(100vw - 2rem\)\)/s);
+  assert.match(styles, /\.curiva-primary-nav > div:last-child > \.curiva-desktop-nav-panel\s*\{[^}]*right:\s*0;[^}]*left:\s*auto;/s);
+});
