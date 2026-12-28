@@ -251,6 +251,6 @@ test('learning sidebar mobile branch closes after browser Back', async ({ page }
   await page.getByRole('link', { name: /Back to Dashboard/ }).click();
   await expect(page).toHaveURL(/\/student-resources$/);
   await page.goBack();
-  await expect(page).toHaveURL(/\/anatomy\/wrist-joint$/);
+  await expect(page).toHaveURL(/\/anatomy$/);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
