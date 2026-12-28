@@ -40,6 +40,15 @@ export default function LearningSidebar({
   useEffect(() => {
     setMobileExpanded(false);
   }, [location.key, location.pathname, location.hash]);
+  useEffect(() => {
+    const collapseMobileTree = () => setMobileExpanded(false);
+    window.addEventListener('popstate', collapseMobileTree);
+    window.addEventListener('hashchange', collapseMobileTree);
+    return () => {
+      window.removeEventListener('popstate', collapseMobileTree);
+      window.removeEventListener('hashchange', collapseMobileTree);
+    };
+  }, []);
 
   const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
@@ -100,6 +109,7 @@ export default function LearningSidebar({
       <div className="flex flex-col gap-2">
         <Link
           to="/student-resources"
+          onClick={() => setMobileExpanded(false)}
           className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary hover:text-primary transition-colors group"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
