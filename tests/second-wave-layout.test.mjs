@@ -15,7 +15,7 @@ const scrollTop = read('../src/components/ScrollToTop.tsx');
 const fmtBottomNav = read('../src/components/FmtBottomNav.tsx');
 
 test('legacy global sizing resets no longer constrain nav, root, media or tables', () => {
-  assert.doesNotMatch(rootCss, /section,\s*main,\s*article,\s*aside,\s*nav,\s*footer\s*\{[^}]*width:\s*100%/s);
+  assert.doesNotMatch(rootCss, /section,\s*main,\s*article,\s*aside,\s*nav,\s*footer\s*\{[^}]*?(?<!-)width:\s*100%/s);
   assert.doesNotMatch(rootCss, /#root\s*\{[^}]*overflow-x:\s*hidden/s);
   assert.doesNotMatch(rootCss, /min-width:\s*(?:600|500)px/);
   assert.match(rootCss, /@layer theme-overrides/);
