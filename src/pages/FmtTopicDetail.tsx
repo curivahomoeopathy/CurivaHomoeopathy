@@ -18,8 +18,12 @@ import { getFMTChapterDetail, FMT_DETAILED_CHAPTERS, FMTChapterDetail } from '..
 import KnowledgeDNA from '../components/KnowledgeDNA';
 import { ContentNavigator } from '../components/ContentNavigator';
 import FmtBottomNav from '../components/FmtBottomNav';
+import { useRole } from '../context/RoleContext';
+import { getStudyWorkspacePartition, readStudyWorkspaceValue, writeStudyWorkspaceValue } from '../utils/studyWorkspaceScope';
 
 export default function FmtTopicDetail() {
+  const { currentRole } = useRole();
+  const workspacePartition = getStudyWorkspacePartition(currentRole);
   const params = useParams<{ moduleId?: string; chapterId?: string; '*': string }>();
   const activeChapterId = params.chapterId || params['*'] || 'legal-procedure';
   const navigate = useNavigate();
@@ -94,13 +98,13 @@ export default function FmtTopicDetail() {
 
     // Load progress
     try {
-      const savedCompleted = localStorage.getItem('curiva_fmt_completed');
+      const savedCompleted = readStudyWorkspaceValue('curiva_fmt_completed', workspacePartition);
       if (savedCompleted) {
         const completedList: string[] = JSON.parse(savedCompleted);
         setIsCompleted(completedList.includes(chapterDetail.id));
       }
 
-      const savedBookmarks = localStorage.getItem('curiva_fmt_bookmarks');
+      const savedBookmarks = readStudyWorkspaceValue('curiva_fmt_bookmarks', workspacePartition);
       if (savedBookmarks) {
         const bookmarkList: string[] = JSON.parse(savedBookmarks);
         setIsBookmarked(bookmarkList.includes(chapterDetail.id));
@@ -108,7 +112,7 @@ export default function FmtTopicDetail() {
     } catch (e) {
       console.error(e);
     }
-  }, [chapterDetail.id]);
+  }, [chapterDetail.id, workspacePartition]);
 
   // Track scroll reading progress
   useEffect(() => {
@@ -134,7 +138,7 @@ export default function FmtTopicDetail() {
         completedList.push(chapterDetail.id);
       }
 
-      localStorage.setItem('curiva_fmt_completed', JSON.stringify(completedList));
+      writeStudyWorkspaceValue('curiva_fmt_completed', workspacePartition, JSON.stringify(completedList));
       setIsCompleted(!isCompleted);
     } catch (e) {
       console.error(e);
@@ -152,7 +156,7 @@ export default function FmtTopicDetail() {
         bookmarkList.push(chapterDetail.id);
       }
 
-      localStorage.setItem('curiva_fmt_bookmarks', JSON.stringify(bookmarkList));
+      writeStudyWorkspaceValue('curiva_fmt_bookmarks', workspacePartition, JSON.stringify(bookmarkList));
       setIsBookmarked(!isBookmarked);
     } catch (e) {
       console.error(e);
