@@ -603,7 +603,7 @@ export const anatomyModules: Record<string, AnatomyModule> = {
       { type: "Labelled Diagram", title: "Complete Schematic of the Brachial Plexus", description: "Color-coded hand-drawn style block diagram detailing roots, trunks, divisions, cords, and terminal nerves with spinal levels." },
       { type: "Clinical Illustration", title: "Erb's Palsy vs. Klumpke's Deformities", description: "Comparative line art illustrating 'Policeman's tip hand' position and 'Claw Hand' fingers." }
     ]
-  }
+  },
   ...anatomyAdditionalModules,
 };
 
