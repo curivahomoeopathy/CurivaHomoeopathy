@@ -50,7 +50,7 @@ export default function Header() {
     setOpenMenu(null);
     setMobileOpen(false);
     setMobileGroup(null);
-  }, [location.pathname]);
+  }, [location.key, location.pathname, location.hash]);
 
   // Desktop disclosure menus close on outside pointer/focus, Escape, or route changes.
   useEffect(() => {
