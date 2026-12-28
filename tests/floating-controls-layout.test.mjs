@@ -11,6 +11,7 @@ const disclaimer = read('../src/components/MedicalDisclaimerModal.tsx');
 const materiaSearch = read('../src/components/MateriaMedicaSearch.tsx');
 const fmtNavigation = read('../src/components/FmtBottomNav.tsx');
 const app = read('../src/App.tsx');
+const anatomy = read('../src/pages/AnatomyTopicDetail.tsx');
 
 test('persistent floating controls use safe-area-aware position tokens', () => {
   assert.match(styles, /--curiva-floating-safe-bottom:\s*env\(safe-area-inset-bottom, 0px\)/);
@@ -33,6 +34,8 @@ test('desktop timer and quick actions remain on separate rails, with reader cont
   assert.match(quickActions, /className="flex fixed z-40/);
   assert.doesNotMatch(quickActions, /hidden xl:flex fixed/);
   assert.match(styles, /@media \(max-width: 1279px\) \{\s*\.curiva-quick-actions-position \{\s*left: max\(0\.75rem, var\(--curiva-floating-safe-left\)\);\s*right: auto;/s);
+});
+
 test('the educational-use notice is in normal document flow, not a floating rail', () => {
   assert.match(disclaimer, /<aside[\s\S]*role="region"/);
   assert.match(disclaimer, /curiva-layout-notice/);
@@ -76,4 +79,19 @@ test('the acknowledgement banner yields while the study controls panel is expand
 test('shared page wrapper clips horizontal overflow without trapping sticky subject navigation', () => {
   assert.match(app, /overflow-x-clip/);
   assert.doesNotMatch(app, /overflow-x-hidden transition-all duration-300/);
+});
+
+
+test('floating quick-action trigger wrappers close before the drawer begins', () => {
+  assert.match(
+    quickActions,
+    /<\\/motion\\.button>\\s*<\\/div>\\s*<\\/div>\\s*\\{?\\s*\\/\\* QUICK ACTIONS PANEL DRAWER \\*\\//,
+  );
+});
+
+test('Anatomy pinned topic navigator wrappers close before the legacy tabs section', () => {
+  assert.match(
+    anatomy,
+    /<\\/nav>\\s*<\\/div>\\s*<\\/div>\\s*\\{?\\s*\\/\\* Tabs Navigation \\*\\//,
+  );
 });

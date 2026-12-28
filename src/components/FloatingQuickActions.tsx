@@ -187,6 +187,7 @@ export default function FloatingQuickActions() {
           )}
         </motion.button>
       </div>
+      </div>
 
       {/* QUICK ACTIONS PANEL DRAWER */}
       <AnimatePresence>
