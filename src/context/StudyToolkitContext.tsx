@@ -402,7 +402,7 @@ export function StudyToolkitProvider({ children }: { children: React.ReactNode }
       stateRef.current = initialState;
       setState(initialState);
 
-      if (!cloudAccountUid) {
+      if (!user || !cloudAccountUid) {
         // Patient-support and doctor progress stay in isolated local partitions.
         // Only BHMS Student uses the existing studentStudyWorkspaces cloud path.
         const localState = !user && workspacePartition === 'patient-support'
