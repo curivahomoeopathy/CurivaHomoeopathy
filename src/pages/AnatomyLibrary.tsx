@@ -490,7 +490,7 @@ export default function AnatomyLibrary() {
                                 }`}
                               >
                                 <CheckCircle2 className={`w-4 h-4 ${isCompleted ? "fill-green-600 text-green-600" : ""}`} />
-                                {isCompleted ? "Mastered" : "Mark Complete"}
+                                {isCompleted ? "Complete" : "Mark Complete"}
                               </button>
 
                               <Link
