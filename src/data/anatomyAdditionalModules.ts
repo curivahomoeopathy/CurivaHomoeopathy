@@ -350,7 +350,7 @@ export const anatomyAdditionalModules: Record<string, AnatomyModule> = {
         'The renal sinus contains the renal pelvis, major and minor calyces, vessels, nerves, lymphatics and fat.',
         'The renal columns are extensions of cortical tissue between the medullary pyramids.',
         'The renal papilla is the apex of a medullary pyramid and projects into a minor calyx.',
-        'Segmental renal arteries are functionally end arteries; interruption of one may produce infarction in its territory.',
+        'The kidney is commonly described as having five vascular segments: apical, upper, middle, lower and posterior. Segmental renal arteries are functionally end arteries; interruption of one may produce infarction in its territory.',
         'The ureter begins as the continuation of the renal pelvis at the ureteropelvic junction.'
       ]
     },
@@ -497,7 +497,7 @@ export const anatomyAdditionalModules: Record<string, AnatomyModule> = {
       anatomicalFeatures: [
         'Contents from lateral to medial are remembered as NAVEL: femoral Nerve, femoral Artery, femoral Vein, Empty space (femoral canal) and Lymphatics.',
         'The femoral nerve is outside the femoral sheath and does not pass through the femoral canal.',
-        'The femoral sheath is a funnel-shaped fascial sleeve with three compartments: lateral for the artery, intermediate for the vein and medial for the femoral canal.',
+        'The femoral sheath is a funnel-shaped fascial sleeve formed by downward prolongations of the transversalis fascia anteriorly and iliac fascia posteriorly. It has three compartments: lateral for the artery, intermediate for the vein and medial for the femoral canal.',
         'The femoral ring is the proximal opening of the femoral canal. It is a potential site for a femoral hernia.',
         'The femoral pulse is palpated just inferior to the inguinal ligament, approximately midway between the anterior superior iliac spine and pubic symphysis.'
       ]
