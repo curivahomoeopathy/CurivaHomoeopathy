@@ -23,6 +23,7 @@ const quickReference = read('../src/components/StudyQuickReferenceModal.tsx');
 const materiaSearch = read('../src/components/MateriaMedicaSearch.tsx');
 const nativeOverrides = read('../src/native-app/native-v2.css');
 const nativeLearningStyles = read('../src/native-app/native-learning.css');
+const designSystemStyles = read('../src/styles/curiva-design-system.css');
 
 test('legacy global sizing resets no longer constrain nav, root, media or tables', () => {
   assert.doesNotMatch(rootCss, /section,\s*main,\s*article,\s*aside,\s*nav,\s*footer\s*\{[^}]*?(?<!-)width:\s*100%/s);
@@ -32,8 +33,15 @@ test('legacy global sizing resets no longer constrain nav, root, media or tables
   assert.match(rootCss, /@layer theme, base, components, utilities, theme-overrides/);
 });
 
-test('ordinary native-app component styles do not rely on important overrides', () => {
+test('shared and native component styles use scoped layers without important arms races', () => {
+  assert.doesNotMatch(rootCss, /!important/);
+  assert.doesNotMatch(guards, /!important/);
   assert.doesNotMatch(nativeOverrides, /!important/);
+  assert.match(designSystemStyles, /@layer theme/);
+  assert.match(designSystemStyles, /@layer components/);
+  assert.match(designSystemStyles, /@layer theme-overrides/);
+  assert.doesNotMatch(designSystemStyles, /!important/);
+
   const flashcardRules = nativeLearningStyles.slice(
     nativeLearningStyles.indexOf('.native-flashcard-count'),
     nativeLearningStyles.indexOf('.native-bottom-nav'),
