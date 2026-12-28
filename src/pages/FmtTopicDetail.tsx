@@ -129,7 +129,7 @@ export default function FmtTopicDetail() {
 
   const toggleCompletion = () => {
     try {
-      const savedCompleted = localStorage.getItem('curiva_fmt_completed');
+      const savedCompleted = readStudyWorkspaceValue('curiva_fmt_completed', workspacePartition);
       let completedList: string[] = savedCompleted ? JSON.parse(savedCompleted) : [];
 
       if (isCompleted) {
@@ -147,7 +147,7 @@ export default function FmtTopicDetail() {
 
   const toggleBookmark = () => {
     try {
-      const savedBookmarks = localStorage.getItem('curiva_fmt_bookmarks');
+      const savedBookmarks = readStudyWorkspaceValue('curiva_fmt_bookmarks', workspacePartition);
       let bookmarkList: string[] = savedBookmarks ? JSON.parse(savedBookmarks) : [];
 
       if (isBookmarked) {
