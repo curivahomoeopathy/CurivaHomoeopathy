@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const app = read('../src/App.tsx');
+const header = read('../src/components/Header.tsx');
+const navConfig = read('../src/navigation/navigationConfig.ts');
+const breadcrumbs = read('../src/components/Breadcrumbs.tsx');
+const styles = read('../src/index.css');
+const notice = read('../src/components/MedicalDisclaimerModal.tsx');
+
+test('all routes share exactly one application header, breadcrumb, and footer shell', () => {
+  assert.equal([...app.matchAll(/<Header \/>/g)].length, 1);
+  assert.equal([...app.matchAll(/<Breadcrumbs \/>/g)].length, 1);
+  assert.equal([...app.matchAll(/<Footer \/>/g)].length, 1);
+  assert.match(app, /overflow-x-clip/);
+  assert.match(app, /curiva-shell-container/);
+});
+
+test('desktop and mobile navigation use one config and closed-by-default disclosure panels', () => {
+  assert.match(header, /import \{ navigationGroups/);
+  assert.match(header, /navigationGroups\.map/);
+  assert.doesNotMatch(header, /const navigation\s*:/);
+  assert.match(navConfig, /export const navigationGroups/);
+  assert.match(header, /const \[openMenu, setOpenMenu\] = useState<string \| null>\(null\)/);
+  assert.match(header, /const \[mobileGroup, setMobileGroup\] = useState<string \| null>\(null\)/);
+  assert.match(header, /const \[mobileOpen, setMobileOpen\] = useState\(false\)/);
+  assert.match(header, /aria-controls=\{panelId\}/);
+  assert.match(header, /aria-controls=\{`curiva-mobile-panel-/);
+  assert.match(header, /hidden=\{!expanded\}/);
+  assert.doesNotMatch(header, /onMouseEnter=|onMouseLeave=/);
+});
+
+test('disclosure navigation closes on Escape, outside interaction, and route changes', () => {
+  assert.match(header, /event\.key !== 'Escape'/);
+  assert.match(header, /addEventListener\('pointerdown'/);
+  assert.match(header, /addEventListener\('focusin'/);
+  assert.match(header, /setMobileOpen\(false\);\s*setMobileGroup\(null\);/);
+  assert.match(header, /onClick=\{\(\) => setMobileOpen\(false\)\}/);
+  assert.match(header, /document\.body\.style\.overflow = 'hidden'/);
+});
+
+test('route components do not render a second copy of the global breadcrumb', () => {
+  const pages = [
+    '../src/pages/FmtLibrary.tsx',
+    '../src/pages/FmtModuleDetail.tsx',
+    '../src/pages/FmtContentTracker.tsx',
+    '../src/pages/FmtComparisonDetail.tsx',
+    '../src/pages/FmtTopicDetail.tsx',
+    '../src/pages/SecondBhmsPortal.tsx',
+    '../src/pages/CbdcSyllabus.tsx',
+    '../src/pages/DiseaseCategoryPage.tsx',
+    '../src/pages/DiseaseDirectory.tsx',
+    '../src/pages/DiseasePage.tsx'
+  ];
+  for (const path of pages) {
+    const source = read(path);
+    assert.doesNotMatch(source, /import Breadcrumbs/);
+    assert.doesNotMatch(source, /<Breadcrumbs \/>/);
+  }
+  assert.match(breadcrumbs, /location\.pathname\.startsWith\('\/read\/'\)/);
+  assert.match(breadcrumbs, /location\.pathname\.startsWith\('\/physiology\/'\)/);
+});
+
+test('shell layout tokens preserve container rhythm, sticky offsets and a defined layer scale', () => {
+  assert.match(styles, /--curiva-header-height:/);
+  assert.match(styles, /--curiva-container-max:/);
+  assert.match(styles, /--curiva-sidebar-width:/);
+  assert.match(styles, /--curiva-z-sticky-toc:/);
+  assert.match(styles, /--curiva-z-header:/);
+  assert.match(styles, /--curiva-z-dropdown:/);
+  assert.match(styles, /scroll-padding-top: calc\(var\(--curiva-header-height\)/);
+  assert.match(styles, /\.curiva-desktop-nav-panel[\s\S]*max-height:/);
+});
+
+test('metadata labels, badges and values have wrapping behaviour on narrow layouts', () => {
+  const glance = read('../src/components/disease-page/AtAGlance.tsx');
+  const dna = read('../src/components/KnowledgeDNA.tsx');
+  const anatomy = read('../src/pages/AnatomyLibrary.tsx');
+  assert.match(glance, /<dt className=/);
+  assert.match(glance, /<dd className="break-words/);
+  assert.equal((dna.match(/gap-x-2 gap-y-1/g) || []).length, 3);
+  assert.match(anatomy, /flex min-w-0 flex-wrap items-center gap-2 pr-12/);
+  assert.match(anatomy, /max-w-full break-words/);
+});
