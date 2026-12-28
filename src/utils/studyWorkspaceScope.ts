@@ -24,12 +24,6 @@ const BHMS_STUDENT_ROLES = [
   '4th Year Student',
 ];
 const DOCTOR_ROLES = ['Internship Student', 'Intern', 'Practitioner', 'Doctor'];
-const PROGRESS_LIST_KEYS: readonly StudyWorkspaceProgressKey[] = [
-  'curiva_physiology_progress',
-  'curiva_anatomy_progress',
-  'curiva_fmt_completed',
-  'curiva_fmt_bookmarks',
-];
 
 export function getStudyWorkspacePartition(role: string): StudyWorkspacePartition {
   const normalized = role.trim();
@@ -55,10 +49,9 @@ export function studyWorkspaceStorageKey(key: string, partition: StudyWorkspaceP
  */
 export function normalizeStudyWorkspaceProgressValue(key: StudyWorkspaceProgressKey, value: string): string | null {
   if (key === 'curiva_study_progress_v1') {
+    if (!/^(?:0|[1-9][0-9]{0,2})$/.test(value)) return null;
     const progress = Number(value);
-    return Number.isFinite(progress) && Number.isInteger(progress) && progress >= 0 && progress <= 100
-      ? String(progress)
-      : null;
+    return progress >= 0 && progress <= 100 ? String(progress) : null;
   }
 
   try {
