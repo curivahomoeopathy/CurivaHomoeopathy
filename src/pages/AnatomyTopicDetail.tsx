@@ -570,14 +570,14 @@ export default function AnatomyTopicDetail() {
       </section>
 
       {/* Tabs Navigation */}
-      <div className="flex overflow-x-auto gap-2 p-1.5 bg-bg-secondary border border-border rounded-2xl mb-8 no-scrollbar scroll-smooth">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 p-1.5 bg-bg-secondary border border-border rounded-2xl mb-8">
         {tabs.map((t) => {
           const IconComp = t.icon;
           return (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap transition-all shrink-0 ${
+              className={`flex min-h-11 min-w-0 w-full flex-wrap items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-center text-xs font-bold leading-tight transition-all ${
                 activeTab === t.id 
                   ? "bg-white dark:bg-zinc-950 text-primary shadow-sm border border-border" 
                   : "text-text-secondary hover:bg-bg-primary hover:text-text-primary"
