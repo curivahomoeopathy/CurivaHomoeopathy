@@ -26,7 +26,7 @@ const MedicalDisclaimerModal: React.FC = () => {
 
   return (
     <aside
-      className="curiva-layout-notice mx-auto flex w-full max-w-7xl items-start gap-3 px-4 py-3 sm:px-6 lg:px-8"
+      className="curiva-shell-container curiva-layout-notice flex items-start gap-3 py-3"
       role="region"
       aria-labelledby="medical-disclaimer-title"
       aria-describedby="medical-disclaimer-description"
