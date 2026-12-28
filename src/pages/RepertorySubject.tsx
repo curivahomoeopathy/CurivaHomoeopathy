@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Compass, 
@@ -70,6 +70,33 @@ export default function RepertorySubject() {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'syllabus' | 'rubrics' | 'comparison' | 'faqs'>('syllabus');
 
+  const sectionIds = ["syllabus","rubrics","comparison","faqs"] as const;
+  useEffect(() => {
+    const sections = sectionIds
+      .map(id => document.getElementById(`subject-section-${id}`))
+      .filter((element): element is HTMLElement => element instanceof HTMLElement);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => Math.abs(a.boundingClientRect.top - 120) - Math.abs(b.boundingClientRect.top - 120));
+      const activeId = visible[0]?.target.id.replace('subject-section-', '') as typeof activeTab;
+      if (activeId) setActiveTab(activeId);
+    }, { rootMargin: '-112px 0px -58% 0px', threshold: [0, 0.15, 0.35, 0.6] });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToSection = (id: string) => {
+    const section = document.getElementById(`subject-section-${id}`);
+    if (!section) return;
+    setActiveTab(id as typeof activeTab);
+    section.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  };
+
   const filteredRubrics = sampleRubrics.filter(r => 
     r.rubric.toLowerCase().includes(searchTerm.toLowerCase()) ||
     r.chapter.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -123,7 +150,7 @@ export default function RepertorySubject() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-3 border-b border-border pb-4 overflow-x-auto">
+      <div className="sticky top-[68px] z-30 -mx-4 mb-8 flex items-center gap-3 overflow-x-auto border-y border-border/80 bg-bg-primary/95 px-4 py-3 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         {[
           { id: 'syllabus', label: 'NCH Syllabus & Modules', icon: FileText },
           { id: 'rubrics', label: 'Classic Rubrics Explorer', icon: Search },
@@ -134,7 +161,7 @@ export default function RepertorySubject() {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => scrollToSection(tab.id)}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
                 activeTab === tab.id
                   ? 'bg-primary text-white shadow-md'
@@ -149,8 +176,8 @@ export default function RepertorySubject() {
       </div>
 
       {/* TAB CONTENT 1: SYLLABUS */}
-      {activeTab === 'syllabus' && (
-        <div className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-syllabus" className="scroll-mt-36 space-y-8 animate-fadeIn">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-serif font-bold text-text-primary">Repertory Academic Curriculum</h2>
@@ -180,8 +207,8 @@ export default function RepertorySubject() {
       )}
 
       {/* TAB CONTENT 2: RUBRICS */}
-      {activeTab === 'rubrics' && (
-        <div className="space-y-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-rubrics" className="scroll-mt-36 space-y-6 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-2xl font-serif font-bold text-text-primary">High-Yield Kentian Rubrics Index</h2>
@@ -219,8 +246,8 @@ export default function RepertorySubject() {
       )}
 
       {/* TAB CONTENT 3: COMPARISON */}
-      {activeTab === 'comparison' && (
-        <div className="space-y-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-comparison" className="scroll-mt-36 space-y-6 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-3xl p-8 space-y-6">
             <h2 className="text-2xl font-serif font-bold text-text-primary">Comparative Analysis: Kent vs TPB vs BBCR</h2>
             <div className="curiva-table-container overflow-x-auto">
@@ -260,8 +287,8 @@ export default function RepertorySubject() {
       )}
 
       {/* TAB CONTENT 4: FAQS */}
-      {activeTab === 'faqs' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-faqs" className="scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-8 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-2xl p-6 space-y-4">
             <h3 className="text-xl font-serif font-bold text-text-primary flex items-center gap-2">
               <BookMarked className="w-5 h-5 text-primary" />

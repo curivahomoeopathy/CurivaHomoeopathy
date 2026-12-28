@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Microscope, 
@@ -54,6 +54,33 @@ import { PathologyChapter, PathologyTopic, PathologyProgress, NchCompetency } fr
 
 export default function PathologySubject() {
   const [activeTab, setActiveTab] = useState<'hub' | 'cell-injury' | 'curriculum' | 'general' | 'systemic' | 'practical' | 'exam-prep' | 'tools' | 'miasmatic' | 'lab'>('hub');
+  const sectionIds = ['hub', 'cell-injury', 'curriculum', 'practical', 'general', 'systemic', 'exam-prep', 'tools', 'miasmatic', 'lab'] as const;
+
+  useEffect(() => {
+    const sections = sectionIds
+      .map(id => document.getElementById(`subject-section-${id}`))
+      .filter((element): element is HTMLElement => element instanceof HTMLElement);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => Math.abs(a.boundingClientRect.top - 120) - Math.abs(b.boundingClientRect.top - 120));
+      const activeId = visible[0]?.target.id.replace('subject-section-', '') as typeof activeTab;
+      if (activeId) setActiveTab(activeId);
+    }, { rootMargin: '-112px 0px -58% 0px', threshold: [0, 0.15, 0.35, 0.6] });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToSection = (id: string) => {
+    const section = document.getElementById(`subject-section-${id}`);
+    if (!section) return;
+    setActiveTab(id as typeof activeTab);
+    section.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  };
   
   // Modal preview state for legacy items
   const [selectedModalData, setSelectedModalData] = useState<{ type: string | null; data: any }>({
@@ -139,7 +166,7 @@ export default function PathologySubject() {
       </details>
 
       {/* 3. NAVIGATION VIEW TABS */}
-      <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto scrollbar-none">
+      <div className="sticky top-[68px] z-30 -mx-4 mb-8 flex items-center gap-2 overflow-x-auto border-y border-border/80 bg-bg-primary/95 px-4 py-3 shadow-sm backdrop-blur-xl scrollbar-none sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         {[
           { id: 'hub', label: 'Textbook Contents', icon: Microscope },
           { id: 'cell-injury', label: 'Chapter 2: Cell Injury & Ageing', icon: Flame },
@@ -156,7 +183,7 @@ export default function PathologySubject() {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => scrollToSection(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-red-800 text-white shadow-md'
@@ -173,13 +200,13 @@ export default function PathologySubject() {
       {/* TAB CONTENT SECTIONS */}
 
       {/* VIEW: PATHOLOGY HUB (DEFAULT LANDING VIEW) */}
-      {activeTab === 'hub' && (
-        <div ref={overviewRef} className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-hub" ref={overviewRef} className="scroll-mt-36 space-y-8 animate-fadeIn">
           <PathologyBookContents />
 
           <div className="flex flex-col gap-3 rounded-2xl border border-border bg-bg-secondary p-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-text-secondary">The NCH-CBDC map, practical resources and exam tools remain available as supplementary study material.</p>
-            <button onClick={() => setActiveTab('curriculum')} className="shrink-0 rounded-xl bg-red-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-900">
+            <button onClick={() => scrollToSection('curriculum')} className="shrink-0 rounded-xl bg-red-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-900">
               Open NCH curriculum and resources <ArrowRight className="ml-1 inline h-3.5 w-3.5" />
             </button>
           </div>
@@ -189,18 +216,18 @@ export default function PathologySubject() {
             <div className="mt-6 space-y-10">
               <PathologyOverviewGrid
                 onSelectSection={(key) => {
-                  if (key === 'general') setActiveTab('general');
-                  else if (key === 'systemic') setActiveTab('systemic');
-                  else if (['laq', 'saq', 'mcq', 'viva'].includes(key)) setActiveTab('exam-prep');
-                  else if (key === 'revision' || key === 'definitions') setActiveTab('tools');
+                  if (key === 'general') scrollToSection('general');
+                  else if (key === 'systemic') scrollToSection('systemic');
+                  else if (['laq', 'saq', 'mcq', 'viva'].includes(key)) scrollToSection('exam-prep');
+                  else if (key === 'revision' || key === 'definitions') scrollToSection('tools');
                 }}
                 counts={{ generalTopics: totalGeneralTopics, systemicTopics: totalSystemicTopics, laqCount: laqsCount, saqCount: saqsCount, mcqCount: mcqsCount, vivaCount: vivaCount, definitionsCount: sampleDefinitions.length }}
               />
               <PathologySectionCards
                 generalChapters={generalPathologyChapters}
                 systemicChapters={systemicPathologyChapters}
-                onOpenGeneral={() => setActiveTab('general')}
-                onOpenSystemic={() => setActiveTab('systemic')}
+                onOpenGeneral={() => scrollToSection('general')}
+                onOpenSystemic={() => scrollToSection('systemic')}
                 onSelectChapter={(chap) => handleOpenItemModal('chapter', chap)}
               />
               <PathologyStudyTools tools={pathologyStudyTools} onSelectTool={(tool) => handleOpenItemModal('study-tool', tool)} />
@@ -208,7 +235,7 @@ export default function PathologySubject() {
                 onSelectType={(type) => {
                   const matched = examQuestionsBank.find(q => q.type === type);
                   if (matched) handleOpenItemModal(type, matched);
-                  else setActiveTab('exam-prep');
+                  else scrollToSection('exam-prep');
                 }}
                 counts={{ laqs: laqsCount, saqs: saqsCount, mcqs: mcqsCount, viva: vivaCount }}
               />
@@ -219,17 +246,17 @@ export default function PathologySubject() {
       )}
 
       {/* VIEW: CELL INJURY & ADAPTATIONS MASTER DIGITAL CHAPTER */}
-      {activeTab === 'cell-injury' && (
-        <div className="space-y-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-cell-injury" className="scroll-mt-36 space-y-6 animate-fadeIn">
           <CellInjuryChapterView />
         </div>
       )}
 
       {/* VIEW: NCH CBDC CURRICULUM EXPLORER */}
-      {activeTab === 'curriculum' && (
-        <div className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-curriculum" className="scroll-mt-36 space-y-8 animate-fadeIn">
           <NchCurriculumDashboard 
-            onOpenPracticalHub={() => setActiveTab('practical')}
+            onOpenPracticalHub={() => scrollToSection('practical')}
           />
           <NchCurriculumExplorer 
             onSelectCompetency={(comp) => setSelectedCompetency(comp)}
@@ -238,13 +265,15 @@ export default function PathologySubject() {
       )}
 
       {/* VIEW: PRACTICAL & DEMONSTRATION HUB */}
-      {activeTab === 'practical' && (
-        <PathologyPracticalHub />
+      {true && (
+        <section id="subject-section-practical" className="scroll-mt-36">
+          <PathologyPracticalHub />
+        </section>
       )}
 
       {/* VIEW: GENERAL PATHOLOGY CHAPTERS */}
-      {activeTab === 'general' && (
-        <div ref={syllabusRef} className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-general" ref={syllabusRef} className="scroll-mt-36 space-y-8 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-secondary p-6 rounded-3xl border border-border">
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 dark:bg-red-950/50 text-red-800 dark:text-red-300 mb-1">
@@ -254,7 +283,7 @@ export default function PathologySubject() {
               <p className="text-xs text-text-secondary">NCH-CBDC aligned competency mapped syllabus modules (HomUG-PM I.1 to I.12)</p>
             </div>
             <button
-              onClick={() => setActiveTab('curriculum')}
+              onClick={() => scrollToSection('curriculum')}
               className="px-3.5 py-1.5 bg-red-800 text-white text-xs font-bold rounded-xl shadow-sm self-start sm:self-auto flex items-center gap-1.5 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -321,8 +350,8 @@ export default function PathologySubject() {
       )}
 
       {/* VIEW: SYSTEMIC PATHOLOGY CHAPTERS */}
-      {activeTab === 'systemic' && (
-        <div className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-systemic" className="scroll-mt-36 space-y-8 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-bg-secondary p-6 rounded-3xl border border-border">
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-100 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 mb-1">
@@ -332,7 +361,7 @@ export default function PathologySubject() {
               <p className="text-xs text-text-secondary">Organ-system based pathology arranged according to 2nd BHMS NCH competencies (HomUG-PM II.1 to II.6)</p>
             </div>
             <button
-              onClick={() => setActiveTab('curriculum')}
+              onClick={() => scrollToSection('curriculum')}
               className="px-3.5 py-1.5 bg-rose-800 text-white text-xs font-bold rounded-xl shadow-sm self-start sm:self-auto flex items-center gap-1.5 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -399,8 +428,8 @@ export default function PathologySubject() {
       )}
 
       {/* VIEW: EXAM PREPARATION (LAQ, SAQ, MCQ, VIVA) */}
-      {activeTab === 'exam-prep' && (
-        <div className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-exam-prep" className="scroll-mt-36 space-y-8 animate-fadeIn">
           <div className="bg-bg-secondary p-6 rounded-3xl border border-border space-y-2">
             <h2 className="text-2xl font-serif font-bold text-text-primary">Pathology University Question Bank</h2>
             <p className="text-xs text-text-secondary">Structured model answers for Long-Answer (10M), Short-Answer (5M), and Oral Examination</p>
@@ -443,8 +472,8 @@ export default function PathologySubject() {
       )}
 
       {/* VIEW: STUDY TOOLS */}
-      {activeTab === 'tools' && (
-        <div className="space-y-8 animate-fadeIn">
+      {true && (
+        <div id="subject-section-tools" className="scroll-mt-36 space-y-8 animate-fadeIn">
           <div className="bg-bg-secondary p-6 rounded-3xl border border-border space-y-2">
             <h2 className="text-2xl font-serif font-bold text-text-primary">Pathology Study Tools & Quick Tables</h2>
             <p className="text-xs text-text-secondary">Essential textbook definitions and high-yield differentiating tables</p>
@@ -503,8 +532,8 @@ export default function PathologySubject() {
       )}
 
       {/* VIEW: MIASMATIC PATHOLOGY */}
-      {activeTab === 'miasmatic' && (
-        <div className="space-y-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-miasmatic" className="scroll-mt-36 space-y-6 animate-fadeIn">
           <div className="bg-bg-secondary border border-border rounded-3xl p-8 space-y-6">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-red-600 dark:text-red-400">
@@ -559,8 +588,8 @@ export default function PathologySubject() {
       )}
 
       {/* VIEW: LAB & HEMATOLOGY VALUES */}
-      {activeTab === 'lab' && (
-        <div className="bg-bg-secondary border border-border rounded-3xl p-8 space-y-6 animate-fadeIn">
+      {true && (
+        <div id="subject-section-lab" className="scroll-mt-36 bg-bg-secondary border border-border rounded-3xl p-8 space-y-6 animate-fadeIn">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-2xl font-serif font-bold text-text-primary">Clinical Hematology Reference Values</h2>

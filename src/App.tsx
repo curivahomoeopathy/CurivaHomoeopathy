@@ -266,7 +266,7 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      data-curiva-template={getCurivaPageTemplate(location.pathname)} className={`curiva-app-page w-full max-w-full min-h-[100dvh] flex flex-col overflow-x-clip transition-all duration-300 ${readerClasses}`}
+      className={`w-full max-w-full min-h-[100dvh] flex flex-col overflow-x-clip transition-all duration-300 ${readerClasses}`}
     >
       <div className="curiva-shell-container min-w-0 flex-grow">
         {children}

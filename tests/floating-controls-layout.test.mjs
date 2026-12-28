@@ -10,6 +10,7 @@ const quickActions = read('../src/components/FloatingQuickActions.tsx');
 const disclaimer = read('../src/components/MedicalDisclaimerModal.tsx');
 const materiaSearch = read('../src/components/MateriaMedicaSearch.tsx');
 const fmtNavigation = read('../src/components/FmtBottomNav.tsx');
+const app = read('../src/App.tsx');
 
 test('persistent floating controls use safe-area-aware position tokens', () => {
   assert.match(styles, /--curiva-floating-safe-bottom:\s*env\(safe-area-inset-bottom, 0px\)/);
@@ -23,6 +24,15 @@ test('persistent floating controls use safe-area-aware position tokens', () => {
   assert.match(styles, /right: max\(11rem, calc\(var\(--curiva-floating-safe-right\) \+ 10rem\)\)/);
 });
 
+test('desktop timer and quick actions remain on separate rails, with reader controls available on mobile', () => {
+  const desktopRules = styles.slice(styles.indexOf('@media (min-width: 1280px) {\n  :root {'));
+  assert.match(desktopRules, /--curiva-study-dock-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 1\.5rem\)/);
+  assert.match(desktopRules, /--curiva-quick-actions-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 6rem\)/);
+  assert.match(desktopRules, /--curiva-disclaimer-bottom:\s*calc\(var\(--curiva-floating-safe-bottom\) \+ 10rem\)/);
+  assert.match(quickActions, /curiva-quick-actions-position/);
+  assert.match(quickActions, /className="flex fixed z-40/);
+  assert.doesNotMatch(quickActions, /hidden xl:flex fixed/);
+  assert.match(styles, /@media \(max-width: 1279px\) \{\s*\.curiva-quick-actions-position \{\s*left: max\(0\.75rem, var\(--curiva-floating-safe-left\)\);\s*right: auto;/s);
 test('the educational-use notice is in normal document flow, not a floating rail', () => {
   assert.match(disclaimer, /<aside[\s\S]*role="region"/);
   assert.match(disclaimer, /curiva-layout-notice/);
@@ -53,4 +63,17 @@ test('expanded drawers and dialogs layer above their triggers', () => {
   assert.match(studyDock, /z-\[80\]/);
   assert.match(studyDock, /fixed inset-0 z-\[95\].*role="dialog"/);
   assert.match(studyDock, /fixed inset-0 z-\[110\]/);
+});
+
+
+test('the acknowledgement banner yields while the study controls panel is expanded', () => {
+  assert.match(studyDock, /dataset\.curivaStudyPanelOpen = 'true'/);
+  assert.match(studyDock, /delete document\.body\.dataset\.curivaStudyPanelOpen/);
+  assert.match(styles, /body\[data-curiva-study-panel-open="true"\] \.curiva-disclaimer-position\s*\{[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/s);
+});
+
+
+test('shared page wrapper clips horizontal overflow without trapping sticky subject navigation', () => {
+  assert.match(app, /overflow-x-clip/);
+  assert.doesNotMatch(app, /overflow-x-hidden transition-all duration-300/);
 });

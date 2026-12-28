@@ -431,6 +431,32 @@ export default function AnatomyTopicDetail() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Track the section currently being read so the pinned navigator stays useful.
+  useEffect(() => {
+    const sectionIds = ['overview', 'gross', 'clinical', 'viva', 'drawing'];
+    const sections = sectionIds
+      .map(id => document.getElementById(`anatomy-section-${id}`))
+      .filter((element): element is HTMLElement => element instanceof HTMLElement);
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => Math.abs(a.boundingClientRect.top - 120) - Math.abs(b.boundingClientRect.top - 120));
+      const activeId = visible[0]?.target.id.replace('anatomy-section-', '') as typeof activeTab;
+      if (activeId) setActiveTab(activeId);
+    }, { rootMargin: '-112px 0px -58% 0px', threshold: [0, 0.15, 0.35, 0.6] });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, [topicId]);
+
+  const scrollToSection = (sectionId: typeof activeTab) => {
+    const section = document.getElementById(`anatomy-section-${sectionId}`);
+    if (!section) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setActiveTab(sectionId);
+    section.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+
   if (!topicData || !topicId) {
     return (
       <div className="py-12 text-center max-w-xl mx-auto space-y-4">
@@ -464,6 +490,7 @@ export default function AnatomyTopicDetail() {
     { id: 'viva', label: 'Viva & Exam Practice', icon: FileText },
     { id: 'drawing', label: 'Illustration Blueprint', icon: PenTool },
   ] as const;
+  const showContinuousContent = true;
 
   return (
     <div className="relative pb-24" ref={detailContainerRef}>
@@ -569,6 +596,36 @@ export default function AnatomyTopicDetail() {
         </div>
       </section>
 
+      {/* Pinned topic selector and section navigator */}
+      <div className="sticky top-[68px] z-30 -mx-4 mb-8 border-y border-border/80 bg-bg-primary/95 px-4 py-3 shadow-sm backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 items-center gap-2 lg:w-[22rem] lg:shrink-0">
+            <label htmlFor="anatomy-topic-picker" className="shrink-0 text-[10px] font-black uppercase tracking-wider text-text-tertiary">Choose topic</label>
+            <select id="anatomy-topic-picker" value={topicId} onChange={(event) => navigate(`/anatomy/${event.target.value}`)} aria-label="Select an Anatomy topic" className="min-w-0 flex-1 rounded-xl border border-border bg-bg-secondary px-3 py-2 text-xs font-bold text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+              <optgroup label="Upper Limb & Thorax">
+                {ANATOMY_TOPICS.upperLimb.map(topic => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
+              </optgroup>
+              <optgroup label="Abdomen & Pelvis">
+                {ANATOMY_TOPICS.abdomen.map(topic => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
+              </optgroup>
+              <optgroup label="Lower Limb">
+                {ANATOMY_TOPICS.lowerLimb.map(topic => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
+              </optgroup>
+            </select>
+          </div>
+          <nav aria-label="Sections in this Anatomy topic" className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto pb-0.5">
+            {tabs.map((tab) => {
+              const IconComp = tab.icon;
+              const selected = activeTab === tab.id;
+              return (
+                <button key={tab.id} type="button" onClick={() => scrollToSection(tab.id)} aria-current={selected ? 'location' : undefined} className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[11px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${selected ? 'bg-primary text-white shadow-sm' : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'}`}>
+                  <IconComp className="h-3.5 w-3.5" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       {/* Tabs Navigation */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 p-1.5 bg-bg-secondary border border-border rounded-2xl mb-8">
         {tabs.map((t) => {
@@ -595,19 +652,12 @@ export default function AnatomyTopicDetail() {
         
         {/* Main Content Area */}
         <div className="lg:col-span-9 space-y-10">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-10"
-            >
+          <div className="space-y-12">
               
               {/* TAB 1: OVERVIEW & QUICK FACTS */}
-              {activeTab === 'overview' && (
-                <div className="space-y-8">
+              {showContinuousContent && (
+                <div id="anatomy-section-overview" className="space-y-8 scroll-mt-36">
+                  <h2 className="text-xl font-display font-bold text-text-primary sm:text-2xl">Overview & Quick Facts</h2>
                   {/* Curiva Key Definition */}
                   <div className="bg-bg-secondary border-4 border-double border-primary/40 rounded-[2rem] p-6 text-center space-y-3 relative">
                     <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-primary text-white text-[9px] font-black uppercase tracking-widest px-3.5 py-1 rounded-full shadow-sm">
@@ -687,8 +737,9 @@ export default function AnatomyTopicDetail() {
               )}
 
               {/* TAB 2: GROSS ANATOMY & STRUCTURE */}
-              {activeTab === 'gross' && (
-                <div className="space-y-8">
+              {showContinuousContent && (
+                <div id="anatomy-section-gross" className="space-y-8 scroll-mt-36">
+                  <h2 className="text-xl font-display font-bold text-text-primary sm:text-2xl">Gross Anatomy</h2>
                   {/* Detailed Gross Anatomy Content */}
                   <div className="bg-white dark:bg-zinc-950 border border-border rounded-[2rem] p-6 md:p-8 shadow-soft space-y-6">
                     <h3 className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
@@ -769,8 +820,9 @@ export default function AnatomyTopicDetail() {
               )}
 
               {/* TAB 3: APPLIED CLINICAL ANATOMY */}
-              {activeTab === 'clinical' && (
-                <div className="space-y-8">
+              {showContinuousContent && (
+                <div id="anatomy-section-clinical" className="space-y-8 scroll-mt-36">
+                  <h2 className="text-xl font-display font-bold text-text-primary sm:text-2xl">Applied Anatomy</h2>
                   {/* Applied Anatomy Details */}
                   <div className="bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/40 rounded-[2.5rem] p-6 md:p-8 space-y-4">
                     <div className="flex items-center gap-2">
@@ -891,8 +943,9 @@ export default function AnatomyTopicDetail() {
               )}
 
               {/* TAB 4: VIVAS & UNIVERSITY PYQS */}
-              {activeTab === 'viva' && (
-                <div className="space-y-8">
+              {showContinuousContent && (
+                <div id="anatomy-section-viva" className="space-y-8 scroll-mt-36">
+                  <h2 className="text-xl font-display font-bold text-text-primary sm:text-2xl">Viva & Exam Practice</h2>
                   {/* Mnemonics box */}
                   {topicData.mnemonics && topicData.mnemonics.length > 0 && (
                     <div className="bg-purple-500/[0.02] border border-purple-500/20 rounded-[2rem] p-6 space-y-4">
@@ -1020,8 +1073,9 @@ export default function AnatomyTopicDetail() {
               )}
 
               {/* TAB 5: ORIGINAL ILLUSTRATION BLUEPRINT */}
-              {activeTab === 'drawing' && (
-                <div className="space-y-8">
+              {showContinuousContent && (
+                <div id="anatomy-section-drawing" className="space-y-8 scroll-mt-36">
+                  <h2 className="text-xl font-display font-bold text-text-primary sm:text-2xl">Illustration Blueprint</h2>
                   {/* Diagram Concept Blueprint Card */}
                   <div className="bg-white dark:bg-zinc-950 border border-border rounded-[2.5rem] p-6 md:p-8 shadow-soft space-y-6">
                     <div className="space-y-1.5">
@@ -1108,13 +1162,12 @@ export default function AnatomyTopicDetail() {
                 </div>
               </div>
 
-            </motion.div>
-          </AnimatePresence>
+          </div>
 
           {/* Previous / Next Navigation */}
           <ContentNavigator 
-            prev={currentIndex > 0 ? { to: `/anatomy/topic/${ALL_TOPICS[currentIndex - 1].id}`, title: ALL_TOPICS[currentIndex - 1].title, label: 'Previous Topic' } : null}
-            next={currentIndex < ALL_TOPICS.length - 1 ? { to: `/anatomy/topic/${ALL_TOPICS[currentIndex + 1].id}`, title: ALL_TOPICS[currentIndex + 1].title, label: 'Next Topic' } : null}
+            prev={currentIndex > 0 ? { to: `/anatomy/${ALL_TOPICS[currentIndex - 1].id}`, title: ALL_TOPICS[currentIndex - 1].title, label: 'Previous Topic' } : null}
+            next={currentIndex < ALL_TOPICS.length - 1 ? { to: `/anatomy/${ALL_TOPICS[currentIndex + 1].id}`, title: ALL_TOPICS[currentIndex + 1].title, label: 'Next Topic' } : null}
           />
         </div>
 
@@ -1140,7 +1193,7 @@ export default function AnatomyTopicDetail() {
                 return (
                   <button
                     key={t.id}
-                    onClick={() => setActiveTab(t.id)}
+                    onClick={() => scrollToSection(t.id)}
                     className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-left transition-all cursor-pointer ${
                       isSelected 
                         ? "bg-primary/5 text-primary" 

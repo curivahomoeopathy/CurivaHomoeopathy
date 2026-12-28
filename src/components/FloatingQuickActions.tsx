@@ -129,7 +129,7 @@ export default function FloatingQuickActions() {
   const scrollToHeading = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       // On mobile, close drawer to show content
       if (window.innerWidth < 768) {
         setIsOpen(false);
@@ -148,6 +148,26 @@ export default function FloatingQuickActions() {
   return (
     <>
       {/* PERSISTENT FLOATING ACTIONS TRIGGERS */}
+      <div className="flex fixed z-40 max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2.5 curiva-quick-actions-position">
+        {/* Back To Top Button */}
+        <AnimatePresence>
+          {showScrollTop && (
+            <motion.button
+              initial={{ opacity: 0, y: 10, scale: 0.8 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.8 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+              className="p-3 bg-white dark:bg-gray-900 hover:bg-bg-secondary text-text-secondary dark:text-text-primary border border-border rounded-full shadow-lg cursor-pointer transition-all flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-primary/40"
+              title="Scroll back to top"
+              id="fab-scroll-top"
+            >
+              <ArrowUp className="w-4 h-4" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+
       <div data-print-hide="" className="hidden xl:flex fixed z-40 max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2.5 curiva-quick-actions-position">
         {/* Master Trigger Panel */}
         <motion.button
