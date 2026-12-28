@@ -36,17 +36,17 @@ export const ANATOMY_TOPICS = {
     { id: 'abdomen-overview', title: 'Abdomen Overview', region: 'General', competency: 'AN44.1', desc: 'Introduction to abdominal boundaries, 9 regions, and 4 quadrants of clinical importance.' },
     { id: 'abdominal-wall', title: 'Anterior Abdominal Wall', region: 'Regions', competency: 'AN44.2', desc: 'Layers, muscles, rectus sheath, and blood supply of the anterior abdominal wall.' },
     { id: 'inguinal-canal', title: 'Inguinal Canal & Groin', region: 'Regions', competency: 'AN44.3', desc: 'Detailed anatomy of the inguinal canal, Hesselbach\'s triangle, and hernia mechanisms.' },
-    { id: 'stomach', title: 'Stomach Anatomy', region: 'Viscera', competency: 'AN47.1', desc: 'Gross anatomy, blood supply, and clinical correlations of the stomach bed.' },
-    { id: 'liver', title: 'Liver & Biliary System', region: 'Viscera', competency: 'AN48.1', desc: 'Liver segments, gallbladder, and extrahepatic biliary apparatus (Calot\'s triangle).' },
-    { id: 'kidneys', title: 'Kidneys & Ureters', region: 'Viscera', competency: 'AN52.1', desc: 'Renal anatomy, relations, and ureteric constrictions at clinical sites.' }
+    { id: 'stomach', title: 'Stomach Anatomy', region: 'Viscera', competency: '', desc: 'Parts, relations, stomach bed, vessels, lymphatic drainage and applied anatomy.' },
+    { id: 'liver', title: 'Liver & Biliary System', region: 'Viscera', competency: '', desc: 'Surfaces, porta hepatis, liver segments, blood supply and biliary passages.' },
+    { id: 'kidneys', title: 'Kidneys & Ureters', region: 'Viscera', competency: '', desc: 'Position, coverings, relations, renal vessels, hilum and ureteric constrictions.' }
   ],
   lowerLimb: [
     { id: 'lower-limb-intro', title: 'Lower Limb Introduction', region: 'General', competency: 'AN10.1', desc: 'Overview of weight transmission and structural organization of the lower extremity.' },
     { id: 'femur', title: 'Femur (Thigh Bone)', region: 'Bones', competency: 'AN10.2', desc: 'Longest and strongest bone in the body; details of head, neck, and trochanters.' },
     { id: 'hip-joint', title: 'Hip Joint', region: 'Joints', competency: 'AN12.1', desc: 'Ball-and-socket synovial joint, stability mechanisms, and blood supply (AVN risks).' },
-    { id: 'femoral-triangle', title: 'Femoral Triangle', region: 'Regions', competency: 'AN11.1', desc: 'Boundaries and contents of the femoral triangle (NAVEL mnemonic).' },
+    { id: 'femoral-triangle', title: 'Femoral Triangle', region: 'Regions', competency: '', desc: 'Boundaries, floor, femoral sheath, NAVEL contents and femoral hernia.' },
     { id: 'knee-joint', title: 'Knee Joint', region: 'Joints', competency: 'AN14.1', desc: 'Complex hinge joint involving menisci, cruciate ligaments, and locking mechanisms.' },
-    { id: 'popliteal-fossa', title: 'Popliteal Fossa', region: 'Regions', competency: 'AN15.1', desc: 'Diamond-shaped space behind the knee containing popliteal vessels and nerves.' }
+    { id: 'popliteal-fossa', title: 'Popliteal Fossa', region: 'Regions', competency: '', desc: 'Boundaries, neurovascular contents and clinical relations behind the knee.' }
   ]
 };
 
@@ -138,9 +138,7 @@ export default function AnatomyLibrary() {
       const details = getAnatomyModule(t.id);
       return {
         ...t,
-        difficulty: details.difficulty,
-        importance: details.importance,
-        studyTime: details.studyTime,
+        ...(details ? { difficulty: details.difficulty, importance: details.importance, studyTime: details.studyTime } : { difficulty: 'Medium', importance: '⭐ Concept Based', studyTime: 'To be reviewed' }),
         importanceRaw: details.importance.replace('⭐ ', '')
       };
     });
@@ -173,8 +171,8 @@ export default function AnatomyLibrary() {
   return (
     <div className="space-y-10 py-6">
       <SEO 
-        title="1st BHMS Anatomy Library - NCH CBDC Syllabus" 
-        description="Comprehensive, student-friendly Anatomy Library for First BHMS. Visual plans, mnemonics, clinical pearls, and exam notes aligned with the NCH CBDC syllabus."
+        title="Human Anatomy | Curiva Homoeopathy" 
+        description="Structured human anatomy notes, regional topics, clinical correlations, diagrams and practical revision resources for BHMS students."
       />
 
       {/* Hero Section */}
@@ -185,21 +183,21 @@ export default function AnatomyLibrary() {
         <div className="max-w-3xl space-y-4 relative z-10">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-primary/20 text-blue-300 border border-primary/30">
             <GraduationCap className="w-4 h-4" />
-            First Professional BHMS Core Subject
+            First Professional BHMS · Anatomy
           </span>
           
           <h1 className="text-3xl md:text-5xl font-display font-bold tracking-tight text-white leading-tight">
-            Human Anatomy <span className="text-blue-400 font-serif italic">Knowledge Library</span>
+            Human Anatomy <span className="text-blue-400 font-serif italic">Learning Library</span>
           </h1>
           
           <p className="text-sm md:text-base text-slate-300 leading-relaxed max-w-2xl">
-            Welcome to the ultimate learning companion for First BHMS Anatomy! Designed strictly according to the latest <strong>National Commission for Homoeopathy (NCH) CBDC Syllabus</strong>. Master osteology, arthrology, myology, neuroanatomy, and clinical correlations in simple Indian English.
+            Build your understanding of human anatomy through structured notes, labelled diagrams, regional topics and clinical correlations. Begin with the topic you are studying, then use the revision and practical questions to check what you have understood.
           </p>
 
             <div className="flex flex-wrap gap-4 pt-2">
               <div className="flex items-center gap-2 text-xs text-slate-300 font-medium bg-white/5 px-4 py-2 rounded-xl border border-white/10">
                 <BookOpenCheck className="w-4 h-4 text-blue-400" />
-                {ALL_TOPICS.length} Core Curriculum Modules
+                {ALL_TOPICS.length} Topic Modules
               </div>
               <div className="flex items-center gap-2 text-xs text-slate-300 font-medium bg-white/5 px-4 py-2 rounded-xl border border-white/10">
                 <Layers className="w-4 h-4 text-purple-400" />
@@ -215,16 +213,16 @@ export default function AnatomyLibrary() {
           <div className="space-y-1.5 max-w-xl">
             <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
               <ListTodo className="w-5 h-5 text-primary" />
-              Syllabus Completion Tracker
+              Topic Progress
             </h3>
             <p className="text-xs text-text-secondary">
-              Track your preparation progress across all {ALL_TOPICS.length} mandatory competencies. Mark topics as completed as you study to reach 100% exam readiness!
+              Track the topics you have completed in this library. This progress indicator records your study activity; it is not a measure of examination readiness or practical competence.
             </p>
           </div>
 
           <div className="w-full md:w-64 space-y-2 text-right shrink-0">
             <div className="flex justify-between items-end">
-              <span className="text-xs font-mono font-bold text-text-secondary">Your Status:</span>
+              <span className="text-xs font-mono font-bold text-text-secondary">Topics completed:</span>
               <span className="text-2xl font-black font-display text-primary">{progressPercent}%</span>
             </div>
             <div className="w-full h-3.5 bg-bg-secondary rounded-full overflow-hidden border border-border/40 relative">
@@ -236,7 +234,7 @@ export default function AnatomyLibrary() {
               />
             </div>
             <p className="text-[10px] text-text-tertiary">
-              {completedTopics.length} of {ALL_TOPICS.length} competencies mastered
+              {completedTopics.length} of {ALL_TOPICS.length} topics marked complete
             </p>
           </div>
         </div>
@@ -263,9 +261,9 @@ export default function AnatomyLibrary() {
               <div className="space-y-0.5">
                 <h3 className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
                   <Filter className="w-3.5 h-3.5" />
-                  Syllabus Explorer Filter
+                  Find an Anatomy Topic
                 </h3>
-                <p className="text-[10px] text-text-tertiary">Surgically isolate your active competencies</p>
+                <p className="text-[10px] text-text-tertiary">Search and filter the topics you want to study</p>
               </div>
               {(searchQuery || selectedCategory !== 'All' || selectedDifficulty !== 'All' || selectedImportance !== 'All') && (
                 <button
@@ -423,16 +421,18 @@ export default function AnatomyLibrary() {
                             {isCompleted && (
                               <div className="absolute top-0 right-0 bg-green-500 text-white text-[9px] font-black uppercase px-3 py-1 rounded-bl-xl shadow-sm flex items-center gap-1 z-10">
                                 <CheckCircle2 className="w-3 h-3" />
-                                Mastered
+                                Complete
                               </div>
                             )}
 
                             <div className="space-y-3">
                               {/* Top Badges row */}
                               <div className="flex justify-between items-center pr-12">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/10 text-primary">
-                                  Comp {topic.competency}
-                                </span>
+                                {topic.competency && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/10 text-primary">
+                                    {topic.competency}
+                                  </span>
+                                )}
                                 
                                 <div className="flex gap-1">
                                   <span className="text-[9px] font-mono font-bold text-text-tertiary px-1.5 py-0.5 bg-bg-secondary border border-border/50 rounded uppercase">
@@ -485,7 +485,7 @@ export default function AnatomyLibrary() {
                                 }`}
                               >
                                 <CheckCircle2 className={`w-4 h-4 ${isCompleted ? "fill-green-600 text-green-600" : ""}`} />
-                                {isCompleted ? "Mastered" : "Mark Mastered"}
+                                {isCompleted ? "Mastered" : "Mark Complete"}
                               </button>
 
                               <Link
