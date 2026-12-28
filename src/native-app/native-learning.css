@@ -329,12 +329,12 @@
 .native-flashcard > strong { font-family: 'Manrope', system-ui, sans-serif; font-size: clamp(23px, 7vw, 33px); line-height: 1.18; letter-spacing: -.045em; font-weight: 800; margin-top: 18px; overflow-wrap: anywhere; }
 .native-flashcard-category { font-size: 8px; font-weight: 800; color: var(--na-green); letter-spacing: .1em; margin-top: 14px; }
 .native-flashcard-tap { margin-top: auto; padding-top: 27px; font-size: 10px; color: #6f8980; display: inline-flex; align-items: center; gap: 7px; }
-.native-flashcard-definition { font-size: 17px !important; line-height: 1.55 !important; font-weight: 700 !important; margin-top: 24px !important; }
+.native-flashcard > strong.native-flashcard-definition { font-size: 17px; line-height: 1.55; font-weight: 700; margin-top: 24px; }
 .native-flashcard > p { color: #58766b; font-size: 11px; line-height: 1.75; margin: 8px 0 0; }
 .native-flashcard-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 13px; }
 .native-flashcard-actions button { min-height: 48px; display: flex; justify-content: center; align-items: center; gap: 8px; border: 1px solid var(--na-line); border-radius: 15px; background: white; font-size: 10px; font-weight: 800; }
 .native-flashcard-again { color: #9a6759; }
-.native-flashcard-known { color: white; background: var(--na-green) !important; border-color: var(--na-green) !important; }
+.native-flashcard-actions button.native-flashcard-known { color: white; background: var(--na-green); border-color: var(--na-green); }
 .native-flashcard-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 11px; }
 .native-flashcard-footer button { display: flex; align-items: center; gap: 5px; border: 0; background: transparent; color: #7b9389; font-size: 9px; font-weight: 800; padding: 8px 2px; }
 .native-flashcard-footer button:disabled { opacity: .35; }
