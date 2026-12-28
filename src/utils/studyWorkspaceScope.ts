@@ -4,6 +4,13 @@ export type StudyWorkspacePartition =
   | 'doctor'
   | `role-${string}`;
 
+export type StudyWorkspaceProgressKey =
+  | 'curiva_physiology_progress'
+  | 'curiva_anatomy_progress'
+  | 'curiva_fmt_completed'
+  | 'curiva_fmt_bookmarks'
+  | 'curiva_study_progress_v1';
+
 const PATIENT_SUPPORT_ROLES = ['Guest', 'Public', 'General Public'];
 const BHMS_STUDENT_ROLES = [
   'BHMS Student',
@@ -17,6 +24,12 @@ const BHMS_STUDENT_ROLES = [
   '4th Year Student',
 ];
 const DOCTOR_ROLES = ['Internship Student', 'Intern', 'Practitioner', 'Doctor'];
+const PROGRESS_LIST_KEYS: readonly StudyWorkspaceProgressKey[] = [
+  'curiva_physiology_progress',
+  'curiva_anatomy_progress',
+  'curiva_fmt_completed',
+  'curiva_fmt_bookmarks',
+];
 
 export function getStudyWorkspacePartition(role: string): StudyWorkspacePartition {
   const normalized = role.trim();
@@ -35,18 +48,54 @@ export function studyWorkspaceStorageKey(key: string, partition: StudyWorkspaceP
   return `curiva-workspace:${partition}:${key}`;
 }
 
-/** Read workspace-local data, importing an old unscoped key only for BHMS Student. */
-export function readStudyWorkspaceValue(key: string, partition: StudyWorkspacePartition): string | null {
+/**
+ * Mastery storage accepts only catalogue IDs and a bounded numeric dashboard
+ * percentage. Arbitrary notes, case text and other free-form values are not
+ * valid workspace progress and must never be persisted through this helper.
+ */
+function normalizeProgressValue(key: StudyWorkspaceProgressKey, value: string): string | null {
+  if (key === 'curiva_study_progress_v1') {
+    const progress = Number(value);
+    return Number.isFinite(progress) && Number.isInteger(progress) && progress >= 0 && progress <= 100
+      ? String(progress)
+      : null;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed) || parsed.length > 1000) return null;
+    const safeIds = parsed.filter((item): item is string =>
+      typeof item === 'string'
+      && item.length > 0
+      && item.length <= 120
+      && /^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(item),
+    );
+    // Reject mixed or malformed arrays instead of silently saving arbitrary text.
+    if (safeIds.length !== parsed.length) return null;
+    return JSON.stringify([...new Set(safeIds)]);
+  } catch {
+    return null;
+  }
+}
+
+/** Read bounded catalogue progress, importing a valid legacy value only for BHMS Student. */
+export function readStudyWorkspaceValue(
+  key: StudyWorkspaceProgressKey,
+  partition: StudyWorkspacePartition,
+): string | null {
   try {
     const scopedKey = studyWorkspaceStorageKey(key, partition);
     const scopedValue = localStorage.getItem(scopedKey);
-    if (scopedValue !== null) return scopedValue;
+    if (scopedValue !== null) return normalizeProgressValue(key, scopedValue);
 
     if (partition === 'bhms-student') {
       const legacyValue = localStorage.getItem(key);
       if (legacyValue !== null) {
-        localStorage.setItem(scopedKey, legacyValue);
-        return legacyValue;
+        const normalized = normalizeProgressValue(key, legacyValue);
+        if (normalized !== null) {
+          localStorage.setItem(scopedKey, normalized);
+          return normalized;
+        }
       }
     }
   } catch {
@@ -56,12 +105,15 @@ export function readStudyWorkspaceValue(key: string, partition: StudyWorkspacePa
 }
 
 export function writeStudyWorkspaceValue(
-  key: string,
+  key: StudyWorkspaceProgressKey,
   partition: StudyWorkspacePartition,
   value: string,
 ): void {
+  const normalized = normalizeProgressValue(key, value);
+  if (normalized === null) return;
+
   try {
-    localStorage.setItem(studyWorkspaceStorageKey(key, partition), value);
+    localStorage.setItem(studyWorkspaceStorageKey(key, partition), normalized);
   } catch {
     // Study progress remains in memory when browser storage is unavailable.
   }
