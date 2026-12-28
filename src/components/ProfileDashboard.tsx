@@ -694,30 +694,41 @@ function ExamCountdownWidget() {
 function StudentNotesWidget() {
   const { currentRole } = useRole();
   const workspacePartition = getStudyWorkspacePartition(currentRole);
-  const [notes, setNotes] = useState(() => {
-    return readStudyWorkspaceValue('curiva_student_dashboard_notes_v1', workspacePartition) || 'Example: Lachesis is highly aggravated by sleep (sleeps into an aggravation) & cannot tolerate tight collars around the throat.';
-  });
+  const defaultNote = 'Example: Lachesis is highly aggravated by sleep (sleeps into an aggravation) & cannot tolerate tight collars around the throat.';
+  const [notes, setNotes] = useState(defaultNote);
 
+  // Free-text notes may contain personal or clinical information. Keep them
+  // transient; remove any legacy plaintext copies created by earlier versions.
   useEffect(() => {
-    setNotes(readStudyWorkspaceValue('curiva_student_dashboard_notes_v1', workspacePartition) || 'Example: Lachesis is highly aggravated by sleep (sleeps into an aggravation) & cannot tolerate tight collars around the throat.');
+    setNotes(defaultNote);
+    try {
+      const noteKey = 'curiva_student_dashboard_notes_v1';
+      for (const key of Object.keys(localStorage)) {
+        if (key === noteKey || key.endsWith(`:${noteKey}`)) {
+          localStorage.removeItem(key);
+        }
+      }
+    } catch {
+      // The note remains usable in memory when browser storage is disabled.
+    }
   }, [workspacePartition]);
 
-  const handleSave = (val: string) => {
-    setNotes(val);
-    writeStudyWorkspaceValue('curiva_student_dashboard_notes_v1', workspacePartition, val);
-  };
+  const handleSave = (value: string) => setNotes(value);
 
   return (
     <div className="space-y-3">
+      <p className="text-[10px] leading-relaxed text-text-tertiary">
+        Temporary notes stay in this open dashboard view only. Do not enter patient identifiers, case records, or other sensitive personal information.
+      </p>
       <textarea
         value={notes}
-        onChange={(e) => handleSave(e.target.value)}
+        onChange={(event) => handleSave(event.target.value)}
         className="w-full h-24 text-xs p-3 bg-bg-secondary rounded-xl border border-border focus:outline-none focus:border-primary text-text-primary leading-relaxed font-sans"
-        placeholder="Type clinical tips or study reminders here..."
+        placeholder="Type a temporary study reminder..."
       />
       <div className="flex items-center justify-between text-[10px] text-text-tertiary">
-        <span>Saves automatically.</span>
-        <button onClick={() => handleSave('')} className="hover:text-red-500 font-bold">
+        <span>Not saved to this device or cloud.</span>
+        <button type="button" onClick={() => handleSave('')} className="hover:text-red-500 font-bold">
           Clear Notes
         </button>
       </div>
