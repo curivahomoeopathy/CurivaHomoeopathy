@@ -223,6 +223,7 @@
   }
 }
 
+@layer components {
 @media (max-width: 639px) {
   @layer components {
     .curiva-flashcard-inner {
@@ -247,6 +248,7 @@
   }
 }
 
+@layer components {
 @media (prefers-reduced-motion: reduce) {
   .curiva-flashcard-inner,
   .curiva-flashcard-inner[data-flipped="true"] {
@@ -268,7 +270,9 @@
     opacity: 1;
   }
 }
+}
 
+@layer base {
 /* Printing is a separate presentation: keep the article body, suppress controls. */
 @media print {
   [data-print-hide],
@@ -316,6 +320,7 @@
     page-break-inside: avoid;
   }
 }
+}
 
 @media (max-width: 639px) {
   /* 320px reflow: labels may wrap; controls grow vertically instead of clipping. */
@@ -332,7 +337,9 @@
     outline-offset: 3px;
   }
 }
+}
 
+@layer components {
 @media (min-width: 640px) {
   .curiva-scroll-to-top {
     inset-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
@@ -345,7 +352,11 @@
     padding-block-end: 2rem;
   }
 }
+}
 
+@layer components {
+
+}
 
 /* Safe-area sizing wins over utility height/padding classes on the mobile dock. */
 @media (max-width: 767px) {
