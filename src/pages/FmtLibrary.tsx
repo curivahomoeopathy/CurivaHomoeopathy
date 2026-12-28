@@ -7,7 +7,7 @@ import {
   ChevronRight, Activity, Zap, Brain, CheckSquare, RefreshCw, HeartPulse
 } from 'lucide-react';
 import SEO from '../components/SEO';
-import Breadcrumbs from '../components/Breadcrumbs';
+
 import { FMT_DETAILED_CHAPTERS, FMTChapterDetail } from '../data/fmtDetailedChapters';
 import { searchFMTTopics } from '../utils/fmtSearch';
 
@@ -92,7 +92,7 @@ export default function FmtLibrary() {
 
       <div className="max-w-5xl mx-auto px-4 pt-10 sm:px-6 lg:px-8 space-y-12">
         <div className="space-y-6">
-          <Breadcrumbs />
+          
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
               <h1 className="text-3xl md:text-5xl font-display font-black text-text-primary tracking-tight">
