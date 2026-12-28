@@ -5,6 +5,7 @@ import {
   getStudyWorkspacePartition,
   isCloudStudyWorkspace,
   studyWorkspaceStorageKey,
+  normalizeStudyWorkspaceProgressValue,
 } from '../src/utils/studyWorkspaceScope';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -86,4 +87,23 @@ test('Anatomy, Physiology, FMT and profile dashboard mastery use the active work
   assert.doesNotMatch(notesWidget, /readStudyWorkspaceValue|writeStudyWorkspaceValue|localStorage\.setItem/);
   assert.match(notesWidget, /Temporary notes stay in this open dashboard view only/);
   assert.match(notesWidget, /localStorage\.removeItem/);
+});
+
+
+test('workspace storage accepts only bounded catalogue IDs or numeric mastery percentages', () => {
+  assert.equal(
+    normalizeStudyWorkspaceProgressValue('curiva_anatomy_progress', JSON.stringify(['wrist-joint', 'radius-01'])),
+    JSON.stringify(['wrist-joint', 'radius-01']),
+  );
+  assert.equal(
+    normalizeStudyWorkspaceProgressValue('curiva_anatomy_progress', JSON.stringify(['wrist-joint', 'wrist-joint'])),
+    JSON.stringify(['wrist-joint']),
+  );
+  assert.equal(normalizeStudyWorkspaceProgressValue('curiva_anatomy_progress', JSON.stringify(['Patient case: John Doe'])), null);
+  assert.equal(normalizeStudyWorkspaceProgressValue('curiva_anatomy_progress', JSON.stringify(['john@example.com'])), null);
+  assert.equal(normalizeStudyWorkspaceProgressValue('curiva_anatomy_progress', JSON.stringify(['9876543210'])), null);
+  assert.equal(normalizeStudyWorkspaceProgressValue('curiva_anatomy_progress', '"free text note"'), null);
+  assert.equal(normalizeStudyWorkspaceProgressValue('curiva_study_progress_v1', '75'), '75');
+  assert.equal(normalizeStudyWorkspaceProgressValue('curiva_study_progress_v1', '101'), null);
+  assert.equal(normalizeStudyWorkspaceProgressValue('curiva_study_progress_v1', 'patient detail'), null);
 });
