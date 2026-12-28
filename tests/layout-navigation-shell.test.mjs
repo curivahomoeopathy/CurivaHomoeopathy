@@ -16,6 +16,8 @@ test('all routes share exactly one application header, breadcrumb, and footer sh
   assert.equal([...app.matchAll(/<Footer \/>/g)].length, 1);
   assert.match(app, /overflow-x-clip/);
   assert.match(app, /curiva-shell-container/);
+  assert.match(read('../src/index.css'), /overflow-x-clip w-full/);
+  assert.doesNotMatch(read('../src/index.css'), /overflow-x-hidden w-full/);
 });
 
 test('desktop and mobile navigation use one config and closed-by-default disclosure panels', () => {
@@ -29,6 +31,9 @@ test('desktop and mobile navigation use one config and closed-by-default disclos
   assert.match(header, /aria-controls=\{panelId\}/);
   assert.match(header, /aria-controls=\{`curiva-mobile-panel-/);
   assert.match(header, /hidden=\{!expanded\}/);
+  assert.match(header, /id="curiva-mobile-navigation"/);
+  assert.match(header, /hidden=\{!mobileOpen\}/);
+  assert.doesNotMatch(header, /\{mobileOpen && \(/);
   assert.doesNotMatch(header, /onMouseEnter=|onMouseLeave=/);
 });
 
@@ -74,6 +79,20 @@ test('shell layout tokens preserve container rhythm, sticky offsets and a define
   assert.match(styles, /\.curiva-desktop-nav-panel[\s\S]*max-height:/);
 });
 
+test('sticky topic and clinical navigation clears the shared header and collapses on mobile', () => {
+  const condition = read('../src/pages/ConditionDetail.tsx');
+  const anatomy = read('../src/pages/AnatomyTopicDetail.tsx');
+  const diseasePage = read('../src/pages/DiseasePage.tsx');
+  const diseaseToc = read('../src/components/disease-page/DiseaseTOC.tsx');
+  assert.match(condition, /curiva-sticky-panel/);
+  assert.match(condition, /<details className="mb-8[\s\S]*lg:hidden/);
+  assert.match(anatomy, /curiva-sticky-panel/);
+  assert.match(diseasePage, /<DiseaseTOC mobileOnly \/>/);
+  assert.match(diseasePage, /<DiseaseTOC desktopOnly \/>/);
+  assert.match(diseaseToc, /<details className="mb-6[\s\S]*lg:hidden/);
+  assert.match(styles, /top: calc\(var\(--curiva-header-height\) \+ 1\.5rem\)/);
+  assert.match(styles, /@media \(max-width: 1023px\)[\s\S]*\.curiva-sticky-panel[\s\S]*position: static/s);
+});
 test('metadata labels, badges and values have wrapping behaviour on narrow layouts', () => {
   const glance = read('../src/components/disease-page/AtAGlance.tsx');
   const dna = read('../src/components/KnowledgeDNA.tsx');
