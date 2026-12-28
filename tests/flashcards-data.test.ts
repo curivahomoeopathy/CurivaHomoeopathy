@@ -45,7 +45,9 @@ test('custom Study Toolkit flashcards use the same normalized metadata fields', 
   assert.match(source, /syllabusCode:/);
   assert.match(source, /difficulty,/);
   assert.match(source, /reviewDueAt: reviewMetadata\.dueAt/);
-  assert.match(source, /difficulty: 'unrated'/);
+  assert.match(source, /const difficulty: StudyFlashcardDifficulty = 'unrated'/);
+  assert.match(source, /remedyOrTopic: boundedString\(card\.remedyOrTopic/);
+  assert.match(source, /reviewDueAt: schedule\.dueAt/);
   assert.match(source, /reviewDueAt: schedule\.dueAt/);
   assert.match(source, /reviewDueAt: schedule\.dueAt, difficulty/);
 });
