@@ -36,7 +36,8 @@
     "test:curriculum-lessons": "tsx --test tests/curriculum-lesson-pilot.test.ts",
     "test:curriculum": "tsx --test tests/curriculum-*.test.ts tests/lesson-*.test.ts tests/subject-*.test.ts",
     "test:curriculum-teaching": "tsx --test tests/subject-teaching-approach.test.ts",
-    "test:curriculum-visuals": "tsx --test tests/lesson-visuals.test.ts"
+    "test:curriculum-visuals": "tsx --test tests/lesson-visuals.test.ts",
+    "test:curriculum-practice": "tsx --test tests/lesson-practice.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
