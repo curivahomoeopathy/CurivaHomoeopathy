@@ -1,13 +1,13 @@
 import React from "react";
 import { ExternalLink, ShieldCheck } from "lucide-react";
-import { getCurriculumCoverageSummary } from "../../data/curriculum/subjectRegistry";
+import { getNchYearListingSummary } from "../../data/curriculum/nchYearSubjectListings";
 
 /**
  * Year-level navigation to official NCH CBDC landing pages.
  * This panel intentionally distinguishes a subject listing from competency-level verification.
  */
 export default function CurriculumYearSourcePanel() {
-  const years = getCurriculumCoverageSummary();
+  const years = getNchYearListingSummary();
 
   return (
     <section
@@ -24,13 +24,13 @@ export default function CurriculumYearSourcePanel() {
           </h2>
           <p className="mt-1 max-w-3xl text-xs leading-5 text-text-secondary">
             Use these NCH pages to check the professional-year subject listings. Curiva's current registry is a navigation index;
-            a lesson is labelled competency-mapped only after its exact competency is checked against the applicable approved curriculum document.
+            The panel also shows which NCH entries do not yet have a matching Curiva catalogue record. A lesson is labelled competency-mapped only after its exact competency is checked against the applicable approved curriculum document.
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {years.map(({ year, subjectCount, source }) => (
+        {years.map(({ year, officialEntryCount, curivaMappedCount, unmappedSubjectCount, reviewRequiredCount, source }) => (
           <a
             key={year}
             href={source.url}
@@ -41,10 +41,13 @@ export default function CurriculumYearSourcePanel() {
           >
             <span className="block text-xs font-bold text-text-primary">{year}</span>
             <span className="mt-1 block text-[11px] text-text-tertiary">
-              {subjectCount} Curiva catalogue entries
+              {officialEntryCount} NCH entries · {curivaMappedCount} linked
             </span>
             <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
               NCH source <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </span>
+            <span className="mt-1 block text-[10px] text-text-tertiary">
+              {unmappedSubjectCount} subjects not yet linked{reviewRequiredCount > 0 ? ` · ${reviewRequiredCount} year-placement review` : ""}
             </span>
           </a>
         ))}
