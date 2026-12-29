@@ -11,6 +11,16 @@ This runbook records the intended merge order for the curriculum and teaching-la
 
 Merge and validate these in order. Each later PR is based on the preceding PR branch, so later PRs should not be merged ahead of their parent.
 
+### How to merge the stack safely
+
+1. Merge PR #131 into `main` only after its checks and preview are approved.
+2. Change PR #132's base branch from `curriculum/131-anatomy-physiology-pilot` to `main`. Confirm GitHub now shows only the #132 stage diff.
+3. Merge PR #132 after checks pass, then retarget PR #133 to `main`.
+4. Repeat this parent-merge, child-retarget, diff-check and merge sequence through PR #137.
+5. If a child PR shows earlier parent-stage files after retargeting, do not merge it; rebase the child branch onto the updated `main` and verify that its diff contains only its own milestone.
+
+Do not merge a child PR into a parent feature branch as a substitute for merging it into `main`.
+
 1. PR #131 — Anatomy and Physiology lesson-frame pilot; restores registry-test script.
 2. PR #132 — subject-specific teaching approach panels.
 3. PR #133 — accessible visual-learning components.
