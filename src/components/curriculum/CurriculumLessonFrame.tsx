@@ -9,6 +9,7 @@ export interface CurriculumLessonFrameProps {
   subjectId: string;
   topicTitle: string;
   summary?: ReactNode;
+  showHeader?: boolean;
   learningOutcomes?: string[];
   prerequisites?: string[];
   integrations?: string[];
@@ -60,6 +61,7 @@ export default function CurriculumLessonFrame({
   subjectId,
   topicTitle,
   summary,
+  showHeader = true,
   learningOutcomes = [],
   prerequisites = [],
   integrations = [],
@@ -71,8 +73,8 @@ export default function CurriculumLessonFrame({
   const profile = getTeachingTemplateProfile(subjectId);
 
   return (
-    <article className="mx-auto w-full max-w-5xl space-y-7">
-      <header className="space-y-3">
+    <article className="mx-auto w-full max-w-none space-y-7">
+      {showHeader && <header className="space-y-3">
         {subject && (
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-text-tertiary">
             <span>{subject.professionalYear}</span>
@@ -84,7 +86,7 @@ export default function CurriculumLessonFrame({
         )}
         <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{topicTitle}</h1>
         {summary && <div className="max-w-4xl text-sm leading-7 text-text-secondary">{summary}</div>}
-      </header>
+      </header>}
 
       <CurriculumSourceNotice subjectId={subjectId} compact />
 
