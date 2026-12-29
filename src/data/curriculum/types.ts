@@ -108,3 +108,15 @@ export interface LessonConnection {
   kind: LessonConnectionKind;
   rationale: string;
 }
+
+export type LessonReviewStatus = "not-recorded" | "draft" | "faculty-reviewed" | "evidence-reviewed";
+
+export interface LessonProvenance {
+  status: LessonReviewStatus;
+  curriculumVersion?: string;
+  sourceVersion?: string;
+  lastReviewedOn?: string;
+  reviewerRole?: string;
+  sourceCheckedOn?: string;
+  note?: string;
+}
