@@ -1,11 +1,10 @@
 name: Build Curiva Android test APK
 
-# Run on every PR to main so this job can be a reliable required status check.
+# Run on every curriculum PR so stacked review branches receive the Android build check.
 
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
