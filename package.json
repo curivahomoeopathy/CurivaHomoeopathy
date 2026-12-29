@@ -34,7 +34,7 @@
     "test:anatomy": "tsx --test tests/anatomy-module-integrity.test.ts tests/curiva-diagram-atlas.test.ts"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.0",
+    "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^8.6.2",
     "@tailwindcss/vite": "^4.1.14",
     "@types/d3": "^7.4.3",
