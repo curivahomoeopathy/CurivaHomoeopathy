@@ -31,7 +31,8 @@
     "test:auth": "tsx --test tests/auth-error-message.test.ts",
     "test:organon-curriculum": "tsx --test tests/organon-curriculum.test.ts",
     "test:ai-free": "node --test tests/ai-free-architecture.test.mjs",
-    "test:anatomy": "tsx --test tests/anatomy-module-integrity.test.ts"
+    "test:anatomy": "tsx --test tests/anatomy-module-integrity.test.ts",
+    "test:curriculum-registry": "tsx --test tests/curriculum-registry.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
