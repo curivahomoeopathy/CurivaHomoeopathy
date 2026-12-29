@@ -80,6 +80,7 @@ export function getNchYearListingSummary() {
       officialEntryCount: entries.length,
       curivaMappedCount: curivaMappedEntries.length,
       notInCurivaCatalogue: entries.filter((entry) => !entry.curivaSubjectId),
+      unmappedSubjectCount: entries.filter((entry) => entry.entryType === "subject" && !entry.curivaSubjectId).length,
       reviewRequiredCount: entries.filter((entry) => entry.placementReviewRequired).length
     };
   });
