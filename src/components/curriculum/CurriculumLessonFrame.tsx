@@ -1,6 +1,7 @@
 import React, { type ReactNode } from "react";
 import { BookOpenCheck, Link2, ListChecks, Network, Sparkles } from "lucide-react";
 import CurriculumSourceNotice from "./CurriculumSourceNotice";
+import SubjectTeachingApproach from "./SubjectTeachingApproach";
 import { getCurriculumSubject } from "../../data/curriculum/subjectRegistry";
 import { getTeachingTemplateProfile } from "../../data/curriculum/subjectTeachingProfiles";
 import type { LessonReference } from "../../data/curriculum/types";
@@ -89,6 +90,7 @@ export default function CurriculumLessonFrame({
       </header>}
 
       <CurriculumSourceNotice subjectId={subjectId} compact />
+      <SubjectTeachingApproach subjectId={subjectId} />
 
       <LessonLearningOutcomes items={learningOutcomes} />
 
