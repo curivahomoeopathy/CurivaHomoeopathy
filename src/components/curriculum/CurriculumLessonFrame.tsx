@@ -2,9 +2,10 @@ import React, { type ReactNode } from "react";
 import { BookOpenCheck, Link2, ListChecks, Network, Sparkles } from "lucide-react";
 import CurriculumSourceNotice from "./CurriculumSourceNotice";
 import SubjectTeachingApproach from "./SubjectTeachingApproach";
+import LessonVisualGallery from "./LessonVisualGallery";
 import { getCurriculumSubject } from "../../data/curriculum/subjectRegistry";
 import { getTeachingTemplateProfile } from "../../data/curriculum/subjectTeachingProfiles";
-import type { LessonReference } from "../../data/curriculum/types";
+import type { LessonReference, LessonVisualItem } from "../../data/curriculum/types";
 
 export interface CurriculumLessonFrameProps {
   subjectId: string;
@@ -16,6 +17,7 @@ export interface CurriculumLessonFrameProps {
   integrations?: string[];
   takeaways?: string[];
   references?: LessonReference[];
+  visuals?: LessonVisualItem[];
   children: ReactNode;
 }
 
@@ -68,6 +70,7 @@ export default function CurriculumLessonFrame({
   integrations = [],
   takeaways = [],
   references = [],
+  visuals = [],
   children
 }: CurriculumLessonFrameProps) {
   const subject = getCurriculumSubject(subjectId);
@@ -102,6 +105,8 @@ export default function CurriculumLessonFrame({
           </ul>
         </section>
       )}
+
+      <LessonVisualGallery items={visuals} />
 
       <div className="space-y-8">{children}</div>
 
