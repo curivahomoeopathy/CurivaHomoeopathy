@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
+import CurivaDiagramAtlas from '../components/CurivaDiagramAtlas';
 import { getAnatomyModule } from '../data/anatomyModulesData';
 import { ANATOMY_TOPICS, ALL_TOPICS } from './AnatomyLibrary';
 import KnowledgeDNA from '../components/KnowledgeDNA';
@@ -1073,77 +1074,14 @@ export default function AnatomyTopicDetail() {
                 </div>
               )}
 
-              {/* TAB 5: ORIGINAL ILLUSTRATION BLUEPRINT */}
+              {/* CURIVA ORIGINAL VECTOR ILLUSTRATION ATLAS */}
               {showContinuousContent && (
-                <div id="anatomy-section-drawing" className="space-y-8 scroll-mt-36">
-                  <h2 className="text-xl font-display font-bold text-text-primary sm:text-2xl">Illustration Blueprint</h2>
-                  {/* Diagram Concept Blueprint Card */}
-                  <div className="bg-white dark:bg-zinc-950 border border-border rounded-[2.5rem] p-6 md:p-8 shadow-soft space-y-6">
-                    <div className="space-y-1.5">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-purple-500/10 text-purple-600 border border-purple-500/20">
-                        <PenTool className="w-3.5 h-3.5" />
-                        Curiva Original Sketchpad Blueprint
-                      </span>
-                      <h3 className="text-lg font-bold text-text-primary">
-                        How to Draw a 2-Minute Exam-Friendly Diagram
-                      </h3>
-                      <p className="text-xs text-text-secondary">
-                        Indian anatomy examiners prioritize neat schematics. Use this step-by-step layer system to draft the exact illustration needed in your answer booklets under pressure.
-                      </p>
-                    </div>
-
-                    {topicData.visualPlans && topicData.visualPlans.length > 0 ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2 items-center">
-                        <div className="space-y-4">
-                          <div className="space-y-1 p-4 bg-purple-500/[0.02] border border-purple-500/10 rounded-2xl">
-                            <h4 className="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                              Proposed Diagram Title:
-                            </h4>
-                            <p className="text-sm font-bold text-text-primary">{topicData.visualPlans[0].title}</p>
-                            <p className="text-xs text-text-secondary pt-1">{topicData.visualPlans[0].description}</p>
-                          </div>
-
-                          {/* Layer outline guide */}
-                          <div className="space-y-2">
-                            <span className="text-[10px] font-bold text-text-secondary uppercase">Drawing Instructions:</span>
-                            <div className="space-y-3">
-                              <div className="flex items-start gap-2 text-xs text-text-secondary leading-relaxed">
-                                <span className="w-5 h-5 rounded-md bg-blue-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                                <span><strong>Pencil Sketch:</strong> Map the general bones or boundary margins first. Keep it light so you can trace cleanly.</span>
-                              </div>
-                              <div className="flex items-start gap-2 text-xs text-text-secondary leading-relaxed">
-                                <span className="w-5 h-5 rounded-md bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                                <span><strong>Red / Muscular Layer:</strong> Mark the origins of muscles in bright red, insertions in blue, and arteries with wavy red lines.</span>
-                              </div>
-                              <div className="flex items-start gap-2 text-xs text-text-secondary leading-relaxed">
-                                <span className="w-5 h-5 rounded-md bg-yellow-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-                                <span><strong>Yellow / Neural Layer:</strong> Sketch related nerves as dashed yellow or purple lines wrapping around landmarks (e.g. spiral groove).</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Visual Mock-up Box */}
-                        <div className="bg-bg-secondary border border-border/80 rounded-3xl p-6 text-center space-y-4 flex flex-col justify-center items-center aspect-[4/3] border-dashed relative">
-                          <PenTool className="w-12 h-12 text-text-tertiary" />
-                          <div className="space-y-1">
-                            <p className="text-xs font-bold text-text-primary">Curiva Examination Concept Drawing</p>
-                            <p className="text-[11px] text-text-secondary max-w-xs mx-auto">
-                              Trace the draft outlines of <em>"{topicData.visualPlans[0].title}"</em> with proper anatomical colors. Always label from one side using ruled lines.
-                            </p>
-                          </div>
-                          <span className="text-[9px] font-mono font-bold bg-bg-primary text-text-tertiary px-3 py-1 rounded-full border border-border border-double">
-                            Recommended Exam Schematic
-                          </span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="py-12 text-center text-text-tertiary">
-                        <PenTool className="w-8 h-8 mx-auto mb-2 text-text-tertiary" />
-                        <p className="text-xs">Visual blueprint detail is in progress for this minor topic.</p>
-                      </div>
-                    )}
-                  </div>
+                <div id="anatomy-section-drawing" className="scroll-mt-36">
+                  <CurivaDiagramAtlas
+                    subject="anatomy"
+                    topicId={topicId || ''}
+                    topicTitle={topicData.title}
+                  />
                 </div>
               )}
 
