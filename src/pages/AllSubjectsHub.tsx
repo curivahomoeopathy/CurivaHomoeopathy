@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import SubjectStudyTools from '../components/SubjectStudyTools';
+import CurriculumYearSourcePanel from '../components/curriculum/CurriculumYearSourcePanel';
 
 import { allBhmsSubjects } from '../data/bhmsSubjects';
 export { allBhmsSubjects };
@@ -113,6 +114,8 @@ export default function AllSubjectsHub() {
           </div>
         </div>
       </div>
+
+      <CurriculumYearSourcePanel />
 
       {/* Quick Navigation Cards to Dedicated Study Suites */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">

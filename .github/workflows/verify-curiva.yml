@@ -103,6 +103,9 @@ jobs:
       - name: Verify Anatomy module registry and dedicated topic content
         run: npm run test:anatomy
 
+      - name: Verify CBDC subject registry and teaching profiles
+        run: npm run test:curriculum-registry
+
       - name: Typecheck
         run: npm run lint
 
