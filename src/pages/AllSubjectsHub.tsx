@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { 
   GraduationCap, 
@@ -65,7 +65,38 @@ export default function AllSubjectsHub() {
 
   const [selectedCategory, setSelectedCategory] = useState<'All' | 'Pre-Clinical' | 'Para-Clinical' | 'Clinical' | 'Homoeopathic Core'>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [expandedSubjectId, setExpandedSubjectId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleSearchShortcut = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isEditing = Boolean(
+        target &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+      );
+
+      if (
+        event.key === '/' &&
+        !isEditing &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
+
+      if (event.key === 'Escape' && document.activeElement === searchInputRef.current) {
+        setSearchQuery('');
+        searchInputRef.current?.blur();
+      }
+    };
+
+    window.addEventListener('keydown', handleSearchShortcut);
+    return () => window.removeEventListener('keydown', handleSearchShortcut);
+  }, []);
 
   const filteredSubjects = useMemo(() => {
     return allBhmsSubjects.filter(sub => {
@@ -198,7 +229,10 @@ export default function AllSubjectsHub() {
         <div className="relative">
           <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary" />
           <input
+            ref={searchInputRef}
             type="text"
+            aria-label="Search BHMS subjects, chapters and topics"
+            aria-keyshortcuts="/"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search subjects, chapters, topics (e.g., 'Cell Injury', 'Brachial Plexus', 'Aphorism 153', 'Inguinal Hernia')..."
