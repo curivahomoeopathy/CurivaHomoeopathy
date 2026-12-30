@@ -154,6 +154,19 @@ This addendum records the live state observed after PR #83 merged. It supersedes
 - The masked value cannot be compared with the Firebase Console's registered reCAPTCHA Enterprise site key. Therefore App Check key equality, Firebase registration and enforcement remain unverified. A public reCAPTCHA site key is not a server secret: after verifying the exact key with Firebase, recreate/configure this variable as non-secret, Production context, Builds scope only. The Netlify connector cannot change the secret flag or scopes on an existing variable; its upsert operation changes the value only. Do not delete/recreate it without the verified plaintext value and an approved maintenance window.
 - No Firebase Console registration or enforcement state was available through the connected services. Do not enable enforcement until the exact provider/key match is verified and valid traffic has been monitored.
 
+## Dependency security gate change — 31 December 2026
+
+The existing `verify-curiva.yml` workflow reports full-tree and production-only `npm audit` results. Before PR #140, those report steps used `|| true` and did not enforce a severity threshold, so a high/critical finding could be visible in logs without blocking the workflow.
+
+Draft PR #140 adds `scripts/npm-audit-policy.mjs` and automated unit tests. It proposes the following merge gate for both the complete locked dependency tree and the production-only dependency tree:
+
+- **Block:** any high or critical vulnerability finding.
+- **Report but do not automatically block:** informational, low and moderate findings.
+- **Fail closed:** malformed/missing audit metadata or an npm audit provider/command error.
+- Keep each advisory's package, range, severity and fix metadata in the CI logs so remediation can be planned.
+
+This gate is not active in production or on `main` until PR #140 is reviewed, merged and its main-branch verification workflow passes. The temporary Firestore emulator test-tool dependency audit remains a separate CI-only toolchain check and should continue to be monitored.
+
 ### Release gate and owner actions
 
 - Keep production publication on hold until the current main commit has a reviewed production-context build, the App Check key is verified and correctly scoped, required server-only credentials are provisioned where the relevant features are intentionally enabled, and sandbox/negative-path smoke tests pass.
