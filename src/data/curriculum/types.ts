@@ -81,3 +81,22 @@ export interface LessonVisualItem {
   steps?: LessonVisualStep[];
   columns?: LessonVisualColumn[];
 }
+
+export type LessonPracticeKind =
+  | "mcq"
+  | "short-answer"
+  | "long-answer"
+  | "viva"
+  | "diagram-labelling"
+  | "ospe-style"
+  | "case-discussion";
+
+export interface LessonPracticeItem {
+  id: string;
+  kind: LessonPracticeKind;
+  prompt: string;
+  choices?: string[];
+  suggestedAnswer?: string;
+  explanation?: string;
+  examinerGuidance?: string;
+}

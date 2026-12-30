@@ -3,9 +3,10 @@ import { BookOpenCheck, Link2, ListChecks, Network, Sparkles } from "lucide-reac
 import CurriculumSourceNotice from "./CurriculumSourceNotice";
 import SubjectTeachingApproach from "./SubjectTeachingApproach";
 import LessonVisualGallery from "./LessonVisualGallery";
+import LessonPracticePanel from "./LessonPracticePanel";
 import { getCurriculumSubject } from "../../data/curriculum/subjectRegistry";
 import { getTeachingTemplateProfile } from "../../data/curriculum/subjectTeachingProfiles";
-import type { LessonReference, LessonVisualItem } from "../../data/curriculum/types";
+import type { LessonPracticeItem, LessonReference, LessonVisualItem } from "../../data/curriculum/types";
 
 export interface CurriculumLessonFrameProps {
   subjectId: string;
@@ -18,6 +19,7 @@ export interface CurriculumLessonFrameProps {
   takeaways?: string[];
   references?: LessonReference[];
   visuals?: LessonVisualItem[];
+  practiceItems?: LessonPracticeItem[];
   children: ReactNode;
 }
 
@@ -71,6 +73,7 @@ export default function CurriculumLessonFrame({
   takeaways = [],
   references = [],
   visuals = [],
+  practiceItems = [],
   children
 }: CurriculumLessonFrameProps) {
   const subject = getCurriculumSubject(subjectId);
@@ -109,6 +112,8 @@ export default function CurriculumLessonFrame({
       <LessonVisualGallery items={visuals} />
 
       <div className="space-y-8">{children}</div>
+
+      <LessonPracticePanel items={practiceItems} />
 
       {integrations.length > 0 && (
         <section aria-labelledby="lesson-integration-title" className="rounded-2xl border border-border bg-bg-secondary p-5">
