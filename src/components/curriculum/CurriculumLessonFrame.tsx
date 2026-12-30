@@ -5,9 +5,10 @@ import SubjectTeachingApproach from "./SubjectTeachingApproach";
 import LessonVisualGallery from "./LessonVisualGallery";
 import LessonPracticePanel from "./LessonPracticePanel";
 import LessonIntegrationLinks from "./LessonIntegrationLinks";
+import LessonProvenancePanel from "./LessonProvenancePanel";
 import { getCurriculumSubject } from "../../data/curriculum/subjectRegistry";
 import { getTeachingTemplateProfile } from "../../data/curriculum/subjectTeachingProfiles";
-import type { LessonPracticeItem, LessonReference, LessonVisualItem } from "../../data/curriculum/types";
+import type { LessonPracticeItem, LessonProvenance, LessonReference, LessonVisualItem } from "../../data/curriculum/types";
 
 export interface CurriculumLessonFrameProps {
   subjectId: string;
@@ -21,6 +22,7 @@ export interface CurriculumLessonFrameProps {
   references?: LessonReference[];
   visuals?: LessonVisualItem[];
   practiceItems?: LessonPracticeItem[];
+  provenance?: LessonProvenance;
   children: ReactNode;
 }
 
@@ -75,6 +77,7 @@ export default function CurriculumLessonFrame({
   references = [],
   visuals = [],
   practiceItems = [],
+  provenance,
   children
 }: CurriculumLessonFrameProps) {
   const subject = getCurriculumSubject(subjectId);
@@ -130,6 +133,8 @@ export default function CurriculumLessonFrame({
       )}
 
       <LessonTakeaways items={takeaways} />
+
+      <LessonProvenancePanel provenance={provenance} />
 
       {references.length > 0 && (
         <section aria-labelledby="lesson-references-title" className="border-t border-border pt-5">
