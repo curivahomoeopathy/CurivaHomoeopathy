@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -105,6 +104,9 @@ jobs:
 
       - name: Verify CBDC subject registry and teaching profiles
         run: npm run test:curriculum-registry
+
+      - name: Run all Curiva curriculum framework tests
+        run: npm run test:curriculum
 
       - name: Typecheck
         run: npm run lint

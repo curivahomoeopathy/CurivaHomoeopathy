@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
+import CurriculumLessonFrame from '../components/curriculum/CurriculumLessonFrame';
 import CurivaDiagramAtlas from '../components/CurivaDiagramAtlas';
 import { getAnatomyModule } from '../data/anatomyModulesData';
 import { ANATOMY_TOPICS, ALL_TOPICS } from './AnatomyLibrary';
@@ -500,6 +501,19 @@ export default function AnatomyTopicDetail() {
         description={`Study ${topicData.title} with structured anatomical notes, important relations, applied anatomy, revision points and viva questions.`}
       />
 
+<CurriculumLessonFrame
+        subjectId="anatomy"
+        topicTitle={topicData.title}
+        showHeader={false}
+        learningOutcomes={topicData.learningObjectives}
+        prerequisites={[
+          "Anatomical position, planes and directional terminology",
+          "Basic tissue, organ and regional organisation"
+        ]}
+        integrations={["Histology and Embryology", "Physiology", "Pathology", "Practice of Medicine"]}
+        takeaways={topicData.oneMinuteRevision}
+      >
+
       {/* Reading Progress Bar */}
       <div className="fixed top-0 left-0 right-0 h-1.5 bg-slate-100 dark:bg-zinc-900 z-50 pointer-events-none">
         <div 
@@ -548,7 +562,7 @@ export default function AnatomyTopicDetail() {
             <div className="flex flex-wrap gap-2 items-center">
               {topicData.nchCompetency && (
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-primary/20 text-blue-300 border border-primary/30">
-                  {topicData.nchCompetency.split(' - ')[0]}
+                  Curiva topic reference
                 </span>
               )}
               <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-white/10 text-slate-200">
@@ -566,7 +580,7 @@ export default function AnatomyTopicDetail() {
 
             {topicData.nchCompetency && (
               <p className="text-[10px] text-slate-400">
-                <strong>Curriculum reference:</strong> {topicData.nchCompetency}
+                <strong>Curiva study reference (official NCH mapping not yet verified):</strong> {topicData.nchCompetency}
               </p>
             )}
           </div>
@@ -1401,6 +1415,7 @@ export default function AnatomyTopicDetail() {
         )}
       </AnimatePresence>
 
+      </CurriculumLessonFrame>
     </div>
   );
 }

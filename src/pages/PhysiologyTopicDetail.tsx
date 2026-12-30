@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
+import CurriculumLessonFrame from '../components/curriculum/CurriculumLessonFrame';
 import CurivaDiagramAtlas from '../components/CurivaDiagramAtlas';
 import { getPhysiologyModule, physiologyModules } from '../data/physiologyModulesData';
 import KnowledgeDNA from '../components/KnowledgeDNA';
@@ -116,8 +117,21 @@ export default function PhysiologyTopicDetail() {
     <div className="min-h-screen bg-bg-primary py-6 md:py-10 space-y-8 text-left" ref={detailContainerRef}>
       <SEO 
         title={`${currentModule.title} - First BHMS Physiology Library`}
-        description={`Study ${currentModule.title} for BHMS University exams. Review NCH Competency ${currentModule.nchCompetency}, physiological mechanisms, clinical pearls, and viva keys.`}
+        description={`Study ${currentModule.title} for BHMS University exams with mechanism explanations, applied physiology, clinical correlations and viva preparation.`}
       />
+
+<CurriculumLessonFrame
+        subjectId="physiology"
+        topicTitle={currentModule.title}
+        showHeader={false}
+        learningOutcomes={currentModule.learningObjectives}
+        prerequisites={[
+          "Basic cellular structure and membrane transport",
+          "Homeostasis and feedback regulation"
+        ]}
+        integrations={["Anatomy", "Biochemistry", "Pathology", "Practice of Medicine"]}
+        takeaways={currentModule.oneMinuteRevision}
+      >
 
       {/* Reading Progress Bar */}
       <div className="fixed top-0 left-0 w-full h-1.5 bg-bg-secondary z-50">
@@ -166,7 +180,7 @@ export default function PhysiologyTopicDetail() {
           </h1>
 
           <p className="text-[11px] md:text-xs font-mono font-black text-primary uppercase tracking-tight">
-            NCH Competency: {currentModule.nchCompetency}
+            Curiva study reference (official NCH mapping not yet verified): {currentModule.nchCompetency}
           </p>
 
           <div className="flex flex-wrap items-center gap-4 text-xs text-text-secondary pt-1.5">
@@ -715,6 +729,7 @@ export default function PhysiologyTopicDetail() {
 
       </div>
 
+      </CurriculumLessonFrame>
     </div>
   );
 }
