@@ -131,7 +131,7 @@ test('BHMS subject search supports the slash shortcut and Escape clear action', 
 
   assert.match(subjectHub, /useRef<HTMLInputElement>/);
   assert.ok(subjectHub.includes("event.key === '/'"));
-  assert.ok(subjectHub.includes("event.key === '/'"));
+  assert.ok(subjectHub.includes("event.key === 'Escape'"));
   assert.match(subjectHub, /ref=\{searchInputRef\}/);
   assert.ok(subjectHub.includes('aria-keyshortcuts="/"'));
 });
