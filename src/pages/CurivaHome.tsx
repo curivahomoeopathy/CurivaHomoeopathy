@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import '../styles/curiva-design-system.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Activity,
@@ -267,10 +267,19 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
 export default function CurivaHome() {
   const { currentRole, setCurrentRole } = useRole();
   const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
+  const [studySearchQuery, setStudySearchQuery] = useState('');
   const activeWorkspace = getWorkspace(currentRole);
   const isPatient = activeWorkspace === 'patient';
   const isStudent = activeWorkspace === 'student';
   const isPractitioner = activeWorkspace === 'practitioner';
+
+  const handleStudySearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = studySearchQuery.trim();
+    if (!query) return;
+    navigate(`/subjects?q=${encodeURIComponent(query)}`);
+  };
 
   const dashboard = isPatient
     ? {
@@ -356,6 +365,34 @@ export default function CurivaHome() {
                   </Link>
                 )}
               </div>
+              {isStudent && (
+                <form onSubmit={handleStudySearch} className="mt-6 max-w-2xl space-y-2">
+                  <label htmlFor="curiva-study-search" className="block text-xs font-semibold text-[#d5e5e0]">
+                    Find a BHMS subject, chapter or topic
+                  </label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="relative min-w-0 flex-1">
+                      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#63736e]" aria-hidden="true" />
+                      <input
+                        id="curiva-study-search"
+                        type="search"
+                        value={studySearchQuery}
+                        onChange={(event) => setStudySearchQuery(event.target.value)}
+                        placeholder="Try brachial plexus, cell injury or aphorism 153"
+                        className="min-h-12 w-full rounded-full border border-white/20 bg-white px-11 py-3 text-sm text-[#193b35] placeholder:text-[#82918a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4e0c5]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={!studySearchQuery.trim()}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#d7f0df] px-5 py-3 text-sm font-bold text-[#153f35] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Search subjects <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <p className="text-[11px] leading-5 text-[#bbd2ca]">Searches the subject, chapter and topic directory. Use the directory filters to narrow the results by BHMS year.</p>
+                </form>
+              )}
             </div>
 
             <div className="curiva-home__workspace-panel rounded-[1.5rem] border border-white/12 bg-white/7 p-5 backdrop-blur-sm sm:p-6">
