@@ -37,6 +37,7 @@ export type { SubjectChapter, SubjectItem } from '../data/bhmsSubjects';
 export default function AllSubjectsHub() {
   const [searchParams, setSearchParams] = useSearchParams();
   const yearParam = searchParams.get('year');
+  const searchParam = searchParams.get('q') || '';
 
   const [selectedYear, setSelectedYear] = useState<'All' | '1st BHMS' | '2nd BHMS' | '3rd BHMS' | '4th BHMS'>(() => {
     if (yearParam && ['1st BHMS', '2nd BHMS', '3rd BHMS', '4th BHMS'].includes(yearParam)) {
@@ -64,9 +65,22 @@ export default function AllSubjectsHub() {
   };
 
   const [selectedCategory, setSelectedCategory] = useState<'All' | 'Pre-Clinical' | 'Para-Clinical' | 'Clinical' | 'Homoeopathic Core'>('All');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(searchParam);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [expandedSubjectId, setExpandedSubjectId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSearchQuery(searchParam);
+  }, [searchParam]);
+
+  const handleSearchQueryChange = (value: string) => {
+    setSearchQuery(value);
+    const nextParams = new URLSearchParams(searchParams);
+    const normalized = value.trim();
+    if (normalized) nextParams.set('q', normalized);
+    else nextParams.delete('q');
+    setSearchParams(nextParams, { replace: true });
+  };
 
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
@@ -234,7 +248,7 @@ export default function AllSubjectsHub() {
             aria-label="Search BHMS subjects, chapters and topics"
             aria-keyshortcuts="/"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchQueryChange(e.target.value)}
             placeholder="Search subjects, chapters, topics (e.g., 'Cell Injury', 'Brachial Plexus', 'Aphorism 153', 'Inguinal Hernia')..."
             className="w-full pl-11 pr-4 py-3 bg-bg-primary rounded-2xl border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all text-text-primary placeholder:text-text-tertiary"
           />
