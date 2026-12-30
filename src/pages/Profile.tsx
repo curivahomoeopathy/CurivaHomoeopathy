@@ -37,6 +37,7 @@ import StudyToolkitDashboard from '../components/StudyToolkitDashboard';
 import { useRole, UserRole } from '../context/RoleContext';
 import { useUser } from '../hooks/useUser';
 import { userService } from '../services/userService';
+import { getAccountDeletionRequest, submitAccountDeletionRequest, type AccountDeletionRequest } from '../services/privacyRequestService';
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -55,6 +56,36 @@ export default function Profile() {
   const [bio, setBio] = useState('');
   const [qualifications, setQualifications] = useState('Undergraduate');
   const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [deletionRequest, setDeletionRequest] = useState<AccountDeletionRequest | null>(null);
+  const [deletionRequestLoading, setDeletionRequestLoading] = useState(false);
+  const [deletionRequestSubmitting, setDeletionRequestSubmitting] = useState(false);
+  const [deletionRequestMessage, setDeletionRequestMessage] = useState<string | null>(null);
+  const [deletionRequestError, setDeletionRequestError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setDeletionRequest(null);
+      setDeletionRequestLoading(false);
+      setDeletionRequestMessage(null);
+      setDeletionRequestError(null);
+      return () => { active = false; };
+    }
+
+    setDeletionRequestLoading(true);
+    getAccountDeletionRequest(user.uid)
+      .then((request) => {
+        if (active) setDeletionRequest(request);
+      })
+      .catch(() => {
+        if (active) setDeletionRequestError('Your privacy-request status could not be loaded. Please retry while online.');
+      })
+      .finally(() => {
+        if (active) setDeletionRequestLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [user]);
 
   // Remove legacy browser copies of health-related case/screening content. These
   // collections are blocked by Firestore rules and are no longer part of the profile.
@@ -134,6 +165,34 @@ export default function Profile() {
     } catch (err: any) {
       console.error(err);
       setSaveStatus({ type: 'error', message: 'Failed to update practitioner credentials. Please try again.' });
+    }
+  };
+
+  const handleAccountDeletionRequest = async () => {
+    if (!user?.emailVerified) {
+      setDeletionRequestError('A verified account email is required before a deletion request can be submitted.');
+      return;
+    }
+    const confirmed = window.confirm(
+      'Submit an account-deletion request? This records your request for administrator review; it does not immediately delete your account or records.'
+    );
+    if (!confirmed) return;
+
+    setDeletionRequestSubmitting(true);
+    setDeletionRequestError(null);
+    setDeletionRequestMessage(null);
+    try {
+      const request = await submitAccountDeletionRequest(user.uid);
+      setDeletionRequest(request);
+      setDeletionRequestMessage(
+        request.status === 'requested'
+          ? 'Your request has been recorded for administrator review.'
+          : 'A request already exists for this account. Its current status is shown below.'
+      );
+    } catch {
+      setDeletionRequestError('Curiva could not submit the request. Check your connection and verified email, then try again.');
+    } finally {
+      setDeletionRequestSubmitting(false);
     }
   };
 
@@ -347,6 +406,57 @@ export default function Profile() {
                   </button>
                 </div>
               </form>
+
+              <section className="border-t border-border/70 pt-7 space-y-4" aria-labelledby="privacy-data-heading">
+                <div>
+                  <h3 id="privacy-data-heading" className="text-lg font-display text-primary font-bold">Privacy &amp; account data</h3>
+                  <p className="mt-1 text-xs leading-6 text-text-secondary">
+                    You can request deletion of your Curiva account. A verified-email request is stored as a minimal owner-scoped record for an administrator to review; it does not delete the account automatically.
+                  </p>
+                </div>
+                {deletionRequestLoading && (
+                  <p className="text-xs text-text-tertiary" role="status">Checking your privacy-request status…</p>
+                )}
+                {deletionRequest && (
+                  <div className="rounded-xl border border-border bg-bg-primary p-4 space-y-1">
+                    <p className="text-xs font-bold text-text-primary">Account-deletion request status</p>
+                    <p className="text-sm font-semibold text-primary">
+                      {deletionRequest.status.replace('_', ' ')}
+                    </p>
+                    <p className="text-xs leading-5 text-text-secondary">
+                      {deletionRequest.status === 'requested' && 'Your request is recorded and awaiting administrator review.'}
+                      {deletionRequest.status === 'in_review' && 'An administrator is reviewing the records and any retention requirements.'}
+                      {deletionRequest.status === 'completed' && 'The administrator has marked the request as completed. Sign-in may stop working once the account itself is removed.'}
+                      {deletionRequest.status === 'declined' && 'The request was not completed. Contact Curiva through its verified support channel for the next steps.'}
+                    </p>
+                  </div>
+                )}
+                {deletionRequestMessage && (
+                  <p className="text-xs text-green-700" role="status">{deletionRequestMessage}</p>
+                )}
+                {deletionRequestError && (
+                  <p className="text-xs text-red-700" role="alert">{deletionRequestError}</p>
+                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => void handleAccountDeletionRequest()}
+                    disabled={!user?.emailVerified || deletionRequestSubmitting || deletionRequestLoading || !!deletionRequest}
+                    className="rounded-xl border border-red-500/30 px-4 py-3 text-xs font-bold text-red-700 transition hover:bg-red-500/5 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {deletionRequestSubmitting ? 'Submitting request…' : deletionRequest ? 'Request already recorded' : 'Request account deletion'}
+                  </button>
+                  <Link to="/privacy-policy" className="text-xs font-semibold text-primary underline underline-offset-4">
+                    Read the privacy policy
+                  </Link>
+                </div>
+                {!user?.emailVerified && (
+                  <p className="text-xs text-text-tertiary">Verify your sign-in email before submitting a deletion request.</p>
+                )}
+                <p className="text-[11px] leading-5 text-text-tertiary">
+                  Account, appointment and payment records may have different retention requirements. A reviewer must check those obligations and complete the deletion steps separately. Do not submit patient information with this request.
+                </p>
+              </section>
             </div>
           )}
 
@@ -410,16 +520,16 @@ export default function Profile() {
         {/* Medical Reviewer Notice */}
         <div className="mt-8 pt-4 border-t border-border/40 flex flex-wrap justify-between items-center text-[10px] text-text-tertiary gap-4">
           <span className="flex items-center gap-1">
-            <Shield className="w-3.5 h-3.5 text-accent" /> Content medically verified by standard BHMS Curriculum Experts
+            <Shield className="w-3.5 h-3.5 text-accent" /> Educational material; review status is shown only when recorded on the lesson
           </span>
-          <span>Last Updated: July 2026</span>
+          <span>Profile reference review date: not recorded</span>
         </div>
 
         {/* Legal and Educational Disclaimer */}
         <div className="mt-6 bg-bg-secondary border border-border/60 rounded-xl p-4 flex gap-3">
           <Info className="w-4 h-4 text-text-tertiary shrink-0 mt-0.5" />
           <p className="text-[10px] text-text-secondary leading-relaxed">
-            <strong>Educational Sandbox Disclaimer:</strong> This workspace, simulated case logs (mapped safely via cloud database structures), and study scheduler function exclusively as academic and educational resources for BHMS scholars. All logs, clinical scoring evaluations, and remedy selections are simulated sandbox outputs. They do not constitute actual medical diagnoses or recommendations. Patients seeking healthcare must consult certified registered homoeopathic practitioners.
+            <strong>Educational Sandbox Disclaimer:</strong> Curiva provides academic study tools and simulated learning exercises. It is not a patient-record system. Do not enter identifiable patient information or confidential clinical histories. Study scores and remedy-profile demonstrations are not diagnoses or treatment recommendations.
           </p>
         </div>
 
