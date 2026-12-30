@@ -59,7 +59,9 @@ The repository contains two separate Android experiences. The standalone Jetpack
 - Signing out stops further sync but does not delete previously synced progress. Users must use the confirmed reset action while signed in to clear that progress. This reset does not delete the account, appointment, payment or other Firestore records.
 - The reset path must pass the website TypeScript build and the Firestore emulator tests before release. It is not a full account deletion feature or a general clinical-record deletion workflow.
 
-## Production deployment and configuration audit — 8 November 2026
+## Historical production deployment and configuration audit — 8 November 2026 (superseded)
+
+The following observations describe the environment on 8 November 2026 only. They are not current production status.
 
 This is a point-in-time operational audit, separate from the source-code tests and GitHub CI results.
 
@@ -70,6 +72,33 @@ This is a point-in-time operational audit, separate from the source-code tests a
 - **The legacy live-update signing variable was removed, not rotated.** `CURIVA_LIVE_UPDATE_PRIVATE_KEY_BASE64` was not consumed by the current web OTA builder or the standalone offline Android app. The deployed OTA manifest uses HTTPS and SHA-256 checksums; it does not implement publisher-signature verification. The unused variable was deleted on 8 November 2026. Do not reintroduce it unless a signed-update design is implemented with a new key pair, an embedded verification public key, and end-to-end signature tests.
 - **GitHub main protection is partial, not effective enforcement.** The branch listing reports `protected: true`, but required-status-check enforcement is `off` with no required check contexts, and the repository rulesets endpoint is empty. The detailed branch-protection endpoint returns 403 to the connected integration, so the approval/conversation/force-push/deletion settings are not verified. No `.github/CODEOWNERS` file exists. The owner confirmed both known GitHub usernames belong to the same human; cross-account reviews are not independent. The current GitHub connection cannot configure rulesets or verify administrator MFA/passkeys, full collaborator membership, secret-scanning/push-protection state, or Dependabot alert enablement. The weekly npm and GitHub Actions update schedules in `.github/dependabot.yml` are configured, but do not prove security alerts are enabled.
 - **No production release has been made as part of this audit.** PR #58 remains a draft and the production alias is unchanged. A ready preview must not be confused with a published production deployment.
+
+## Account deletion request fulfilment
+
+Use [the account-deletion fulfilment runbook](./ACCOUNT_DELETION_FULFILMENT.md). The Profile workflow creates a minimal request record only; it does not delete an account, Firestore subcollections, Storage objects, or provider-held data.
+
+## Production deployment and configuration verification — 31 December 2026
+
+This is a source-and-hosting metadata check, not a penetration test or Firebase Console audit.
+
+- GitHub `main` is `9daea6fb727e101b95d4c7af305cc1eda8fa390b`. Netlify's most recent successful production deploy is `6b3564563efe049c22563adb`, built from that exact commit on 30 December 2026.
+- Netlify records one deployed `api` function, three redirect rules and five header rules on that deploy. The deploy state is `ready`.
+- Netlify's deployment secret scan reported zero matches in 2,047 scanned files. This is not proof that runtime settings, provider accounts, logs or external stores contain no exposed secrets.
+- The site-level Netlify environment inventory contains `VITE_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY`. A configured build variable and a client-side SDK initializer do not prove Firebase App Check enforcement is enabled for Firestore or Storage.
+- The latest deployment's browser Lighthouse snapshot recorded performance 77, accessibility 98, best practices 83, SEO 92 and PWA 90. These are one mobile deployment snapshot, not a full cross-device audit.
+- The connected integration could not inspect the detailed GitHub branch-protection requirements or Firebase Console deployed rules/App Check enforcement. Verify these manually before treating production data security as confirmed.
+- The account-deletion request workflow is source-code-only until this branch is reviewed, merged and deployed. It must not be advertised as live before then.
+
+### Required operator checks before closing the security priority
+
+- [ ] Compare the live Firestore database rules with the reviewed `firestore.rules` file and confirm the project/database ID.
+- [ ] Check Firebase App Check registration for the production Web App and confirm whether Firestore and Storage enforcement are set to Enforce.
+- [ ] Inspect Cloud Storage Public Access Prevention, uniform bucket-level access, IAM bindings and object ACLs.
+- [ ] Confirm production-only Netlify variables exist in the correct contexts and are marked secret where appropriate. Do not print values into logs or tickets.
+- [ ] Confirm Razorpay webhook signature configuration and private download bucket access using test-mode transactions.
+- [ ] Confirm branch protection requires the intended successful checks and disallows force-push/deletion; verify MFA/passkeys for repository and hosting administrators.
+- [ ] Inventory historical legacy records and approve the retention/deletion process before claiming that they have been removed.
+- [ ] Review the account-deletion fulfilment runbook and nominate a responsible privileged operator.
 
 ## Required production configuration and operator actions
 
