@@ -555,8 +555,8 @@ export default function CurivaHome() {
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf1fb] text-[#315b91]">
                     <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <h3 className="mt-4 text-base font-bold text-[#193b35]">Five-question check</h3>
-                  <p className="mt-1 text-sm leading-5 text-[#63736e]">Open the exam centre and practise a short question set.</p>
+                  <h3 className="mt-4 text-base font-bold text-[#193b35]">Mock paper practice</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#63736e]">Build a timed paper, mark questions to revisit and review your result.</p>
                   <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#21664e]">Open practice <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
                 </Link>
                 <Link
