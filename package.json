@@ -39,7 +39,10 @@
     "test:curriculum-visuals": "tsx --test tests/lesson-visuals.test.ts",
     "test:curriculum-practice": "tsx --test tests/lesson-practice.test.ts",
     "test:curriculum-integration": "tsx --test tests/subject-connections.test.ts",
-    "test:curriculum-provenance": "tsx --test tests/lesson-provenance.test.ts"
+    "test:curriculum-provenance": "tsx --test tests/lesson-provenance.test.ts",
+    "test:curriculum-coverage": "tsx --test tests/curriculum-coverage-audit.test.ts",
+    "test:curriculum-accessibility": "tsx --test tests/curriculum-accessibility-contract.test.ts",
+    "audit:curriculum-coverage": "tsx scripts/curriculum-coverage-report.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
