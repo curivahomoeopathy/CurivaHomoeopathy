@@ -155,3 +155,13 @@ test('the student homepage links its Daily Study Sprint to existing learning too
   assert.match(modernHome, /to="\/subject\/anatomy"/);
 });
 
+test('homepage study search carries the query into the shareable BHMS directory URL', () => {
+  const modernHome = read('../src/pages/CurivaHome.tsx');
+  const subjectHub = read('../src/pages/AllSubjectsHub.tsx');
+
+  assert.match(modernHome, /Find a BHMS subject, chapter or topic/);
+  assert.ok(modernHome.includes('navigate(`/subjects?q=${encodeURIComponent(query)}`)'));
+  assert.match(subjectHub, /searchParams\.get\('q'\)/);
+  assert.match(subjectHub, /setSearchParams\(nextParams, \{ replace: true \}\)/);
+});
+
