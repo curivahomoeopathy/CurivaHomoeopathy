@@ -47,6 +47,11 @@ export async function getAccountDeletionRequest(uid: string): Promise<AccountDel
 
 export async function submitAccountDeletionRequest(uid: string): Promise<AccountDeletionRequest> {
   assertVerifiedOwner(uid);
+  const user = auth.currentUser;
+  if (!user) throw new Error('Sign in to your own Curiva account before submitting this request.');
+  // Refresh the token so a recently verified email claim is included in the
+  // Firestore request evaluated by the security rules.
+  await user.getIdToken(true);
   const requestRef = doc(db, 'privacyRequests', uid);
   const current = await getDoc(requestRef);
   if (current.exists()) return readRequestData(current.data());
