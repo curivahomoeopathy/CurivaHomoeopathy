@@ -4,6 +4,7 @@ import CurriculumSourceNotice from "./CurriculumSourceNotice";
 import SubjectTeachingApproach from "./SubjectTeachingApproach";
 import LessonVisualGallery from "./LessonVisualGallery";
 import LessonPracticePanel from "./LessonPracticePanel";
+import LessonIntegrationLinks from "./LessonIntegrationLinks";
 import { getCurriculumSubject } from "../../data/curriculum/subjectRegistry";
 import { getTeachingTemplateProfile } from "../../data/curriculum/subjectTeachingProfiles";
 import type { LessonPracticeItem, LessonReference, LessonVisualItem } from "../../data/curriculum/types";
@@ -97,6 +98,7 @@ export default function CurriculumLessonFrame({
 
       <CurriculumSourceNotice subjectId={subjectId} compact />
       <SubjectTeachingApproach subjectId={subjectId} />
+      <LessonIntegrationLinks subjectId={subjectId} />
 
       <LessonLearningOutcomes items={learningOutcomes} />
 

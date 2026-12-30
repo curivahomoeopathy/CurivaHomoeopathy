@@ -100,3 +100,11 @@ export interface LessonPracticeItem {
   explanation?: string;
   examinerGuidance?: string;
 }
+
+export type LessonConnectionKind = "horizontal" | "vertical" | "spiral" | "applied";
+
+export interface LessonConnection {
+  targetSubjectId: string;
+  kind: LessonConnectionKind;
+  rationale: string;
+}
