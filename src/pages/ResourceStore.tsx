@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { resources, Resource } from '../data/resources';
 import { auth } from '../lib/firebase';
+import { ensureRazorpayCheckoutLoaded } from '../lib/razorpayCheckout';
 
 const ResourceStore = () => {
   const [selectedResource, setSelectedResource] = useState<Resource | null>(resources[0] || null);
@@ -83,6 +84,13 @@ const ResourceStore = () => {
     
     setIsProcessing(true);
     try {
+      // Load the payment provider only after the learner chooses to pay. If the
+      // script cannot load, stop before creating an order or opening checkout.
+      const checkoutReady = await ensureRazorpayCheckoutLoaded();
+      if (!checkoutReady) {
+        throw new Error('Secure checkout could not be loaded. No payment was started; check your connection and retry.');
+      }
+
       // 1. Create order on server
       const createOrderToken = await auth.currentUser?.getIdToken();
       const orderRes = await fetch('/api/create-razorpay-order', {
