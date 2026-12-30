@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import '../styles/curiva-design-system.css';
-import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   Activity,
   ArrowRight,
@@ -212,6 +212,7 @@ function getWorkspace(role: UserRole): Workspace {
 
 function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
   const Icon = feature.icon;
+  const reduceMotion = useReducedMotion();
   const content = (
     <div className="flex h-full flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
@@ -242,9 +243,9 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.045, duration: 0.3 }}
+      transition={reduceMotion ? { duration: 0 } : { delay: index * 0.045, duration: 0.3 }}
       className="h-full"
     >
       {feature.href && !feature.planned ? (
@@ -265,10 +266,20 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
 
 export default function CurivaHome() {
   const { currentRole, setCurrentRole } = useRole();
+  const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
+  const [studySearchQuery, setStudySearchQuery] = useState('');
   const activeWorkspace = getWorkspace(currentRole);
   const isPatient = activeWorkspace === 'patient';
   const isStudent = activeWorkspace === 'student';
   const isPractitioner = activeWorkspace === 'practitioner';
+
+  const handleStudySearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = studySearchQuery.trim();
+    if (!query) return;
+    navigate(`/subjects?q=${encodeURIComponent(query)}`);
+  };
 
   const dashboard = isPatient
     ? {
@@ -354,6 +365,34 @@ export default function CurivaHome() {
                   </Link>
                 )}
               </div>
+              {isStudent && (
+                <form onSubmit={handleStudySearch} className="mt-6 max-w-2xl space-y-2">
+                  <label htmlFor="curiva-study-search" className="block text-xs font-semibold text-[#d5e5e0]">
+                    Find a BHMS subject, chapter or topic
+                  </label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="relative min-w-0 flex-1">
+                      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#63736e]" aria-hidden="true" />
+                      <input
+                        id="curiva-study-search"
+                        type="search"
+                        value={studySearchQuery}
+                        onChange={(event) => setStudySearchQuery(event.target.value)}
+                        placeholder="Try brachial plexus, cell injury or aphorism 153"
+                        className="min-h-12 w-full rounded-full border border-white/20 bg-white px-11 py-3 text-sm text-[#193b35] placeholder:text-[#82918a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4e0c5]"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={!studySearchQuery.trim()}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#d7f0df] px-5 py-3 text-sm font-bold text-[#153f35] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Search subjects <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <p className="text-[11px] leading-5 text-[#bbd2ca]">Searches the subject, chapter and topic directory. Use the directory filters to narrow the results by BHMS year.</p>
+                </form>
+              )}
             </div>
 
             <div className="curiva-home__workspace-panel rounded-[1.5rem] border border-white/12 bg-white/7 p-5 backdrop-blur-sm sm:p-6">
@@ -460,9 +499,9 @@ export default function CurivaHome() {
                   return (
                     <motion.div
                       key={year.title}
-                      initial={{ opacity: 0, y: 12 }}
+                      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.04 }}
+                      transition={reduceMotion ? { duration: 0 } : { delay: index * 0.04 }}
                     >
                       <Link
                         to={year.href}
@@ -484,6 +523,53 @@ export default function CurivaHome() {
                     </motion.div>
                   );
                 })}
+              </div>
+            </section>
+
+            <section className="mt-12" aria-labelledby="daily-study-sprint-heading">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#438064]">Short, focused sessions</p>
+                  <h2 id="daily-study-sprint-heading" className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Daily Study Sprint</h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-[#718079]">
+                    Pick one small activity, complete a focused round, and return to your subject roadmap.
+                  </p>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Link
+                  to="/flashcards"
+                  className="group rounded-2xl border border-[#e2eae5] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#b5d9c4] hover:shadow-[0_12px_30px_rgba(25,59,53,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2d7960]"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f5ef] text-[#21664e]">
+                    <BookMarked className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-base font-bold text-[#193b35]">Flashcard recall</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#63736e]">Use active recall to review key terms and facts.</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#21664e]">Start revision <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                </Link>
+                <Link
+                  to="/exam-centre"
+                  className="group rounded-2xl border border-[#e2eae5] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#b5d9c4] hover:shadow-[0_12px_30px_rgba(25,59,53,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2d7960]"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf1fb] text-[#315b91]">
+                    <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-base font-bold text-[#193b35]">Mock paper practice</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#63736e]">Build a timed paper, mark questions to revisit and review your result.</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#21664e]">Open practice <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                </Link>
+                <Link
+                  to="/subject/anatomy"
+                  className="group rounded-2xl border border-[#e2eae5] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#b5d9c4] hover:shadow-[0_12px_30px_rgba(25,59,53,0.07)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2d7960]"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#fbecef] text-[#9a465b]">
+                    <Activity className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-base font-bold text-[#193b35]">Anatomy diagram review</h3>
+                  <p className="mt-1 text-sm leading-5 text-[#63736e]">Revisit a diagram, hide the labels, and test recall.</p>
+                  <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#21664e]">Open anatomy <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                </Link>
               </div>
             </section>
 

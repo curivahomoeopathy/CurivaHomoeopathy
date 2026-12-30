@@ -113,3 +113,55 @@ test('retrying catalog and search loads clears stale error states before refetch
   assert.match(directory, /setCatalogError\(''\);\s*setCatalogLoading\(true\);\s*loadDiseaseHubCatalog\(\)/);
   assert.match(search, /setSearchError\(''\);\s*loadDiseaseHubCatalog\(\)/);
 });
+
+test('Razorpay checkout JavaScript is deferred until the visitor starts payment', () => {
+  const indexHtml = read('../index.html');
+  const resourceStore = read('../src/pages/ResourceStore.tsx');
+  const checkoutLoader = read('../src/lib/razorpayCheckout.ts');
+
+  assert.doesNotMatch(indexHtml, /checkout\.razorpay\.com\/v1\/checkout\.js/);
+  assert.match(resourceStore, /ensureRazorpayCheckoutLoaded/);
+  assert.match(checkoutLoader, /script\.async = true/);
+  assert.match(checkoutLoader, /checkout\.razorpay\.com\/v1\/checkout\.js/);
+  assert.match(checkoutLoader, /checkoutLoadPromise/);
+});
+
+test('BHMS subject search supports the slash shortcut and Escape clear action', () => {
+  const subjectHub = read('../src/pages/AllSubjectsHub.tsx');
+
+  assert.match(subjectHub, /useRef<HTMLInputElement>/);
+  assert.ok(subjectHub.includes("event.key === '/'"));
+  assert.ok(subjectHub.includes("event.key === 'Escape'"));
+  assert.match(subjectHub, /ref=\{searchInputRef\}/);
+  assert.ok(subjectHub.includes('aria-keyshortcuts="/"'));
+});
+
+test('route and homepage entrance animations respect reduced-motion preferences', () => {
+  const appShell = read('../src/App.tsx');
+  const modernHome = read('../src/pages/CurivaHome.tsx');
+
+  assert.match(appShell, /useReducedMotion/);
+  assert.match(modernHome, /useReducedMotion/);
+  assert.match(appShell, /initial=\{reduceMotion \? false/);
+  assert.match(modernHome, /initial=\{reduceMotion \? false/);
+});
+
+test('the student homepage links its Daily Study Sprint to existing learning tools', () => {
+  const modernHome = read('../src/pages/CurivaHome.tsx');
+
+  assert.match(modernHome, /Daily Study Sprint/);
+  assert.match(modernHome, /to="\/flashcards"/);
+  assert.match(modernHome, /to="\/exam-centre"/);
+  assert.match(modernHome, /to="\/subject\/anatomy"/);
+});
+
+test('homepage study search carries the query into the shareable BHMS directory URL', () => {
+  const modernHome = read('../src/pages/CurivaHome.tsx');
+  const subjectHub = read('../src/pages/AllSubjectsHub.tsx');
+
+  assert.match(modernHome, /Find a BHMS subject, chapter or topic/);
+  assert.ok(modernHome.includes('navigate(`/subjects?q=${encodeURIComponent(query)}`)'));
+  assert.match(subjectHub, /searchParams\.get\('q'\)/);
+  assert.match(subjectHub, /setSearchParams\(nextParams, \{ replace: true \}\)/);
+});
+

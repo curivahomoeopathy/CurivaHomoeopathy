@@ -3,7 +3,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { LiveUpdate } from '@capawesome/capacitor-live-update';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { ThemeProvider } from './context/ThemeContext';
 import { StudyToolkitProvider } from './context/StudyToolkitContext';
@@ -175,6 +175,7 @@ function getCurivaPageTemplate(pathname: string) {
 
 function PageWrapper({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const reduceMotion = useReducedMotion();
   const readingContext = useReading();
 
   const isReaderPage = 
@@ -262,10 +263,10 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
+      exit={reduceMotion ? undefined : { opacity: 0 }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.18, ease: "easeOut" }}
       className={`w-full max-w-full min-h-[100dvh] flex flex-col overflow-x-clip transition-all duration-300 ${readerClasses}`}
     >
       <div className="curiva-shell-container min-w-0 flex-grow">
