@@ -131,7 +131,7 @@ export default function Home() {
   let heroSubtitle = "Curiva Clinical Homoeopathy";
   let heroTitleFirst = "Tiny Doses.";
   let heroTitleItalic = "True Shifts";
-  let heroDescription = "Welcome to a direct, simple learning space. Master classical Homoeopathic principles, search comprehensive remedies, and apply advanced AI clinical tools built for students and practitioners alike.";
+  let heroDescription = "Explore BHMS learning resources, classical homoeopathic references and structured academic practice tools. Clinical-study demonstrations are educational only and do not diagnose, prescribe or replace professional assessment.";
   let heroPrimaryCTA = "Start Studying";
   let heroPrimaryLink = "#learning-path";
   let heroSecondaryCTA = "Clinical Study Tools";
@@ -328,7 +328,7 @@ export default function Home() {
       },
       {
         title: "CBC Diagnostic Handbook",
-        description: "Interactive blood report analyzer mapping hemogram values to classical chronic miasms.",
+        description: "Study blood-report terminology and laboratory reference concepts. Results require qualified clinical interpretation; this resource does not diagnose or recommend treatment.",
         icon: Cpu,
         link: "/cbc-handbook",
         color: "text-rose-600 bg-rose-50 dark:bg-rose-950/30 border-rose-100 dark:border-rose-900/50",
@@ -346,7 +346,7 @@ export default function Home() {
     clinical: [
       {
         title: "Symptom Checker",
-        description: "Input multiple symptoms, select thermal modalities, and compute mathematical remedy matches.",
+        description: "Explore a fixed, illustrative remedy-profile scoring exercise using fictional or de-identified examples. It is not a diagnostic or prescribing method.",
         icon: Cpu,
         link: "/symptom-checker",
         color: "text-purple-600 bg-purple-50 dark:bg-purple-950/30 border-purple-100 dark:border-purple-900/50",
@@ -354,7 +354,7 @@ export default function Home() {
       },
       {
         title: "Disease Hub",
-        description: "Direct organ-wise pathology index matching clinical symptoms to high-yield remedies.",
+        description: "Browse organ-wise pathology topics, clinical terminology and historical materia medica references for academic study.",
         icon: Activity,
         link: "/disease-hub",
         color: "text-rose-600 bg-rose-50 dark:bg-rose-950/30 border-rose-100 dark:border-rose-900/50",
