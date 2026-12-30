@@ -103,7 +103,9 @@ Before enabling the provider-backed production routes, record the preview URL, b
 - Check CSP, redirects, cache headers, payment/webhook logs, Firebase App Check configuration/enforcement, backups, and provider retention settings.
 - Keep payments in test mode until the release owner explicitly approves a separate live-payment enablement.
 
-### Current observed deployment findings (2026-11-07)
+### Historical observed deployment findings — 7 November 2026 (superseded)
+
+The following findings describe the deployment at that time only and must not be used as current production status.
 
 The published production deploy `6ada8a18eb547690fb669c28` is marked ready but its deployment record lists **no deployed Netlify Functions**. A recent deploy preview for PR #47 did deploy one `api` Function. Production must be rebuilt/promoted from a reviewed commit and its deployment record must explicitly show the function before API availability can be claimed.
 
@@ -208,3 +210,13 @@ The repository owner confirmed that `curivahomoeopathy` and `premmore0552` are b
 The owner confirmed both GitHub usernames in the permission audit belong to the same person. Cross-account reviews are not independent; require CI and resolved review threads while using zero approval count until another trusted person is onboarded. Do not assign CODEOWNERS to both aliases.
 
 Current main after PR #85 is `771a07bda115572861374c28dfb7f8302590d717`. Current Netlify published production remains on commit `32d8df7a2461993a3826b9b831d50e63a95f61fc`; no current-main production build or publication was triggered. CI website and CodeQL passed for PR #85; SonarQube scanner and Deploy Preview smoke test were skipped as documented.
+
+
+## Updated production verification snapshot — 31 December 2026
+
+- GitHub `main`: `9daea6fb727e101b95d4c7af305cc1eda8fa390b`.
+- Latest successful Netlify production deploy: `6b3564563efe049c22563adb`, branch `main`, commit `9daea6fb727e101b95d4c7af305cc1eda8fa390b`, state `ready`.
+- The deploy record lists one Netlify `api` function and successful processing of the configured redirect/header rules.
+- Netlify's deployment file scanner reported zero matches across 2,047 files. This does not validate runtime secrets, Firestore rules, Cloud Storage IAM, App Check enforcement, account security or provider retention.
+- The connected integration could not read the production Firebase Console configuration or detailed GitHub branch-protection settings. A human operator must complete the checklist in [PRIVACY_SECURITY_CONTROLS.md](./PRIVACY_SECURITY_CONTROLS.md).
+- The code-only account-deletion request workflow does not become available until its PR is reviewed, merged and deployed. It records a request for human review and does not automatically erase records.
