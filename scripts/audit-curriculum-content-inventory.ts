@@ -74,7 +74,7 @@ function walkSourceFiles(directory: string, root: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const absolute = path.join(directory, entry.name);
     if (entry.isDirectory()) return walkSourceFiles(absolute, root);
-    if (!entry.isFile() || !/\\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(entry.name) || entry.name.endsWith(".d.ts")) return [];
+    if (!entry.isFile() || !/\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(entry.name) || entry.name.endsWith(".d.ts")) return [];
     return [path.relative(root, absolute).split(path.sep).join("/")];
   });
 }
@@ -99,7 +99,7 @@ function resolveImportTarget(importer: string, specifier: string, root: string):
 }
 
 function findImporters(root: string, sourcePath: string, sourceFiles: readonly string[]): string[] {
-  const importPattern = /(?:from\\s*|import\\s*)["']([^"']+)["']/g;
+  const importPattern = /(?:from\s*|import\s*)["']([^"']+)["']/g;
   return sourceFiles.filter((importer) => {
     if (importer === sourcePath) return false;
     const content = readFileSync(path.join(root, importer), "utf8");
@@ -123,7 +123,7 @@ export function buildCurriculumContentInventory(root = process.cwd()): Curriculu
 
     const content = readFileSync(absolutePath, "utf8");
     const recordPattern = descriptor.recordPattern ? new RegExp(descriptor.recordPattern, "gm") : undefined;
-    const exportNames = [...content.matchAll(/export\\s+(?:const|function|interface|type|class)\\s+([A-Za-z0-9_]+)/g)]
+    const exportNames = [...content.matchAll(/export\s+(?:const|function|interface|type|class)\s+([A-Za-z0-9_]+)/g)]
       .map((match) => match[1]);
     const sha256 = createHash("sha256").update(content).digest("hex");
 
@@ -160,15 +160,15 @@ export function formatCurriculumContentInventory(items: readonly CurriculumConte
   const missing = items.filter((item) => !item.exists);
   lines.push("");
   lines.push(`TOTAL SOURCES: ${items.length} | FOUND: ${items.length - missing.length} | MISSING: ${missing.length}`);
-  return lines.join("\\n");
+  return lines.join("\n");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
   const inventory = buildCurriculumContentInventory();
   if (process.argv.includes("--json")) {
-    process.stdout.write(JSON.stringify(inventory, null, 2) + "\\n");
+    process.stdout.write(JSON.stringify(inventory, null, 2) + "\n");
   } else {
-    process.stdout.write(formatCurriculumContentInventory(inventory) + "\\n");
+    process.stdout.write(formatCurriculumContentInventory(inventory) + "\n");
   }
   if (inventory.some((item) => !item.exists)) process.exitCode = 1;
 }
