@@ -446,6 +446,9 @@ export default function Profile() {
                   >
                     {deletionRequestSubmitting ? 'Submitting request…' : deletionRequest ? 'Request already recorded' : 'Request account deletion'}
                   </button>
+                  <Link to="/my-study" className="text-xs font-semibold text-primary underline underline-offset-4">
+                    Export or clear study workspace
+                  </Link>
                   <Link to="/privacy-policy" className="text-xs font-semibold text-primary underline underline-offset-4">
                     Read the privacy policy
                   </Link>
