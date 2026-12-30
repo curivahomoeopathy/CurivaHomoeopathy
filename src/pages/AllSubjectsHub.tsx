@@ -31,6 +31,7 @@ import SubjectStudyTools from '../components/SubjectStudyTools';
 import CurriculumYearSourcePanel from '../components/curriculum/CurriculumYearSourcePanel';
 
 import { allBhmsSubjects } from '../data/bhmsSubjects';
+import { getCanonicalSubjectById, getCanonicalSubjectIdForLegacyCatalogueId, getCourseOfferingDirectory } from '../data/curriculum/contentQueries';
 export { allBhmsSubjects };
 export type { SubjectChapter, SubjectItem } from '../data/bhmsSubjects';
 
@@ -112,21 +113,38 @@ export default function AllSubjectsHub() {
     return () => window.removeEventListener('keydown', handleSearchShortcut);
   }, []);
 
-  const filteredSubjects = useMemo(() => {
-    return allBhmsSubjects.filter(sub => {
-      const matchesYear = selectedYear === 'All' || sub.year === selectedYear;
-      const matchesCategory = selectedCategory === 'All' || sub.category === selectedCategory;
-      const q = searchQuery.toLowerCase().trim();
-      const matchesSearch = !q || 
-        sub.title.toLowerCase().includes(q) ||
-        sub.code.toLowerCase().includes(q) ||
-        sub.summary.toLowerCase().includes(q) ||
-        sub.chapters.some(ch => ch.title.toLowerCase().includes(q)) ||
-        sub.highYieldTopics.some(t => t.toLowerCase().includes(q));
+  const sharedOfferingDirectory = useMemo(() => getCourseOfferingDirectory(), []);
 
-      return matchesYear && matchesCategory && matchesSearch;
+  const filteredSubjects = useMemo(() => {
+    return allBhmsSubjects.filter((sub) => {
+      const canonicalSubjectId = getCanonicalSubjectIdForLegacyCatalogueId(sub.id);
+      const canonicalSubject = canonicalSubjectId ? getCanonicalSubjectById(canonicalSubjectId) : undefined;
+      const relatedOfferings = sharedOfferingDirectory.filter(({ offering }) =>
+        offering.legacyCatalogueSubjectId === sub.id &&
+        offering.subjectId === canonicalSubjectId
+      );
+      const matchesYear = selectedYear === 'All' || relatedOfferings.some(
+        ({ offering }) => offering.professionalYear === selectedYear
+      );
+      const matchesCategory = selectedCategory === 'All' ||
+        (canonicalSubject?.category ?? sub.category) === selectedCategory;
+      const q = searchQuery.toLocaleLowerCase().trim();
+      const canonicalSearchTerms = canonicalSubject
+        ? [canonicalSubject.preferredTitle, ...canonicalSubject.aliases]
+        : [];
+      const officialCourseTitles = relatedOfferings.map(({ offering }) => offering.officialTitle);
+      const matchesSearch = !q ||
+        sub.title.toLocaleLowerCase().includes(q) ||
+        sub.code.toLocaleLowerCase().includes(q) ||
+        sub.summary.toLocaleLowerCase().includes(q) ||
+        sub.chapters.some((chapter) => chapter.title.toLocaleLowerCase().includes(q)) ||
+        sub.highYieldTopics.some((topic) => topic.toLocaleLowerCase().includes(q)) ||
+        canonicalSearchTerms.some((term) => term.toLocaleLowerCase().includes(q)) ||
+        officialCourseTitles.some((title) => title.toLocaleLowerCase().includes(q));
+
+      return relatedOfferings.length > 0 && matchesYear && matchesCategory && matchesSearch;
     });
-  }, [selectedYear, selectedCategory, searchQuery]);
+  }, [selectedYear, selectedCategory, searchQuery, sharedOfferingDirectory]);
 
   return (
     <div className="curiva-premium-page min-h-screen bg-bg-primary text-text-primary py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
@@ -154,7 +172,7 @@ export default function AllSubjectsHub() {
               All BHMS Subjects &amp; Study Center
             </h1>
             <p className="text-emerald-100 text-xs sm:text-sm md:text-base leading-relaxed">
-              Explore the complete 4.5-year BHMS academic curriculum organized strictly by Professional Year (1st, 2nd, 3rd, and 4th BHMS). Access full subject textbooks, core chapters, university blueprints, active recall flashcards, and 5,000+ AIAPGET practice questions in one unified place.
+              Explore the NCH year-wise BHMS subject listings alongside Curiva's available subject hubs, chapter guides and revision tools. Course catalogue links and content availability are shown separately; official competency mapping is displayed only when verified against the applicable curriculum source.
             </p>
           </div>
         </div>
