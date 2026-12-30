@@ -340,9 +340,31 @@ test('privacy and security notices document implemented controls and known gaps'
   assert.match(privacyPolicy, /does not provide generative AI/i);
   assert.match(privacyPolicy, /best-effort/);
   assert.match(privacyPolicy, /Legacy records/);
-  assert.match(privacyPolicy, /self-service account-deletion workflow/);
+  assert.match(privacyPolicy, /Automated deletion of every account and provider record is not yet implemented/);
   assert.match(securityPolicy, /Private vulnerability reporting/);
   assert.match(controls, /zero vulnerabilities for the full dependency tree/);
   assert.match(controls, /zero for the production-only tree/);
   assert.match(controls, /penetration test/i);
 });
+
+test('account-deletion requests are owner-controlled and the profile does not claim unrecorded medical review', () => {
+  const privacyRequestService = read('../src/services/privacyRequestService.ts');
+
+  assert.match(firestoreRules, /match \/privacyRequests\/\{userId\}/);
+  assert.match(firestoreRules, /incoming\(\)\.type == 'account-deletion'/);
+  assert.match(firestoreRules, /incoming\(\)\.status in \['in_review', 'completed', 'declined'\]/);
+  assert.match(privacyRequestService, /emailVerified/);
+  assert.match(privacyRequestService, /serverTimestamp\(\)/);
+  assert.doesNotMatch(privacyRequestService, /patientName|symptoms|medicalHistory|freeText/i);
+  assert.match(profilePage, /Request account deletion/);
+  assert.match(privacyPolicy, /Submission is not immediate deletion/);
+  assert.doesNotMatch(profilePage, /Content medically verified by standard BHMS Curriculum Experts/);
+  assert.doesNotMatch(profilePage, /Last Updated: July 2026/);
+});
+
+test('legacy homepage copy does not advertise AI clinical tools or unsupported remedy matching', () => {
+  assert.doesNotMatch(read('../src/pages/Home.tsx'), /advanced AI clinical tools/i);
+  assert.doesNotMatch(read('../src/pages/Home.tsx'), /mapping hemogram values to classical chronic miasms/i);
+  assert.match(read('../src/pages/Home.tsx'), /does not diagnose, prescribe/);
+});
+

@@ -515,3 +515,71 @@ test('question submissions contain no submitter contact fields and stay private 
   }));
   await assertSucceeds(getDoc(doc(signedOut, 'questions', 'alice-question')));
 });
+
+test('account-deletion requests are minimal, verified, owner-scoped and admin-reviewed', async () => {
+  const alice = testEnv.authenticatedContext('alice', {
+    email: 'alice@example.test',
+    email_verified: true,
+  }).firestore();
+  const bob = testEnv.authenticatedContext('bob', {
+    email: 'bob@example.test',
+    email_verified: true,
+  }).firestore();
+  const unverified = testEnv.authenticatedContext('unverified', {
+    email: 'unverified@example.test',
+    email_verified: false,
+  }).firestore();
+  const signedOut = testEnv.unauthenticatedContext().firestore();
+
+  const requestData = (uid = 'alice') => ({
+    uid,
+    type: 'account-deletion',
+    status: 'requested',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  const aliceRequest = doc(alice, 'privacyRequests', 'alice');
+
+  await assertFails(setDoc(doc(signedOut, 'privacyRequests', 'signed-out'), requestData('signed-out')));
+  await assertFails(setDoc(doc(unverified, 'privacyRequests', 'unverified'), requestData('unverified')));
+  await assertFails(setDoc(doc(alice, 'privacyRequests', 'bob'), requestData('bob')));
+  await assertFails(setDoc(aliceRequest, {
+    ...requestData(),
+    patientName: 'Must not be stored',
+  }));
+
+  await assertSucceeds(setDoc(aliceRequest, requestData()));
+  await assertSucceeds(getDoc(aliceRequest));
+  await assertFails(getDoc(doc(bob, 'privacyRequests', 'alice')));
+  await assertFails(getDocs(collection(alice, 'privacyRequests')));
+  await assertFails(updateDoc(aliceRequest, {
+    status: 'completed',
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(deleteDoc(aliceRequest));
+
+  await testEnv.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'admins', 'trusted-admin'), { active: true });
+  });
+  const admin = testEnv.authenticatedContext('trusted-admin', {
+    email: 'admin@example.test',
+    email_verified: true,
+  }).firestore();
+
+  await assertSucceeds(getDocs(collection(admin, 'privacyRequests')));
+  await assertSucceeds(updateDoc(doc(admin, 'privacyRequests', 'alice'), {
+    status: 'in_review',
+    updatedAt: serverTimestamp(),
+    reviewedAt: serverTimestamp(),
+    reviewedBy: 'trusted-admin',
+  }));
+  await assertSucceeds(getDoc(aliceRequest));
+  assert.equal((await getDoc(aliceRequest)).data().status, 'in_review');
+  await assertFails(updateDoc(aliceRequest, {
+    status: 'completed',
+    updatedAt: serverTimestamp(),
+    reviewedAt: serverTimestamp(),
+    reviewedBy: 'alice',
+  }));
+});
+

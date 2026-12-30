@@ -86,10 +86,10 @@ export default function PrivacyPolicy() {
         <section className="space-y-3">
           <h2 className="text-2xl font-bold text-text-primary">6. Retention, access and deletion</h2>
           <p className="text-sm leading-7 text-text-secondary">
-            Account, appointment, payment and security records may be retained for service operation, fraud prevention, dispute handling, financial/legal obligations and security investigations. A complete, published retention schedule and self-service account-deletion workflow are not yet available in the current application. Do not assume that deleting local browser data deletes server-side account, appointment or payment records.
+            Account, appointment, payment and security records may be retained for service operation, fraud prevention, dispute handling, financial/legal obligations and security investigations. A verified account holder can submit an account-deletion request from Profile → Practitioner Credentials → Privacy & account data. Curiva stores only the account UID, request type, status and timestamps in an owner-scoped request record; no free text, symptoms or patient information are collected in that request. Submission is not immediate deletion: an authorised administrator must review linked account, study, appointment and payment records, apply any documented legal or fraud-retention exception, and complete the removal steps separately. Automated deletion of every account and provider record is not yet implemented. Do not assume that deleting local browser data deletes server-side records.
           </p>
           <p className="text-sm leading-7 text-text-secondary">
-            Before production use, Curiva must publish a verified privacy contact and implement a documented process to receive, authenticate, track and fulfil applicable access, correction, deletion and grievance requests, including exceptions for records that must be retained by law. This page does not invent a privacy email address or promise a deletion timeline that has not been implemented.
+            The request record is readable by its account owner and reviewable by a privileged administrator. The requester cannot change its status or delete the audit record from the browser. Administrators must follow the controlled fulfilment runbook, keep only the minimum audit metadata needed, and must not promise a completion timeline that has not been established. A verified privacy contact and a complete published retention schedule remain outstanding.
           </p>
         </section>
 
