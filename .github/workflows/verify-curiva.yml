@@ -32,6 +32,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Test npm audit release policy
+        run: node --test tests/npm-audit-policy.test.mjs
+
       - name: Report locked dependency security advisories
         shell: bash
         run: |
@@ -57,6 +60,7 @@ jobs:
           }
           if (report.error) console.log('NPM_AUDIT_ERROR', JSON.stringify(report.error));
           NODE
+          node scripts/npm-audit-policy.mjs "$RUNNER_TEMP/npm-audit.json" "full dependency tree"
 
       - name: Report production-only npm security advisories
         shell: bash
@@ -78,6 +82,8 @@ jobs:
             );
           }
           NODE
+          node scripts/npm-audit-policy.mjs "$RUNNER_TEMP/npm-audit-production.json" "production dependency tree"
+
       - name: Verify Boericke source reconciliation and importer
         run: npm run test:boericke
       - name: Test native study-plan validation
