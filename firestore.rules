@@ -492,6 +492,40 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // --- Collection: Privacy and account-deletion requests ---
+    // The request contains no free text or patient data. Clients can create one
+    // request for their own verified account and read its status, but cannot
+    // change or erase it. Only a privileged administrator can review it.
+    match /privacyRequests/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) &&
+        request.auth.token.get('email_verified', false) == true &&
+        incoming().keys().hasAll(['uid', 'type', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['uid', 'type', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().uid == userId &&
+        incoming().type == 'account-deletion' &&
+        incoming().status == 'requested' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        existing().uid == userId &&
+        incoming().keys().hasAll(['uid', 'type', 'status', 'createdAt', 'updatedAt', 'reviewedAt', 'reviewedBy']) &&
+        incoming().keys().hasOnly(['uid', 'type', 'status', 'createdAt', 'updatedAt', 'reviewedAt', 'reviewedBy']) &&
+        incoming().uid == existing().uid &&
+        incoming().type == existing().type &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt', 'reviewedAt', 'reviewedBy']) &&
+        incoming().status in ['in_review', 'completed', 'declined'] &&
+        incoming().updatedAt == request.time &&
+        incoming().reviewedAt == request.time &&
+        incoming().reviewedBy == request.auth.uid;
+
+      allow delete: if false;
+    }
+
     // --- Collection: Test for Connection ---
     match /test/connection {
       allow get: if true;
