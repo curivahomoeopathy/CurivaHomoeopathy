@@ -58,3 +58,26 @@ export interface LessonReference {
   url: string;
   sourceType?: "official" | "textbook" | "research" | "supplementary";
 }
+
+export type LessonVisualKind = "sequence" | "timeline" | "comparison" | "callout";
+
+export interface LessonVisualStep {
+  label: string;
+  detail?: string;
+}
+
+export interface LessonVisualColumn {
+  title: string;
+  items: string[];
+}
+
+export interface LessonVisualItem {
+  id: string;
+  title: string;
+  kind: LessonVisualKind;
+  description?: string;
+  caption?: string;
+  altText?: string;
+  steps?: LessonVisualStep[];
+  columns?: LessonVisualColumn[];
+}
