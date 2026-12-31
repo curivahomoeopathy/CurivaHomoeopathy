@@ -43,7 +43,7 @@ import IconDivider from '../components/home/IconDivider';
 const activeFAQ = [
   {
     q: "What is Curiva Homoeopathy?",
-    a: "An integrated digital platform providing study materials, classical literature, and clinical decision-support tools for BHMS students, educators, and clinicians."
+    a: "An educational platform bringing BHMS study materials, historical Homoeopathic literature, academic references and structured learning tools together."
   },
   {
     q: "How does Curiva support Homoeopathic Students & BHMS Learners?",
@@ -51,15 +51,15 @@ const activeFAQ = [
   },
   {
     q: "What clinical research & study tools are available for professionals and students?",
-    a: "Curiva simplifies practitioner cases with smart clinical decision-support modules, an advanced symptomatic checker, a Kent Repertory calculator to compute remedy weights, and a side-by-side comparative analyzer to differentiate sister remedies."
+    a: "Curiva provides educational reference material, a searchable repertory index, historical remedy comparisons and academic study tools. These resources do not provide patient-specific diagnosis or treatment recommendations."
   },
   {
     q: "Can normal citizens or patients use Curiva?",
-    a: "Yes! Curiva offers safe Homoeopathic self-assessment symptom checkers, myth-busting resources, and educational guides to understand classical Homoeopathy, without replacing professional medical advice."
+    a: "Yes. Curiva offers general educational guides and explanations of classical Homoeopathic concepts. Website materials are not a diagnostic assessment and do not replace qualified medical care."
   },
   {
     q: "Is Curiva's library authentic and verified?",
-    a: "Absolutely. All reference materials, rubrics, and lectures are derived directly from centuries of peer-verified classical literature, including Organon of Medicine, Kent's lectures, Boericke's Materia Medica, and Allen's Keynotes."
+    a: "The library includes historical and contemporary reference material, including the Organon of Medicine, Kent's lectures, Boericke's Materia Medica and Allen's Keynotes. Source and review status should be checked on each resource; inclusion does not mean that every claim has been independently verified."
   }
 ];
 
@@ -69,15 +69,15 @@ const studyPathTopics: StudyTopic[] = [
     category: "Academic Stage 1",
     title: "Foundations of Homoeopathy",
     subtitle: "The Core Philosophical Principles of Healing",
-    distilledSummary: "Homoeopathy stimulates the body’s own healing system rather than suppressing individual symptoms. Treatment must always match the absolute totality of symptoms, delivering individualized care via simple, single, and minimum medicinal doses.",
+    distilledSummary: "Classical Homoeopathic philosophy describes an individualised approach based on the totality of symptoms and historical principles such as similars, single remedies and minimum dose. These are descriptions of the tradition, not statements that efficacy or safety has been established by modern clinical evidence.",
     coreConcepts: [
-      { name: "Law of Similars (Similia)", description: "Like cures like. A substance that causes symptoms in health can stimulate a cure for similar symptoms in illness." },
+      { name: "Law of Similars (Similia)", description: "A foundational classical doctrine, commonly summarised as “like is treated with like”; it should be understood as a historical Homoeopathic principle rather than a proven general treatment rule." },
       { name: "Totality of Symptoms", description: "Evaluating complete physical, mental, and constitutional details of the person rather than isolated local pains." },
-      { name: "Minimum Dose", description: "Using micro-diluted potentized remedies to spark positive healing reactions while fully ensuring safety." },
-      { name: "The Vital Force", description: "The internal energetic engine governing physical health. Remedies aim to assist and clear vital blocks." }
+      { name: "Minimum Dose", description: "A historical prescribing principle in Homoeopathic literature. Dilution and preparation do not establish that a product is effective or risk-free." },
+      { name: "The Vital Force", description: "A theoretical concept in classical Homoeopathic philosophy used to describe the organising principle of health; it is not a directly measurable biomedical mechanism." }
     ],
-    practicalTip: "Prioritize mental symptoms (fears, temperature responses, desires) over standard local pathology during evaluation.",
-    quickFact: "Established in 1796, Hahnemann's laws remain verified guidelines for finding correct Homoeopathic matches.",
+    practicalTip: "When studying historical case records, compare mental, general and local symptoms while keeping objective clinical findings, red flags and appropriate medical assessment distinct.",
+    quickFact: "Samuel Hahnemann developed the system in the late eighteenth and early nineteenth centuries; its principles are studied as part of Homoeopathic history and philosophy.",
     targetLink: "/organon-philosophy",
     linkLabel: "Read Organon Philosophy"
   },
@@ -86,15 +86,15 @@ const studyPathTopics: StudyTopic[] = [
     category: "Academic Stage 2",
     title: "Materia Medica Studies",
     subtitle: "Remedy Symptom Archetypes & Drug Provings",
-    distilledSummary: "Homoeopathic Materia Medica compiles verified environmental, thermal, and emotional changes documented during pure healthy drug trials. It lists safe natural remedies and their comprehensive systemic symptoms.",
+    distilledSummary: "Historical Homoeopathic Materia Medica texts compile observations and symptom descriptions, including records attributed to drug provings. These records vary in provenance and quality and should not be equated with proof of clinical effectiveness or product safety.",
     coreConcepts: [
-      { name: "Polychrest Remedies", description: "Broad-acting remedies (like Lachesis, Nux Vomica) with wide therapeutic effects across multiple organ networks." },
+      { name: "Polychrest Remedies", description: "A traditional term for remedies given extensive coverage in classical Materia Medica texts; it describes their place in the literature, not established therapeutic effects." },
       { name: "Modalities (Better / Worse)", description: "Thermal, postural, or temporal settings that cause symptom levels to fluctuate (such as 'better in cool open air')." },
       { name: "Keynotes & Characteristics", description: "Rare, striking personal symptoms that point directly to specific remedy profiles with high accuracy." },
-      { name: "Verified Drug Provings", description: "Comprehensive historic trials mapping biological and sensory changes produced by organic compounds in healthy human provers." }
+      { name: "Historical Drug Provings", description: "Historical records describing observations reported during substance trials in healthy volunteers; study their source, methods and limitations critically." }
     ],
-    practicalTip: "Check for unique modifiers or thermal affinities. Differentiating remedy states is the key to constitutional matches.",
-    quickFact: "A single classic polychrest remedy profile can contain over four thousand distinct physical and emotional symptom nodes.",
+    practicalTip: "Compare the source, edition, wording and context of characteristic descriptions. Traditional symptom profiles are study material, not a stand-alone basis for treatment decisions.",
+    quickFact: "The scope of a remedy profile varies by author, edition and compilation; use the cited source rather than assuming a fixed number of symptom entries.",
     targetLink: "/materia-medica",
     linkLabel: "Explore Materia Medica"
   },
@@ -103,15 +103,15 @@ const studyPathTopics: StudyTopic[] = [
     category: "Academic Stage 3",
     title: "Clinical Repertorization",
     subtitle: "Symptom Logic, Kent Repertory rubrics & Posology",
-    distilledSummary: "Clinical practice relies on accurate symptom synthesis. We translate natural patient details into official repertory indexes (rubrics), perform logical symptom weight assessments, and select matching potencies and dosages safely.",
+    distilledSummary: "Repertorisation is a historical and educational method for organising recorded symptoms under rubrics in a selected repertory. It does not establish a diagnosis, determine a safe dose or replace evidence-based clinical assessment.",
     coreConcepts: [
       { name: "Holistic Case Recording", description: "Documenting patient history, sleep indices, temperaments, and somatic patterns without preconceptions." },
-      { name: "Rubric Translation", description: "Converting raw symptom expressions into formal repertory titles mapped in the historical Kent Repertory indexes." },
-      { name: "Mathematical Synthesis", description: "Ranking candidates based on the scale of matched symptom categories, modal generalities, and clinical scores." },
-      { name: "Syllabus Posology", description: "Gauging exact remedy strengths (e.g., 30C vs 200C vs LM) matching the defensive strength of the body." }
+      { name: "Rubric Translation", description: "Comparing a recorded symptom with rubric wording in a specified repertory and edition, while checking context and scope." },
+      { name: "Repertory Analysis", description: "Studying how a repertory organises and grades rubrics. Scores are features of a method and are not validated diagnostic or treatment predictions." },
+      { name: "Historical Posology", description: "Comparing how different authors describe potency scales and repetition. This is a history-of-practice topic, not individual dosing guidance." }
     ],
-    practicalTip: "Be thorough with underlying chronic disease patterns (Miasmatic roots). Overcoming obstacles is key to lasting vitality.",
-    quickFact: "Kent's classical repertorization system simplifies clinical lists from over 1,500 substances down to the target top matches.",
+    practicalTip: "In academic case discussions, distinguish the classical miasm framework from biomedical aetiology and record when clinical assessment or referral is required.",
+    quickFact: "Repertories index large collections of historical symptom descriptions; their contents and remedy coverage differ by edition and author.",
     targetLink: "/repertory",
     linkLabel: "Search Kent Repertory"
   }
@@ -131,7 +131,7 @@ export default function Home() {
   let heroSubtitle = "Curiva Clinical Homoeopathy";
   let heroTitleFirst = "Tiny Doses.";
   let heroTitleItalic = "True Shifts";
-  let heroDescription = "Explore BHMS learning resources, classical homoeopathic references and structured academic practice tools. Clinical-study demonstrations are educational only and do not diagnose, prescribe or replace professional assessment.";
+  let heroDescription = "Explore BHMS learning resources, historical Homoeopathic references and structured academic study tools. This website provides education only; it does not diagnose, prescribe or replace professional assessment.";
   let heroPrimaryCTA = "Start Studying";
   let heroPrimaryLink = "#learning-path";
   let heroSecondaryCTA = "Clinical Study Tools";
@@ -142,7 +142,7 @@ export default function Home() {
     heroSubtitle = "BHMS Academic Success Suite";
     heroTitleFirst = "Tiny Doses.";
     heroTitleItalic = "True Shifts";
-    heroDescription = "Ace your BHMS curriculum with NCH CBDC syllabus-aligned revision guides, flippable flashcards, high-yield organon lectures, and interactive exam practice boards.";
+    heroDescription = "Study with Curiva’s BHMS subject catalogue, available NCH CBDC source references, revision guides, flashcards and examination practice tools.";
     heroPrimaryCTA = "Study Curriculum";
     heroPrimaryLink = "#study-desk";
     heroSecondaryCTA = "Revision Guides";
@@ -152,7 +152,7 @@ export default function Home() {
     heroSubtitle = "Clinical Decision Support Desk";
     heroTitleFirst = "Tiny Doses.";
     heroTitleItalic = "True Shifts";
-    heroDescription = "Streamline your Homoeopathic practice. Repertorize case totalities, run complex comparative remedy evaluations, check active miasms, and audit classic stalwart cure logs.";
+    heroDescription = "Explore historical Homoeopathic philosophy, repertory structure, remedy descriptions and comparative study resources. These materials are educational and do not guide patient-specific diagnosis or treatment.";
     heroPrimaryCTA = "Symptom Repertoriser";
     heroPrimaryLink = "/symptom-checker";
     heroSecondaryCTA = "Comparative Matrix";
@@ -163,7 +163,7 @@ export default function Home() {
     heroSubtitle = "Empowering Public Health Education";
     heroTitleFirst = "Tiny Doses.";
     heroTitleItalic = "True Shifts";
-    heroDescription = "Discover classical Homoeopathic principles. Learn how natural remedies stimulate your body's vital healing defenses, bust common myths, and access patient wellness handbooks safely.";
+    heroDescription = "Explore the history and principles of classical Homoeopathy, read general health-education material and access study resources. Curiva content is not a substitute for medical evaluation or treatment.";
     heroPrimaryCTA = "Explore Public Library";
     heroPrimaryLink = "/public-education";
     heroSecondaryCTA = "Read Health eBooks";
