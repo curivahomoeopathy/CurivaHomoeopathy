@@ -114,7 +114,7 @@ The Android workflow previously used path filters and could be skipped on docume
 
 ## Latest repository state — 31 December 2026
 
-- Current main: `875939240f8c8ece6e1829d6c7fbd156949a398c` (PR #148 merge). There are no open PRs in the refreshed repository search.
+- Current main: `875939240f8c8ece6e1829d6c7fbd156949a398c` (PR #148 merge). The refreshed search found no open PRs before this audit-refresh PR was created; documentation refresh PR [#150](https://github.com/curivahomoeopathy/CurivaHomoeopathy/pull/150) is now the open PR.
 - The refreshed open-issue search returns only P0 issue [#46](https://github.com/curivahomoeopathy/CurivaHomoeopathy/issues/46). It remains open because provider/account/release controls are not complete.
 - Current-main Website verification run `52965843042`: success. The full dependency tree, production-only tree and isolated Firestore test-tool tree each reported zero vulnerabilities; 11 Firestore emulator rules tests passed. The live Netlify Deploy Preview smoke-test step was skipped.
 - Current-main CodeQL run `52965842986`: all three analyses passed. SonarQube run `52965842946`: scanner skipped because `SONAR_TOKEN`, `SONAR_HOST_URL` and `SONAR_PROJECT_KEY` are missing.
