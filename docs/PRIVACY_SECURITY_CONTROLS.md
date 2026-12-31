@@ -1,6 +1,6 @@
 # Curiva privacy and security controls
 
-_Last reviewed: 27 December 2026_
+_Last reviewed: 31 December 2026_
 
 This document records controls present in the source branch and actions still required from repository, Firebase, Netlify and business administrators. Source-code changes alone do not prove that production configuration is correct. Do not treat this document as a penetration-test report or legal compliance certification.
 
@@ -77,7 +77,7 @@ This is a point-in-time operational audit, separate from the source-code tests a
 
 Use [the account-deletion fulfilment runbook](./ACCOUNT_DELETION_FULFILMENT.md). The Profile workflow creates a minimal request record only; it does not delete an account, Firestore subcollections, Storage objects, or provider-held data.
 
-## Production deployment and configuration verification — 31 December 2026
+## Historical production deployment and configuration verification — 31 December 2026 (superseded by the current-main refresh below)
 
 This is a source-and-hosting metadata check, not a penetration test or Firebase Console audit.
 
@@ -270,3 +270,31 @@ References: [Firebase CLI release notes](https://firebase.google.com/support/rel
 ## AI-free architecture — 22 November 2026
 
 The source code and application dependencies have been changed to remove generative AI services. Historical entries above that describe former integrations have been removed from this operational control document; the current application does not forward study prompts or chat histories to a generative AI provider.
+
+
+## Current-main deployment and security refresh — 31 December 2026
+
+This snapshot supersedes earlier 31 December entries in this document where commit hashes, deploy IDs or control states differ. It is a source/CI/hosting metadata audit, not a penetration test or provider-console certification.
+
+### Current source and CI evidence
+
+- GitHub `main` is `875939240f8c8ece6e1829d6c7fbd156949a398c` (PR #148 merge). PR #140 established a fail-closed npm audit policy blocking high/critical findings; PR #149 refreshed the lockfile without force upgrades.
+- Current-main Website verification run `52965843042` passed. Full-tree, production-only and isolated Firestore test-tool dependency audits each returned zero vulnerabilities. The Firestore emulator rules suite passed 11/11 tests. Website typecheck/build and the repository verification job passed.
+- The Netlify Deploy Preview HTTP smoke-test step was **skipped** in that run. A passing build and emulator suite do not replace live deploy-preview HTTP checks.
+- Current-main CodeQL run `52965842986` passed all three analyses (Actions, Java/Kotlin and JavaScript/TypeScript).
+- SonarQube run `52965842946` did not execute its scanner: `SONAR_TOKEN`, `SONAR_HOST_URL` and `SONAR_PROJECT_KEY` are missing.
+
+### Current hosting and provider state
+
+- Netlify deploy `6b364c60053525b18dfac55a` was built from the current main commit and is `ready`, with one `api` Function, three redirect rules, five header rules and zero secret-scan matches across 2,069 files. Its `published_at` is empty.
+- Netlify still identifies deploy `6b32be9a53e4c652aab2eb97` (commit `07de4a76126f454614ae61fb6c9a42ae64eb490f`, published 28 December 2026) as the published production deploy. Therefore the current-main build is not confirmed live on the primary alias.
+- The site-level `VITE_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY` variable is masked, marked secret, and scoped to Builds/Functions/Runtime; only its Production context has a value. Verify the plaintext against the exact Firebase Web App registration before changing it. The intended configuration for a public reCAPTCHA site key is non-secret, Production context and Builds scope only, but do not delete/recreate or overwrite it without the verified exact value.
+- Firebase Console registration, observed App Check traffic, enforcement state, deployed Firestore rules, Cloud Storage IAM and production credentials cannot be verified through the connected services.
+
+### GitHub governance and release gates
+
+- GitHub reports `main` protected, but required status-check enforcement is `off` and the required context/check arrays are empty. The repository rulesets endpoint returns `[]`; detailed branch-protection inspection returns 403 to the integration.
+- Current permission lookups return `curivahomoeopathy=admin` and `premmore0552=write`. The owner previously confirmed these are the same human's accounts, so they do not provide independent review.
+- The weekly npm and GitHub Actions Dependabot schedules exist. The repository-level alert/security-update, secret-scanning and push-protection switches are not verified.
+- PR #147 defines a future Git-backed Content Studio security contract; it is design-only and does not implement GitHub App credentials, private drafts or a publishing endpoint. PRs #142–#148 do not resolve the external P0 controls.
+- P0 [issue #46](https://github.com/curivahomoeopathy/CurivaHomoeopathy/issues/46) remains open. Do not publish the current-main deploy or close the issue until required GitHub controls, Firebase/provider configuration, preview tests, release approval and operational reviews are complete.
