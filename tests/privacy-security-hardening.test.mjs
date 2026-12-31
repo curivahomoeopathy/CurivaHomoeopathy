@@ -36,7 +36,7 @@ const verifyWorkflow = read('../.github/workflows/verify-curiva.yml');
 
 test('HTML has no inline scripts or embedded styles; boot assets are same-origin', () => {
   const scriptTags = [...indexHtml.matchAll(/<script\b([^>]*)>/gi)].map(match => match[1]);
-  assert.ok(scriptTags.length >= 3);
+  assert.ok(scriptTags.length >= 2); // theme initializer and application entry; Razorpay is lazy-loaded.
   for (const attributes of scriptTags) {
     assert.match(attributes, /\bsrc\s*=/i);
     assert.doesNotMatch(attributes, /\bon[a-z]+\s*=/i);
