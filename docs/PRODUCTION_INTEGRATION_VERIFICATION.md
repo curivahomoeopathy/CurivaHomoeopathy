@@ -2,7 +2,7 @@
 
 # Production integration verification
 
-Last reviewed: 2026-11-12
+Last reviewed: 2026-12-31
 
 This runbook separates code-level checks from provider and production checks. A green build or a Netlify deploy marked **ready** does not prove that a function is deployed, that provider credentials are available in the relevant deploy context, or that external systems accept requests.
 
@@ -212,11 +212,15 @@ The owner confirmed both GitHub usernames in the permission audit belong to the 
 Current main after PR #85 is `771a07bda115572861374c28dfb7f8302590d717`. Current Netlify published production remains on commit `32d8df7a2461993a3826b9b831d50e63a95f61fc`; no current-main production build or publication was triggered. CI website and CodeQL passed for PR #85; SonarQube scanner and Deploy Preview smoke test were skipped as documented.
 
 
-## Updated production verification snapshot — 31 December 2026
+## Updated production verification snapshot — 31 December 2026 (current main recheck)
 
-- GitHub `main`: `9daea6fb727e101b95d4c7af305cc1eda8fa390b`.
-- Latest successful Netlify production deploy: `6b3564563efe049c22563adb`, branch `main`, commit `9daea6fb727e101b95d4c7af305cc1eda8fa390b`, state `ready`.
-- The deploy record lists one Netlify `api` function and successful processing of the configured redirect/header rules.
-- Netlify's deployment file scanner reported zero matches across 2,047 files. This does not validate runtime secrets, Firestore rules, Cloud Storage IAM, App Check enforcement, account security or provider retention.
-- The connected integration could not read the production Firebase Console configuration or detailed GitHub branch-protection settings. A human operator must complete the checklist in [PRIVACY_SECURITY_CONTROLS.md](./PRIVACY_SECURITY_CONTROLS.md).
-- The code-only account-deletion request workflow does not become available until its PR is reviewed, merged and deployed. It records a request for human review and does not automatically erase records.
+- GitHub `main`: `875939240f8c8ece6e1829d6c7fbd156949a398c` (PR #148 merge).
+- Current-main Website verification run `52965843042` passed. Full dependency, production-only dependency and isolated Firestore test-tool audit scopes each reported zero vulnerabilities. The Firestore rules emulator suite passed 11 tests with zero failures; typecheck and website/OTA build checks passed.
+- Current-main CodeQL run `52965842986` passed for Actions, Java/Kotlin, and JavaScript/TypeScript.
+- SonarQube workflow run `52965842946` completed but its actual scanner step was skipped because `SONAR_TOKEN`, `SONAR_HOST_URL`, and `SONAR_PROJECT_KEY` are not configured.
+- The current-main workflow explicitly skipped its Netlify Deploy Preview HTTP smoke-test step. The preview must still be tested using `npm run verify:deploy-preview -- <preview-url>` before release.
+- Current Netlify deploy: `6b364c60053525b18dfac55a`, branch `main`, context `production`, commit `875939240f8c8ece6e1829d6c7fbd156949a398c`, state `ready`. It contains one `api` Function, three redirects and five header rules. Secret scanning reported zero matches across 2,069 files. The deploy has no `published_at` timestamp.
+- Published Netlify production deploy remains `6b32be9a53e4c652aab2eb97`, commit `07de4a76126f454614ae61fb6c9a42ae64eb490f`, published 28 December 2026. The primary public alias is therefore not confirmed to serve the current main commit.
+- GitHub branch summary reports `main` protected but required-status enforcement `off` with empty required-check arrays; the repository rulesets endpoint returns no rulesets. The detailed protection endpoint returns 403 to the connected integration.
+- Netlify `VITE_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY` remains masked, secret, and scoped to Builds/Functions/Runtime with a Production value. Firebase Console registration and App Check enforcement are unverified. Match the exact key in Firebase Console before changing any value, scope or flag.
+- P0 issue [#46](https://github.com/curivahomoeopathy/CurivaHomoeopathy/issues/46) remains open. This is an evidence snapshot, not release approval. Do not publish without operator approval and successful preview/provider verification.
