@@ -18,3 +18,7 @@ Review every dependency diff and the exact final CI head before merge. If a dire
 - CodeQL and other repository analysis jobs.
 
 After the security fix merges, rebase each stacked feature PR onto the updated main and verify its exact head SHA. Results from the pre-remediation dependency baseline are not sufficient. This document does not authorise production deployment or Firebase rules publication.
+
+## Automated remediation result — 31 December 2026
+
+The safe-dependency-fix workflow completed on this PR branch. Lockfile refresh and npm ci both reported zero vulnerabilities; npm audit fix ran without --force; the post-fix audit summary was zero info, low, moderate, high and critical findings; npm audit --audit-level=high passed. The workflow committed the package-lock update as 753addf2ffb4123c60f9fa7b8f18376a848749b1. The ordinary website/typecheck/OTA workflow still needs a fresh run on this dependency-updated commit; its earlier run began before the lockfile commit and is not validation of this result.
