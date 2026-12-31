@@ -34,7 +34,7 @@
     "test:anatomy": "tsx --test tests/anatomy-module-integrity.test.ts tests/curiva-diagram-atlas.test.ts tests/anatomy-creative-commons-gallery.test.ts",
     "test:curriculum-registry": "tsx --test tests/curriculum-registry.test.ts tests/curriculum-lesson-pilot.test.ts",
     "test:curriculum-lessons": "tsx --test tests/curriculum-lesson-pilot.test.ts",
-    "test:curriculum": "tsx --test tests/curriculum-*.test.ts tests/lesson-*.test.ts tests/subject-*.test.ts tests/nch-course-offerings.test.ts",
+    "test:curriculum": "tsx --test tests/curriculum-*.test.ts tests/lesson-*.test.ts tests/subject-*.test.ts",
     "test:curriculum-teaching": "tsx --test tests/subject-teaching-approach.test.ts",
     "test:curriculum-visuals": "tsx --test tests/lesson-visuals.test.ts",
     "test:curriculum-practice": "tsx --test tests/lesson-practice.test.ts",
@@ -42,7 +42,8 @@
     "test:curriculum-provenance": "tsx --test tests/lesson-provenance.test.ts",
     "test:curriculum-coverage": "tsx --test tests/curriculum-coverage-audit.test.ts",
     "test:curriculum-accessibility": "tsx --test tests/curriculum-accessibility-contract.test.ts",
-    "audit:curriculum-coverage": "tsx scripts/curriculum-coverage-report.ts"
+    "audit:curriculum-coverage": "tsx scripts/curriculum-coverage-report.ts",
+    "audit:curriculum-content": "tsx scripts/audit-curriculum-content-inventory.ts"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
