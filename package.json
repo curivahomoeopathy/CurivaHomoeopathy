@@ -31,7 +31,7 @@
     "test:auth": "tsx --test tests/auth-error-message.test.ts",
     "test:organon-curriculum": "tsx --test tests/organon-curriculum.test.ts",
     "test:ai-free": "node --test tests/ai-free-architecture.test.mjs",
-    "test:anatomy": "tsx --test tests/anatomy-module-integrity.test.ts tests/curiva-diagram-atlas.test.ts",
+    "test:anatomy": "tsx --test tests/anatomy-module-integrity.test.ts tests/curiva-diagram-atlas.test.ts tests/anatomy-creative-commons-gallery.test.ts",
     "test:curriculum-registry": "tsx --test tests/curriculum-registry.test.ts tests/curriculum-lesson-pilot.test.ts",
     "test:curriculum-lessons": "tsx --test tests/curriculum-lesson-pilot.test.ts",
     "test:curriculum": "tsx --test tests/curriculum-*.test.ts tests/lesson-*.test.ts tests/subject-*.test.ts",
