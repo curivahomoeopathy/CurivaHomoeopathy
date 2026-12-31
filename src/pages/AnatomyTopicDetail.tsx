@@ -10,6 +10,7 @@ import SEO from '../components/SEO';
 import ShareButton from '../components/ShareButton';
 import CurriculumLessonFrame from '../components/curriculum/CurriculumLessonFrame';
 import CurivaDiagramAtlas from '../components/CurivaDiagramAtlas';
+import CreativeCommonsAnatomyGallery from '../components/CreativeCommonsAnatomyGallery';
 import { getAnatomyModule } from '../data/anatomyModulesData';
 import { ANATOMY_TOPICS, ALL_TOPICS } from './AnatomyLibrary';
 import KnowledgeDNA from '../components/KnowledgeDNA';
@@ -1097,6 +1098,7 @@ export default function AnatomyTopicDetail() {
                     topicTitle={topicData.title}
                   />
                 </div>
+                <CreativeCommonsAnatomyGallery topicId={topicId || ''} />
               )}
 
               {/* Curiva One-Minute Revision Panel */}
