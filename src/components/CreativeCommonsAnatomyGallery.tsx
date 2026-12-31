@@ -37,7 +37,7 @@ export const ANATOMY_CC_DIAGRAMS: Record<string, CreativeCommonsAnatomyDiagram[]
     {
       id: "scapula-anatomy-cc",
       title: "Scapula — annotated three-dimensional views",
-      imageUrl: "https://commons.wikimedia.org/wiki/Special:FilePath/Anatomy_of_Scapula.gif",
+      imageUrl: "https://upload.wikimedia.org/wikipedia/commons/f/fe/Anatomy_of_Scapula.gif",
       altText: "Animated three-dimensional scapula with annotations for its borders, angles, surfaces, spine, acromion, coracoid process and glenoid cavity.",
       description: "A rotating 3D model with annotations for the principal surfaces, borders, processes and fossae of the scapula.",
       author: "DrJanaOfficial",
