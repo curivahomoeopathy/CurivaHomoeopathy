@@ -1091,14 +1091,16 @@ export default function AnatomyTopicDetail() {
 
               {/* CURIVA ORIGINAL VECTOR ILLUSTRATION ATLAS */}
               {showContinuousContent && (
-                <div id="anatomy-section-drawing" className="scroll-mt-36">
-                  <CurivaDiagramAtlas
-                    subject="anatomy"
-                    topicId={topicId || ''}
-                    topicTitle={topicData.title}
-                  />
-                </div>
-                <CreativeCommonsAnatomyGallery topicId={topicId || ''} />
+                <>
+                  <div id="anatomy-section-drawing" className="scroll-mt-36">
+                    <CurivaDiagramAtlas
+                      subject="anatomy"
+                      topicId={topicId || ''}
+                      topicTitle={topicData.title}
+                    />
+                  </div>
+                  <CreativeCommonsAnatomyGallery topicId={topicId || ''} />
+                </>
               )}
 
               {/* Curiva One-Minute Revision Panel */}
