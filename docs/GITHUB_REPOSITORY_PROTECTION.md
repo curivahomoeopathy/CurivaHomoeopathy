@@ -1,17 +1,25 @@
 # GitHub repository protection for Curiva
 
-_Last verified: 12 November 2026 (post-PR #84)_
+_Last verified: 31 December 2026 (main `875939240f8c8ece6e1829d6c7fbd156949a398c`, post-PR #148)_
 
 This runbook covers GitHub controls that are repository/account settings, not source-code changes. The connected GitHub integration can read repository files and CI results but cannot administer branch protection, repository rulesets, secret-scanning settings, push protection, or account MFA. A repository owner must complete and verify those settings in GitHub.
 
 ## Current verified state
 
-- The default branch is `main`.
-- The repository rulesets endpoint returned an empty list on 12 November 2026.
-- GitHub's branch listing currently reports `main` as protected, but the embedded protection summary shows required status-check enforcement off and no required contexts/checks. The detailed protection endpoint returns HTTP 403 to this integration. Treat the branch as only partially protected; approval, conversation, force-push and deletion rules are not verified.
-- `.github/dependabot.yml` already schedules weekly npm and GitHub Actions updates. This does not prove Dependabot security alerts are enabled.
-- There is no `.github/CODEOWNERS` file. The owner has confirmed that `curivahomoeopathy` and `premmore0552` are both their own accounts, so they are not independent reviewers. Do not add either account as a CODEOWNER or count cross-account reviews as independent approval.
-- PR #83 merged on 12 November 2026. Its branch checks passed for website verification and Android build; JavaScript/TypeScript CodeQL passed. Recheck the latest main-commit runs before selecting exact required check names.
+Repository and branch state was rechecked on 31 December 2026:
+
+- The default branch is `main`, currently at `875939240f8c8ece6e1829d6c7fbd156949a398c` (PR #148 merge).
+- GitHub reports `main` as protected, but its branch summary explicitly reports required-status-check enforcement **off** and empty `contexts` / `checks` arrays. The repository rulesets endpoint returns an empty list.
+- The detailed `branches/main/protection` endpoint returns HTTP 403 to the connected integration. Therefore the exact approval, conversation-resolution, force-push, deletion and bypass settings cannot be inspected. Do not assume they are configured.
+- The current-main Website verification run `52965843042` passed. Its job includes clean install, audit-policy tests, full and production-only npm audits (both zero findings), website typecheck/build, the Firestore emulator suite (11 passed, 0 failed), and the isolated Firestore test-tool audit (zero findings). The deploy-preview smoke-test step was **skipped**.
+- Current-main CodeQL run `52965842986` passed all three analyses: `Analyze actions`, `Analyze java-kotlin`, and `Analyze javascript-typescript`.
+- SonarQube workflow run `52965842946` completed successfully only because the configuration check passed; its actual scanner step was **skipped** because `SONAR_TOKEN`, `SONAR_HOST_URL`, and `SONAR_PROJECT_KEY` are absent. It is not a working quality gate.
+- PR #140 added the high/critical npm audit blocker and fail-closed report policy. PR #149 safely refreshed the lockfile without `--force`; the current-main audit results are zero in all three reported scopes.
+- Weekly npm and GitHub Actions update schedules exist in `.github/dependabot.yml`. This file does not prove repository-level Dependabot alerts/security updates, secret scanning, push protection, or private vulnerability reporting are enabled. The repository metadata response did not expose those settings.
+- The current collaborator checks return `curivahomoeopathy=admin` and `premmore0552=write`. The owner has confirmed both usernames are operated by the same person; they are not independent reviewers.
+- No `.github/CODEOWNERS` file exists. Do not require or count a second approval until a genuine second human maintainer is added.
+
+The GitHub integration can read these settings only where the API grants access. It cannot create or activate branch rulesets, modify branch protection, enable repository security features, or inspect account MFA/passkeys. A repository owner must apply and verify those controls in GitHub Settings.
 
 ## Protect `main`
 
@@ -104,9 +112,14 @@ Until a second trusted human maintainer is added, the workable protection profil
 The Android workflow previously used path filters and could be skipped on documentation-only PRs. A required check that is not triggered can remain pending and prevent merging. Its PR trigger is therefore changed in the accompanying change to run on every PR targeting main. This makes the `Build installable Android debug APK` check consistently available, at the cost of extra CI minutes. The SonarQube scan is not a required check until the owner configures its token, host URL and project key.
 
 
-## Latest repository state — 13 November 2026
+## Latest repository state — 31 December 2026
 
-- Current main is `771a07bda115572861374c28dfb7f8302590d717` (PR #85 merge). PR #85 is documentation-only and retained `[skip netlify]`.
-- PR #85 website verification completed successfully; CodeQL passed for Actions, Java/Kotlin and JavaScript/TypeScript. SonarQube workflow succeeded but scanner execution was skipped because `SONAR_TOKEN`, `SONAR_HOST_URL` and `SONAR_PROJECT_KEY` are not configured. Deploy Preview smoke test was intentionally skipped.
-- Android APK validation is now configured to run on every pull request to `main`, so its check can be required consistently even for documentation-only changes. This increases CI usage but avoids path-filtered missing required checks.
-- The verified solo-maintainer baseline is PR-only, zero required approvals, website + Android + CodeQL checks required, resolved conversations, no force-push/deletion, and no bypass. Revisit approval count when a genuine second maintainer is onboarded.
+- Current main: `875939240f8c8ece6e1829d6c7fbd156949a398c` (PR #148 merge). There are no open PRs in the refreshed repository search.
+- The refreshed open-issue search returns only P0 issue [#46](https://github.com/curivahomoeopathy/CurivaHomoeopathy/issues/46). It remains open because provider/account/release controls are not complete.
+- Current-main Website verification run `52965843042`: success. The full dependency tree, production-only tree and isolated Firestore test-tool tree each reported zero vulnerabilities; 11 Firestore emulator rules tests passed. The live Netlify Deploy Preview smoke-test step was skipped.
+- Current-main CodeQL run `52965842986`: all three analyses passed. SonarQube run `52965842946`: scanner skipped because `SONAR_TOKEN`, `SONAR_HOST_URL` and `SONAR_PROJECT_KEY` are missing.
+- The branch summary reports `protected: true`, but required status-check enforcement is `off` with no required contexts/checks; the rulesets endpoint is empty. Detailed protection remains inaccessible to the connected integration (403). Treat enforcement as **not configured / not verified**, not as compliant.
+- The current Netlify deploy `6b364c60053525b18dfac55a` is ready for main commit `875939240f8c8ece6e1829d6c7fbd156949a398c`, with one `api` function and zero secret-scan matches across 2,069 files. Its `published_at` is empty. The published alias still points to deploy `6b32be9a53e4c652aab2eb97`, commit `07de4a76126f454614ae61fb6c9a42ae64eb490f`, published 28 December 2026.
+- The site-level Netlify variable `VITE_FIREBASE_APPCHECK_ENTERPRISE_SITE_KEY` is still masked, marked secret, and scoped to Builds/Functions/Runtime; only Production has a value. Verify that exact value against Firebase Console before recreating it as non-secret, Production/Builds-only. Do not change or replace it blindly. Firebase Console key registration and enforcement remain unverified.
+- PR #147 is a **design contract only** for a proposed Git-backed Content Studio. It explicitly contains no GitHub App credentials or publishing endpoint. PRs #142–#148 are curriculum/content-model and inventory work, not evidence that repository/provider security settings have been enabled.
+- The repository owner must complete the manual GitHub settings, account-MFA, Firebase/App Check and controlled release actions listed above. Keep P0 #46 open until these are evidenced.
